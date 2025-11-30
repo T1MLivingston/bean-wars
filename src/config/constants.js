@@ -42,6 +42,120 @@ export const SPECIAL_DURATION = 5000; // ms - default duration for special abili
 export const ENEMY_ROWS = 3;
 export const ENEMY_COLS = 6;
 
+// Enemy type definitions with unique behaviors
+export const ENEMY_TYPES = {
+  BASIC: {
+    id: 'basic',
+    name: 'Basic',
+    color: '#8fa0d6',
+    health: 1,
+    speed: 1,
+    fireRate: 3000,
+    points: 100,
+    behavior: 'horizontal_bounce'
+  },
+  TURRET: {
+    id: 'turret',
+    name: 'Turret',
+    color: '#6b7fa0',
+    health: 2,
+    speed: 0, // Stationary
+    fireRate: 800, // High fire rate
+    points: 150,
+    behavior: 'stationary'
+  },
+  BOMBER: {
+    id: 'bomber',
+    name: 'Bomber',
+    color: '#ff8c42',
+    health: 2,
+    speed: 0.5,
+    fireRate: 2500,
+    points: 200,
+    behavior: 'bomber' // Drops explosives in pattern
+  },
+  CHARGER: {
+    id: 'charger',
+    name: 'Charger',
+    color: '#e63946',
+    health: 3,
+    speed: 1.5,
+    fireRate: 4000,
+    points: 250,
+    behavior: 'charger' // Rushes toward player
+  },
+  SNIPER: {
+    id: 'sniper',
+    name: 'Sniper',
+    color: '#457b9d',
+    health: 1,
+    speed: 0.3,
+    fireRate: 3500,
+    points: 180,
+    behavior: 'sniper' // Accurate aimed shots
+  },
+  ZIGZAG: {
+    id: 'zigzag',
+    name: 'Zigzag',
+    color: '#f4a261',
+    health: 1,
+    speed: 2,
+    fireRate: 2000,
+    points: 120,
+    behavior: 'zigzag' // Erratic movement
+  },
+  SPLITTER: {
+    id: 'splitter',
+    name: 'Splitter',
+    color: '#2a9d8f',
+    health: 2,
+    speed: 0.8,
+    fireRate: 3000,
+    points: 300,
+    behavior: 'splitter' // Divides when killed
+  },
+  TANK: {
+    id: 'tank',
+    name: 'Tank',
+    color: '#d62828',
+    health: 8,
+    speed: 0.3,
+    fireRate: 2000,
+    points: 400,
+    behavior: 'tank' // High health, slow
+  },
+  SWOOPER: {
+    id: 'swooper',
+    name: 'Swooper',
+    color: '#b5838d',
+    health: 1,
+    speed: 2.5,
+    fireRate: 5000,
+    points: 150,
+    behavior: 'swooper' // Dive bombs
+  },
+  ORBITER: {
+    id: 'orbiter',
+    name: 'Orbiter',
+    color: '#9d4edd',
+    health: 2,
+    speed: 1.2,
+    fireRate: 1500,
+    points: 220,
+    behavior: 'orbiter' // Circles while firing
+  },
+  PHASER: {
+    id: 'phaser',
+    name: 'Phaser',
+    color: '#06ffa5',
+    health: 1,
+    speed: 0,
+    fireRate: 2500,
+    points: 280,
+    behavior: 'phaser' // Teleports
+  }
+};
+
 // Updated Character data with projectiles and unique stats
 export const CHARACTERS = {
   cloaks: [

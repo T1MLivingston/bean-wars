@@ -1,4 +1,5 @@
 import { CANVAS_WIDTH, CANVAS_HEIGHT, PLAYER_SPEED, BULLET_SPEED } from '../config/constants.js';
+import { getSpecialAbility } from './SpecialAbilities.js';
 
 export class Player {
   constructor(character, x, y) {
@@ -12,6 +13,9 @@ export class Player {
     this.score = 0;
     this.specialCharge = 0;
     this.specialActive = false;
+    this.specialAbility = null; // Current active special ability instance
+    this.specialStartTime = 0; // When the special was activated
+    this.gameEngine = null; // Reference to game engine (set externally)
     this.invincible = false;
     this.lastFireTime = 0;
     this.fireRate = (1000 / (character.fireRate || 3)); // Convert shots/sec to ms
@@ -70,6 +74,11 @@ export class Player {
     if (this.specialCharge < 100 && !this.specialActive) {
       this.specialCharge += 0.5;
     }
+
+    // Update active special ability
+    if (this.specialActive && this.specialAbility && this.specialAbility.update) {
+      this.specialAbility.update(this, this.gameEngine, deltaTime);
+    }
   }
 
   canFire(currentTime) {
@@ -78,7 +87,9 @@ export class Player {
 
   fire(currentTime) {
     this.lastFireTime = currentTime;
-    return {
+
+    // Default bullet
+    const bullet = {
       x: this.x,
       y: this.y - this.height / 2,
       vx: 0,
@@ -87,15 +98,43 @@ export class Player {
       friendly: true,
       projectileUrl: this.character.projectile // Character-specific projectile sprite
     };
+
+    // Note: Some special abilities override the fire() method entirely
+    // to return arrays of bullets (spread shots, etc.)
+    return bullet;
   }
 
   activateSpecial() {
-    if (this.specialCharge >= 100) {
+    if (this.specialCharge >= 100 && !this.specialActive) {
       this.specialCharge = 0;
       this.specialActive = true;
+      this.specialStartTime = Date.now();
+
+      // Get and activate the character's special ability
+      const specialId = this.character.specialId;
+      this.specialAbility = getSpecialAbility(specialId);
+
+      if (this.specialAbility && this.specialAbility.activate) {
+        this.specialAbility.activate(this, this.gameEngine);
+      }
+
+      // Auto-deactivate after duration
+      const duration = this.specialAbility ? this.specialAbility.duration : 5000;
+      setTimeout(() => {
+        this.deactivateSpecial();
+      }, duration);
+
       return true;
     }
     return false;
+  }
+
+  deactivateSpecial() {
+    if (this.specialAbility && this.specialAbility.deactivate) {
+      this.specialAbility.deactivate(this, this.gameEngine);
+    }
+    this.specialActive = false;
+    this.specialAbility = null;
   }
 
   takeDamage() {
@@ -124,7 +163,7 @@ export class Player {
 
     // Special ability glow
     if (this.specialActive) {
-      ctx.shadowColor = '#7fd0ff';
+      ctx.shadowColor = this.character.particleColor || '#7fd0ff';
       ctx.shadowBlur = 20;
     }
 
@@ -137,5 +176,10 @@ export class Player {
     );
 
     ctx.restore();
+
+    // Render special ability effects (if any)
+    if (this.specialActive && this.specialAbility && this.specialAbility.render) {
+      this.specialAbility.render(ctx, this, this.gameEngine);
+    }
   }
 }

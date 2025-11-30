@@ -24,6 +24,13 @@ export class Enemy {
     this.points = this.typeConfig.points;
     this.behavior = this.typeConfig.behavior;
 
+    // Load sprite image if available
+    this.spriteImage = null;
+    if (this.typeConfig.sprite) {
+      this.spriteImage = new Image();
+      this.spriteImage.src = this.typeConfig.sprite;
+    }
+
     // Behavior-specific properties
     this.behaviorTimer = 0;
     this.behaviorState = 0;
@@ -347,31 +354,42 @@ export class Enemy {
       ctx.shadowBlur = 10;
     }
 
-    // Enemy body
-    ctx.fillStyle = this.typeConfig.color;
-
-    // Different shapes for different types
-    if (this.type === 'orbiter') {
-      // Draw as circle
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, this.width / 2, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (this.type === 'tank') {
-      // Draw as larger rectangle
-      ctx.fillRect(
-        this.x - this.width / 1.5,
-        this.y - this.height / 1.5,
-        this.width * 1.3,
-        this.height * 1.3
-      );
-    } else {
-      // Standard rectangle
-      ctx.fillRect(
+    // Render sprite if available, otherwise fallback to shapes
+    if (this.spriteImage && this.spriteImage.complete && this.spriteImage.naturalWidth > 0) {
+      ctx.drawImage(
+        this.spriteImage,
         this.x - this.width / 2,
         this.y - this.height / 2,
         this.width,
         this.height
       );
+    } else {
+      // Fallback to colored shapes if sprite not loaded
+      ctx.fillStyle = this.typeConfig.color;
+
+      // Different shapes for different types
+      if (this.type === 'orbiter') {
+        // Draw as circle
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.width / 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (this.type === 'tank') {
+        // Draw as larger rectangle
+        ctx.fillRect(
+          this.x - this.width / 1.5,
+          this.y - this.height / 1.5,
+          this.width * 1.3,
+          this.height * 1.3
+        );
+      } else {
+        // Standard rectangle
+        ctx.fillRect(
+          this.x - this.width / 2,
+          this.y - this.height / 2,
+          this.width,
+          this.height
+        );
+      }
     }
 
     // Health bar for enemies with > 1 health

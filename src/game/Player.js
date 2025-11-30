@@ -14,9 +14,9 @@ export class Player {
     this.specialActive = false;
     this.invincible = false;
     this.lastFireTime = 0;
-    this.fireRate = character.fireRate || 200;
+    this.fireRate = (1000 / (character.fireRate || 3)); // Convert shots/sec to ms
     this.image = new Image();
-    this.image.src = character.image;
+    this.image.src = character.sprite;
     this.vx = 0;
     this.vy = 0;
   }
@@ -41,9 +41,30 @@ export class Player {
     this.x += this.vx;
     this.y += this.vy;
 
-    // Bounds checking
-    this.x = Math.max(this.width / 2, Math.min(CANVAS_WIDTH - this.width / 2, this.x));
-    this.y = Math.max(this.height / 2, Math.min(CANVAS_HEIGHT - this.height / 2, this.y));
+    // Bounds checking - Different for Cloaks vs Migos
+    if (this.character.wrapHorizontal) {
+      // CLOAKS: Horizontal wrap (Pac-Man style)
+      if (this.x < -this.width / 2) {
+        this.x = CANVAS_WIDTH + this.width / 2;
+      } else if (this.x > CANVAS_WIDTH + this.width / 2) {
+        this.x = -this.width / 2;
+      }
+      // Normal vertical bounds (restricted to lower portion of screen)
+      const minY = CANVAS_HEIGHT - 220;
+      const maxY = CANVAS_HEIGHT - 30;
+      this.y = Math.max(minY, Math.min(maxY, this.y));
+    } else if (this.character.fullVertical) {
+      // MIGOS: Full vertical range, no horizontal wrap
+      this.x = Math.max(this.width / 2, Math.min(CANVAS_WIDTH - this.width / 2, this.x));
+      // Full vertical range (can go from near top to near bottom)
+      const minY = 60;
+      const maxY = CANVAS_HEIGHT - 30;
+      this.y = Math.max(minY, Math.min(maxY, this.y));
+    } else {
+      // Fallback: Normal bounds
+      this.x = Math.max(this.width / 2, Math.min(CANVAS_WIDTH - this.width / 2, this.x));
+      this.y = Math.max(this.height / 2, Math.min(CANVAS_HEIGHT - this.height / 2, this.y));
+    }
 
     // Charge special ability
     if (this.specialCharge < 100 && !this.specialActive) {
@@ -61,9 +82,10 @@ export class Player {
       x: this.x,
       y: this.y - this.height / 2,
       vx: 0,
-      vy: -BULLET_SPEED,
+      vy: -this.character.bulletSpeed || -BULLET_SPEED,
       damage: this.specialActive ? 2 : 1,
-      friendly: true
+      friendly: true,
+      projectileUrl: this.character.projectile // Character-specific projectile sprite
     };
   }
 

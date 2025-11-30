@@ -10,8 +10,10 @@ export class Powerup {
     this.vy = POWERUP_FALL_SPEED;
   }
 
-  update() {
-    this.y += this.vy;
+  update(deltaTime = 16.67) {
+    // Powerups fall at a constant speed, using moveScale similar to player
+    const moveScale = 0.0015;
+    this.y += this.vy * moveScale * deltaTime;
   }
 
   isOffScreen(canvasHeight) {

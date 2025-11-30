@@ -48,7 +48,9 @@ export class Enemy {
   }
 
   update(deltaTime, player = null) {
-    this.behaviorTimer += deltaTime || 16;
+    const dt = deltaTime || 16;
+    this.behaviorTimer += dt;
+    this.deltaTime = dt; // Store for use in update methods
 
     switch (this.behavior) {
       case 'horizontal_bounce':
@@ -90,7 +92,8 @@ export class Enemy {
   }
 
   updateHorizontalBounce() {
-    this.x += this.vx;
+    const moveScale = 0.0008; // Enemies move slower than bullets but faster than player
+    this.x += this.vx * moveScale * this.deltaTime;
 
     // Bounce off walls
     if (this.x <= this.width / 2 || this.x >= CANVAS_WIDTH - this.width / 2) {
@@ -105,7 +108,8 @@ export class Enemy {
 
   updateBomber() {
     // Slow horizontal movement
-    this.x += this.vx;
+    const moveScale = 0.0008;
+    this.x += this.vx * moveScale * this.deltaTime;
     if (this.x <= this.width / 2 || this.x >= CANVAS_WIDTH - this.width / 2) {
       this.vx *= -1;
     }
@@ -116,6 +120,8 @@ export class Enemy {
       this.updateHorizontalBounce();
       return;
     }
+
+    const moveScale = 0.0008;
 
     // Charge at player periodically
     if (this.behaviorTimer > this.chargeDelay) {
@@ -140,8 +146,8 @@ export class Enemy {
     }
 
     if (this.behaviorState === 1) {
-      this.x += this.vx;
-      this.y += this.vy;
+      this.x += this.vx * moveScale * this.deltaTime;
+      this.y += this.vy * moveScale * this.deltaTime;
     } else {
       this.updateHorizontalBounce();
     }
@@ -149,7 +155,8 @@ export class Enemy {
 
   updateSniper() {
     // Very slow horizontal movement
-    this.x += this.vx;
+    const moveScale = 0.0008;
+    this.x += this.vx * moveScale * this.deltaTime;
     if (this.x <= this.width / 2 || this.x >= CANVAS_WIDTH - this.width / 2) {
       this.vx *= -1;
     }
@@ -157,7 +164,8 @@ export class Enemy {
 
   updateZigzag() {
     // Erratic zigzag pattern
-    this.x += this.vx;
+    const moveScale = 0.0008;
+    this.x += this.vx * moveScale * this.deltaTime;
     this.y += Math.sin(this.behaviorTimer / 200) * 2 * this.zigzagDirection;
 
     if (this.x <= this.width / 2 || this.x >= CANVAS_WIDTH - this.width / 2) {
@@ -168,7 +176,8 @@ export class Enemy {
 
   updateTank() {
     // Slow but steady horizontal movement
-    this.x += this.vx;
+    const moveScale = 0.0008;
+    this.x += this.vx * moveScale * this.deltaTime;
     if (this.x <= this.width / 2 || this.x >= CANVAS_WIDTH - this.width / 2) {
       this.vx *= -1;
       this.y += 5; // Move down slower than basic
@@ -180,6 +189,8 @@ export class Enemy {
       this.updateHorizontalBounce();
       return;
     }
+
+    const moveScale = 0.0008;
 
     switch (this.swoopeState) {
       case 'idle':
@@ -197,8 +208,8 @@ export class Enemy {
         const dy = this.targetY - this.y;
         const distance = Math.sqrt(dx * dx + dy * dy);
         if (distance > 5) {
-          this.x += (dx / distance) * this.baseSpeed * 2;
-          this.y += (dy / distance) * this.baseSpeed * 2;
+          this.x += (dx / distance) * this.baseSpeed * 2 * moveScale * this.deltaTime;
+          this.y += (dy / distance) * this.baseSpeed * 2 * moveScale * this.deltaTime;
         } else {
           this.swoopeState = 'returning';
           this.targetX = this.originalX;
@@ -211,8 +222,8 @@ export class Enemy {
         const rdy = this.targetY - this.y;
         const rdistance = Math.sqrt(rdx * rdx + rdy * rdy);
         if (rdistance > 5) {
-          this.x += (rdx / rdistance) * this.baseSpeed;
-          this.y += (rdy / rdistance) * this.baseSpeed;
+          this.x += (rdx / rdistance) * this.baseSpeed * moveScale * this.deltaTime;
+          this.y += (rdy / rdistance) * this.baseSpeed * moveScale * this.deltaTime;
         } else {
           this.swoopeState = 'idle';
           this.behaviorTimer = 0;
@@ -223,14 +234,14 @@ export class Enemy {
 
   updateOrbiter() {
     // Circle around original position
-    this.orbitAngle += 0.02;
+    const angleSpeed = 0.02 * (this.deltaTime / 16.67); // Normalized to 60fps
+    this.orbitAngle += angleSpeed;
     this.x = this.originalX + Math.cos(this.orbitAngle) * this.orbitRadius;
     this.y = this.originalY + Math.sin(this.orbitAngle) * this.orbitRadius;
   }
 
   updatePhaser() {
-    this.phaseTimer += 16;
-
+    // phaseTimer is already incremented in update() method
     // Teleport periodically
     if (this.phaseTimer > this.phaseDelay) {
       this.phaseTimer = 0;

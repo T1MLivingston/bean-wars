@@ -33,6 +33,7 @@ export class GameEngine {
     this.level = 1;
     this.wave = 0;
     this.currentTime = 0;
+    this.lastUpdateTime = Date.now();
     this.startTime = Date.now();
     this.specialStartTime = 0;
     this.specialsUsed = 0;
@@ -162,6 +163,8 @@ export class GameEngine {
     if (this.isPaused || this.isGameOver) return;
 
     this.currentTime = Date.now();
+    const deltaTime = this.currentTime - this.lastUpdateTime;
+    this.lastUpdateTime = this.currentTime;
 
     // Handle countdown
     if (this.state === 'countdown') {
@@ -175,7 +178,7 @@ export class GameEngine {
     }
 
     // Update player
-    this.player.update(0, input);
+    this.player.update(deltaTime, input);
 
     // Handle special ability
     if (input.special && this.player.activateSpecial()) {
@@ -203,7 +206,7 @@ export class GameEngine {
     // Update enemies
     for (let i = this.enemies.length - 1; i >= 0; i--) {
       const enemy = this.enemies[i];
-      enemy.update(0, this.player); // Pass player for behaviors
+      enemy.update(deltaTime, this.player); // Pass player for behaviors
 
       // Enemy firing
       if (enemy.canFire(this.currentTime)) {
@@ -290,7 +293,7 @@ export class GameEngine {
     // Update powerups
     for (let i = this.powerups.length - 1; i >= 0; i--) {
       const powerup = this.powerups[i];
-      powerup.update();
+      powerup.update(deltaTime);
 
       if (powerup.isOffScreen(CANVAS_HEIGHT)) {
         this.powerups.splice(i, 1);
@@ -494,6 +497,8 @@ export class GameEngine {
 
   resume() {
     this.isPaused = false;
+    // Reset lastUpdateTime to prevent large deltaTime jump
+    this.lastUpdateTime = Date.now();
   }
 
   getGameStats() {

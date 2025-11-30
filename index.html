@@ -54,7 +54,10 @@
     #screen-leaderboard .card,
     #screen-gameover .card,
     #screen-victory .card{
-      min-height:560px;
+      min-height:600px;
+      max-height:600px;
+      overflow-y:auto;
+      overflow-x:hidden;
     }
 
     .card-game{
@@ -1139,7 +1142,7 @@
       <button id="btn-home-migos" class="home-main-btn secondary" type="button">Play as Migos</button>
 
       <p class="home-sub">
-        Play for fun or compete on the weekly leaderboard. Add your name &amp; email before or after a run to save high scores.
+        Play for fun or compete on the weekly leaderboard. Add your name before playing, then submit your score with email for weekly prizes.
       </p>
       <button id="btn-view-leaderboard" class="ghost-btn" type="button">View leaderboard</button>
       <div class="view-on">Tip jar · cloaksvmigos.eth</div>
@@ -1159,12 +1162,7 @@
         <div class="player-info-row">
           <label for="player-name-input" class="required">Player name</label>
           <input id="player-name-input" type="text" maxlength="20" placeholder="e.g. LatteLegend" />
-          <div class="field-note">Required to appear on the leaderboard.</div>
-        </div>
-        <div class="player-info-row">
-          <label for="player-email-input">Email (optional)</label>
-          <input id="player-email-input" type="email" placeholder="Add email to join weekly prize drawings" />
-          <div class="field-note">You can add or update this again after your run.</div>
+          <div class="field-note">Required to appear on the leaderboard. You can add your email for prizes after your run.</div>
         </div>
       </div>
 
@@ -1312,9 +1310,9 @@
       <div class="go-form">
         <label for="go-name-input" class="required">Name for leaderboard</label>
         <input id="go-name-input" type="text" maxlength="20" placeholder="e.g. LatteLegend" />
-        <label for="go-email-input">Email (optional)</label>
-        <input id="go-email-input" type="email" placeholder="Add email for prizes / contact" />
-        <div class="go-form-note">Update these and tap "Record score" to add this run to the local leaderboard.</div>
+        <label for="go-email-input">Email for weekly prize drawings (optional)</label>
+        <input id="go-email-input" type="email" placeholder="your.email@example.com" />
+        <div class="go-form-note">Tap "Record score" to save your run to the leaderboard. Email is optional but required for prizes.</div>
       </div>
 
       <div class="game-footer-row">
@@ -1360,9 +1358,9 @@
         <div class="go-form">
           <label for="victory-name-input" class="required">Name for leaderboard</label>
           <input id="victory-name-input" type="text" maxlength="20" placeholder="e.g. LatteLegend" />
-          <label for="victory-email-input">Email (optional)</label>
-          <input id="victory-email-input" type="email" placeholder="Add email for prizes / contact" />
-          <div class="go-form-note">Update these and tap "Record score" to add this run to the local leaderboard.</div>
+          <label for="victory-email-input">Email for weekly prize drawings (optional)</label>
+          <input id="victory-email-input" type="email" placeholder="your.email@example.com" />
+          <div class="go-form-note">Tap "Record score" to save your run to the leaderboard. Email is optional but required for prizes.</div>
         </div>
 
         <div class="game-footer-row">

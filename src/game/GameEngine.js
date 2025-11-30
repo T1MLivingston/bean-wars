@@ -226,7 +226,7 @@ export class GameEngine {
     // Update bullets
     for (let i = this.bullets.length - 1; i >= 0; i--) {
       const bullet = this.bullets[i];
-      bullet.update();
+      bullet.update(deltaTime);
 
       if (bullet.isOffScreen(CANVAS_HEIGHT)) {
         this.bullets.splice(i, 1);
@@ -315,9 +315,9 @@ export class GameEngine {
           this.particles.splice(i, 1);
         }
       } else {
-        // Plain object particle (trail)
-        particle.x += particle.vx * (deltaTime / 1000);
-        particle.y += particle.vy * (deltaTime / 1000);
+        // Plain object particle (trail) - uses deltaTime in ms
+        particle.x += particle.vx * deltaTime;
+        particle.y += particle.vy * deltaTime;
         particle.life -= particle.decay;
         if (particle.life <= 0) {
           this.particles.splice(i, 1);

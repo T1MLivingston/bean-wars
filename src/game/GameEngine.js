@@ -101,15 +101,12 @@ export class GameEngine {
 
   getEnemyTypesForLevel(level, wave) {
     // Progressively introduce new enemy types as levels/waves increase
-    const types = ['basic']; // Always include basic enemies
+    const types = ['basic', 'bacon']; // Start with fried eggs and bacon
 
-    if (level >= 1 && wave >= 2) types.push('zigzag');
-    if (level >= 1 && wave >= 3) types.push('turret');
-    if (level >= 2) types.push('bomber', 'sniper');
-    if (level >= 2 && wave >= 2) types.push('charger');
-    if (level >= 3) types.push('swooper', 'orbiter');
-    if (level >= 3 && wave >= 2) types.push('splitter');
-    if (level >= 4) types.push('tank', 'phaser');
+    if (level >= 1 && wave >= 2) types.push('egg', 'bagel');
+    if (level >= 2) types.push('cappuccino', 'cookies');
+    if (level >= 3) types.push('muffin', 'croissant');
+    if (level >= 4) types.push('coffee_pot', 'pancakes');
 
     return types;
   }

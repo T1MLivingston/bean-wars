@@ -42,117 +42,117 @@ export const SPECIAL_DURATION = 5000; // ms - default duration for special abili
 export const ENEMY_ROWS = 3;
 export const ENEMY_COLS = 6;
 
-// Enemy type definitions with unique behaviors
+// Enemy type definitions with unique behaviors and sprites
 export const ENEMY_TYPES = {
   BASIC: {
     id: 'basic',
-    name: 'Basic',
-    color: '#8fa0d6',
+    name: 'Fried Egg',
+    sprite: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ab18ae3769a41c071c858_egg_mid.png',
+    color: '#ffe5b4',
     health: 1,
     speed: 1,
     fireRate: 3000,
     points: 100,
     behavior: 'horizontal_bounce'
   },
-  TURRET: {
-    id: 'turret',
-    name: 'Turret',
-    color: '#6b7fa0',
-    health: 2,
-    speed: 0, // Stationary
-    fireRate: 800, // High fire rate
-    points: 150,
-    behavior: 'stationary'
-  },
-  BOMBER: {
-    id: 'bomber',
-    name: 'Bomber',
-    color: '#ff8c42',
-    health: 2,
-    speed: 0.5,
-    fireRate: 2500,
-    points: 200,
-    behavior: 'bomber' // Drops explosives in pattern
-  },
-  CHARGER: {
-    id: 'charger',
-    name: 'Charger',
-    color: '#e63946',
-    health: 3,
-    speed: 1.5,
-    fireRate: 4000,
-    points: 250,
-    behavior: 'charger' // Rushes toward player
-  },
-  SNIPER: {
-    id: 'sniper',
-    name: 'Sniper',
-    color: '#457b9d',
+  BACON: {
+    id: 'bacon',
+    name: 'Bacon',
+    sprite: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ab18a531365046c7173e2_bacon_mid.png',
+    color: '#d2691e',
     health: 1,
-    speed: 0.3,
-    fireRate: 3500,
-    points: 180,
-    behavior: 'sniper' // Accurate aimed shots
+    speed: 1,
+    fireRate: 3000,
+    points: 100,
+    behavior: 'horizontal_bounce'
   },
-  ZIGZAG: {
-    id: 'zigzag',
-    name: 'Zigzag',
-    color: '#f4a261',
-    health: 1,
-    speed: 2,
-    fireRate: 2000,
-    points: 120,
-    behavior: 'zigzag' // Erratic movement
-  },
-  SPLITTER: {
-    id: 'splitter',
-    name: 'Splitter',
-    color: '#2a9d8f',
+  BAGEL: {
+    id: 'bagel',
+    name: 'Bagels',
+    sprite: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ab946391da8fd6f4f444b_beagle.png',
+    color: '#daa520',
     health: 2,
     speed: 0.8,
-    fireRate: 3000,
-    points: 300,
-    behavior: 'splitter' // Divides when killed
-  },
-  TANK: {
-    id: 'tank',
-    name: 'Tank',
-    color: '#d62828',
-    health: 8,
-    speed: 0.3,
-    fireRate: 2000,
-    points: 400,
-    behavior: 'tank' // High health, slow
-  },
-  SWOOPER: {
-    id: 'swooper',
-    name: 'Swooper',
-    color: '#b5838d',
-    health: 1,
-    speed: 2.5,
-    fireRate: 5000,
+    fireRate: 2800,
     points: 150,
-    behavior: 'swooper' // Dive bombs
+    behavior: 'horizontal_bounce'
   },
-  ORBITER: {
-    id: 'orbiter',
-    name: 'Orbiter',
-    color: '#9d4edd',
+  EGG: {
+    id: 'egg',
+    name: 'Egg',
+    sprite: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692abeb0a39e2ef3f227a537_egg.png',
+    color: '#fff8dc',
     health: 2,
     speed: 1.2,
-    fireRate: 1500,
-    points: 220,
-    behavior: 'orbiter' // Circles while firing
-  },
-  PHASER: {
-    id: 'phaser',
-    name: 'Phaser',
-    color: '#06ffa5',
-    health: 1,
-    speed: 0,
     fireRate: 2500,
-    points: 280,
-    behavior: 'phaser' // Teleports
+    points: 120,
+    behavior: 'zigzag'
+  },
+  CAPPUCCINO: {
+    id: 'cappuccino',
+    name: 'Cappuccino',
+    sprite: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ab185662298ea56db3c81_capp.png',
+    color: '#8b4513',
+    health: 3,
+    speed: 0.5,
+    fireRate: 2000,
+    points: 200,
+    behavior: 'stationary'
+  },
+  COOKIES: {
+    id: 'cookies',
+    name: 'Cookies',
+    sprite: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692abf2e3d052fbcb107c745_cookie.png',
+    color: '#cd853f',
+    health: 3,
+    speed: 0.6,
+    fireRate: 2200,
+    points: 180,
+    behavior: 'bomber'
+  },
+  MUFFIN: {
+    id: 'muffin',
+    name: 'Muffins',
+    sprite: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692abeb7d31f195460f25084_muffin.png',
+    color: '#a0522d',
+    health: 4,
+    speed: 0.4,
+    fireRate: 3000,
+    points: 250,
+    behavior: 'tank'
+  },
+  CROISSANT: {
+    id: 'croissant',
+    name: 'Croissants',
+    sprite: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692abde4af5da766d864c00c_cur.png',
+    color: '#f4a460',
+    health: 4,
+    speed: 0.7,
+    fireRate: 2600,
+    points: 220,
+    behavior: 'swooper'
+  },
+  COFFEE_POT: {
+    id: 'coffee_pot',
+    name: 'Coffee Pot',
+    sprite: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692abd3b2b54d6b1e90b9a95_coffee_pot.png',
+    color: '#2f4f4f',
+    health: 5,
+    speed: 0,
+    fireRate: 1800,
+    points: 300,
+    behavior: 'phaser'
+  },
+  PANCAKES: {
+    id: 'pancakes',
+    name: 'Pancakes',
+    sprite: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ab8d07ab8a24c59257219_pancakes.png',
+    color: '#f5deb3',
+    health: 6,
+    speed: 0.3,
+    fireRate: 2400,
+    points: 400,
+    behavior: 'splitter'
   }
 };
 

@@ -1,4 +1,5 @@
 import { CANVAS_WIDTH, CANVAS_HEIGHT, PLAYER_SPEED, BULLET_SPEED } from '../config/constants.js';
+import { getSpecialAbility } from './SpecialAbilities.js';
 
 export class Player {
   constructor(character, x, y) {
@@ -12,11 +13,14 @@ export class Player {
     this.score = 0;
     this.specialCharge = 0;
     this.specialActive = false;
+    this.specialAbility = null; // Current active special ability instance
+    this.specialStartTime = 0; // When the special was activated
+    this.gameEngine = null; // Reference to game engine (set externally)
     this.invincible = false;
     this.lastFireTime = 0;
-    this.fireRate = character.fireRate || 200;
+    this.fireRate = (1000 / (character.fireRate || 3)); // Convert shots/sec to ms
     this.image = new Image();
-    this.image.src = character.image;
+    this.image.src = character.sprite;
     this.vx = 0;
     this.vy = 0;
   }
@@ -41,13 +45,39 @@ export class Player {
     this.x += this.vx;
     this.y += this.vy;
 
-    // Bounds checking
-    this.x = Math.max(this.width / 2, Math.min(CANVAS_WIDTH - this.width / 2, this.x));
-    this.y = Math.max(this.height / 2, Math.min(CANVAS_HEIGHT - this.height / 2, this.y));
+    // Bounds checking - Different for Cloaks vs Migos
+    if (this.character.wrapHorizontal) {
+      // CLOAKS: Horizontal wrap (Pac-Man style)
+      if (this.x < -this.width / 2) {
+        this.x = CANVAS_WIDTH + this.width / 2;
+      } else if (this.x > CANVAS_WIDTH + this.width / 2) {
+        this.x = -this.width / 2;
+      }
+      // Normal vertical bounds (restricted to lower portion of screen)
+      const minY = CANVAS_HEIGHT - 220;
+      const maxY = CANVAS_HEIGHT - 30;
+      this.y = Math.max(minY, Math.min(maxY, this.y));
+    } else if (this.character.fullVertical) {
+      // MIGOS: Full vertical range, no horizontal wrap
+      this.x = Math.max(this.width / 2, Math.min(CANVAS_WIDTH - this.width / 2, this.x));
+      // Full vertical range (can go from near top to near bottom)
+      const minY = 60;
+      const maxY = CANVAS_HEIGHT - 30;
+      this.y = Math.max(minY, Math.min(maxY, this.y));
+    } else {
+      // Fallback: Normal bounds
+      this.x = Math.max(this.width / 2, Math.min(CANVAS_WIDTH - this.width / 2, this.x));
+      this.y = Math.max(this.height / 2, Math.min(CANVAS_HEIGHT - this.height / 2, this.y));
+    }
 
     // Charge special ability
     if (this.specialCharge < 100 && !this.specialActive) {
       this.specialCharge += 0.5;
+    }
+
+    // Update active special ability
+    if (this.specialActive && this.specialAbility && this.specialAbility.update) {
+      this.specialAbility.update(this, this.gameEngine, deltaTime);
     }
   }
 
@@ -57,23 +87,54 @@ export class Player {
 
   fire(currentTime) {
     this.lastFireTime = currentTime;
-    return {
+
+    // Default bullet
+    const bullet = {
       x: this.x,
       y: this.y - this.height / 2,
       vx: 0,
-      vy: -BULLET_SPEED,
+      vy: -this.character.bulletSpeed || -BULLET_SPEED,
       damage: this.specialActive ? 2 : 1,
-      friendly: true
+      friendly: true,
+      projectileUrl: this.character.projectile // Character-specific projectile sprite
     };
+
+    // Note: Some special abilities override the fire() method entirely
+    // to return arrays of bullets (spread shots, etc.)
+    return bullet;
   }
 
   activateSpecial() {
-    if (this.specialCharge >= 100) {
+    if (this.specialCharge >= 100 && !this.specialActive) {
       this.specialCharge = 0;
       this.specialActive = true;
+      this.specialStartTime = Date.now();
+
+      // Get and activate the character's special ability
+      const specialId = this.character.specialId;
+      this.specialAbility = getSpecialAbility(specialId);
+
+      if (this.specialAbility && this.specialAbility.activate) {
+        this.specialAbility.activate(this, this.gameEngine);
+      }
+
+      // Auto-deactivate after duration
+      const duration = this.specialAbility ? this.specialAbility.duration : 5000;
+      setTimeout(() => {
+        this.deactivateSpecial();
+      }, duration);
+
       return true;
     }
     return false;
+  }
+
+  deactivateSpecial() {
+    if (this.specialAbility && this.specialAbility.deactivate) {
+      this.specialAbility.deactivate(this, this.gameEngine);
+    }
+    this.specialActive = false;
+    this.specialAbility = null;
   }
 
   takeDamage() {
@@ -102,7 +163,7 @@ export class Player {
 
     // Special ability glow
     if (this.specialActive) {
-      ctx.shadowColor = '#7fd0ff';
+      ctx.shadowColor = this.character.particleColor || '#7fd0ff';
       ctx.shadowBlur = 20;
     }
 
@@ -115,5 +176,10 @@ export class Player {
     );
 
     ctx.restore();
+
+    // Render special ability effects (if any)
+    if (this.specialActive && this.specialAbility && this.specialAbility.render) {
+      this.specialAbility.render(ctx, this, this.gameEngine);
+    }
   }
 }

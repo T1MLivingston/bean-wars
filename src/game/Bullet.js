@@ -1,3 +1,15 @@
+// Cache for projectile images
+const projectileImageCache = new Map();
+
+function getProjectileImage(url) {
+  if (!projectileImageCache.has(url)) {
+    const img = new Image();
+    img.src = url;
+    projectileImageCache.set(url, img);
+  }
+  return projectileImageCache.get(url);
+}
+
 export class Bullet {
   constructor(config) {
     this.x = config.x;
@@ -6,8 +18,16 @@ export class Bullet {
     this.vy = config.vy;
     this.damage = config.damage || 1;
     this.friendly = config.friendly;
-    this.width = 4;
-    this.height = 8;
+    this.width = config.friendly ? 12 : 4; // Friendly bullets slightly larger
+    this.height = config.friendly ? 12 : 8;
+
+    // Character-specific projectile sprite (for player bullets)
+    if (config.projectileUrl && config.friendly) {
+      this.projectileImage = getProjectileImage(config.projectileUrl);
+      this.hasSprite = true;
+    } else {
+      this.hasSprite = false;
+    }
   }
 
   update() {
@@ -16,29 +36,43 @@ export class Bullet {
   }
 
   isOffScreen(canvasHeight) {
-    return this.y < -10 || this.y > canvasHeight + 10;
+    return this.y < -20 || this.y > canvasHeight + 20;
   }
 
   render(ctx) {
-    ctx.fillStyle = this.friendly ? '#7fd0ff' : '#ff4b6a';
-    ctx.fillRect(
-      this.x - this.width / 2,
-      this.y - this.height / 2,
-      this.width,
-      this.height
-    );
+    ctx.save();
 
-    // Glow effect
-    if (this.friendly) {
+    if (this.friendly && this.hasSprite && this.projectileImage && this.projectileImage.complete) {
+      // Render character-specific projectile sprite
       ctx.shadowColor = '#7fd0ff';
-      ctx.shadowBlur = 5;
-      ctx.fillRect(
+      ctx.shadowBlur = 8;
+      ctx.drawImage(
+        this.projectileImage,
         this.x - this.width / 2,
         this.y - this.height / 2,
         this.width,
         this.height
       );
       ctx.shadowBlur = 0;
+    } else {
+      // Fallback: Render colored rectangle
+      ctx.fillStyle = this.friendly ? '#7fd0ff' : '#ff4b6a';
+
+      if (this.friendly) {
+        ctx.shadowColor = '#7fd0ff';
+        ctx.shadowBlur = 5;
+      }
+
+      ctx.fillRect(
+        this.x - this.width / 2,
+        this.y - this.height / 2,
+        this.width,
+        this.height
+      );
+
+      ctx.shadowBlur = 0;
     }
+
+    ctx.restore();
   }
 }

@@ -190,10 +190,10 @@ class BeanWarsApp {
       card.className = 'char-card';
       card.innerHTML = `
         <div class="char-portrait">
-          <img src="${char.image}" alt="${char.name}">
+          <img src="${char.sprite}" alt="${char.name}">
         </div>
-        <div class="char-name">${char.name.split(' ')[1]}</div>
-        <div class="char-side-label">${char.side}</div>
+        <div class="char-name">${char.displayName || char.name}</div>
+        <div class="char-side-label">${char.side.toUpperCase()}</div>
       `;
 
       card.addEventListener('click', () => {
@@ -220,14 +220,14 @@ class BeanWarsApp {
     detailCard.innerHTML = `
       <div class="char-detail-header">
         <div class="char-detail-portrait">
-          <img src="${character.image}" alt="${character.name}">
+          <img src="${character.sprite}" alt="${character.name}">
         </div>
         <div>
           <div class="char-detail-name">${character.name}</div>
           <div class="char-detail-body">Side: ${character.side === 'cloak' ? 'Cloaks' : 'Migos'}</div>
         </div>
       </div>
-      <div class="char-detail-ability"><strong>Special:</strong> ${character.ability}</div>
+      <div class="char-detail-ability"><strong>Special:</strong> ${character.specialName} - ${character.specialDescription}</div>
     `;
 
     document.getElementById('character-list')?.appendChild(detailCard);
@@ -332,7 +332,7 @@ class BeanWarsApp {
     const stats = this.gameEngine.getGameStats();
 
     const charImg = document.getElementById('gameover-character-img');
-    if (charImg) charImg.setAttribute('src', this.selectedCharacter.image);
+    if (charImg) charImg.setAttribute('src', this.selectedCharacter.sprite);
 
     const charName = document.getElementById('gameover-character-name');
     if (charName) charName.textContent = this.selectedCharacter.name;
@@ -368,7 +368,7 @@ class BeanWarsApp {
     const stats = this.gameEngine.getGameStats();
 
     const charImg = document.getElementById('victory-character-img');
-    if (charImg) charImg.setAttribute('src', this.selectedCharacter.image);
+    if (charImg) charImg.setAttribute('src', this.selectedCharacter.sprite);
 
     const charName = document.getElementById('victory-character-name');
     if (charName) charName.textContent = this.selectedCharacter.name;

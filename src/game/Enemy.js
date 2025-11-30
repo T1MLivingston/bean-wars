@@ -1,21 +1,88 @@
-import { CANVAS_WIDTH, BULLET_SPEED } from '../config/constants.js';
+import { CANVAS_WIDTH, CANVAS_HEIGHT, BULLET_SPEED, ENEMY_TYPES } from '../config/constants.js';
 
 export class Enemy {
-  constructor(x, y, type = 'basic', health = 1) {
+  constructor(x, y, typeId = 'basic', levelMultiplier = 1) {
     this.x = x;
     this.y = y;
     this.width = 28;
     this.height = 28;
-    this.type = type;
-    this.health = health;
-    this.maxHealth = health;
-    this.vx = 1;
+
+    // Get enemy type configuration
+    const typeKey = Object.keys(ENEMY_TYPES).find(
+      key => ENEMY_TYPES[key].id === typeId
+    );
+    this.typeConfig = typeKey ? ENEMY_TYPES[typeKey] : ENEMY_TYPES.BASIC;
+
+    this.type = this.typeConfig.id;
+    this.health = Math.floor(this.typeConfig.health * levelMultiplier);
+    this.maxHealth = this.health;
+    this.baseSpeed = this.typeConfig.speed;
+    this.vx = this.baseSpeed;
     this.vy = 0;
     this.lastFireTime = 0;
-    this.fireRate = 2000 + Math.random() * 2000;
+    this.fireRate = this.typeConfig.fireRate;
+    this.points = this.typeConfig.points;
+    this.behavior = this.typeConfig.behavior;
+
+    // Behavior-specific properties
+    this.behaviorTimer = 0;
+    this.behaviorState = 0;
+    this.originalX = x;
+    this.originalY = y;
+    this.targetX = x;
+    this.targetY = y;
+    this.chargeDelay = 3000 + Math.random() * 2000; // For charger
+    this.orbitAngle = Math.random() * Math.PI * 2; // For orbiter
+    this.orbitRadius = 40; // For orbiter
+    this.phaseTimer = 0; // For phaser
+    this.phaseDelay = 4000; // For phaser
+    this.zigzagDirection = 1; // For zigzag
+    this.swoopeState = 'idle'; // For swooper
   }
 
-  update(deltaTime) {
+  update(deltaTime, player = null) {
+    this.behaviorTimer += deltaTime || 16;
+
+    switch (this.behavior) {
+      case 'horizontal_bounce':
+        this.updateHorizontalBounce();
+        break;
+      case 'stationary':
+        this.updateStationary();
+        break;
+      case 'bomber':
+        this.updateBomber();
+        break;
+      case 'charger':
+        this.updateCharger(player);
+        break;
+      case 'sniper':
+        this.updateSniper();
+        break;
+      case 'zigzag':
+        this.updateZigzag();
+        break;
+      case 'splitter':
+        this.updateHorizontalBounce(); // Same as basic
+        break;
+      case 'tank':
+        this.updateTank();
+        break;
+      case 'swooper':
+        this.updateSwooper(player);
+        break;
+      case 'orbiter':
+        this.updateOrbiter();
+        break;
+      case 'phaser':
+        this.updatePhaser();
+        break;
+      default:
+        this.updateHorizontalBounce();
+    }
+  }
+
+  updateHorizontalBounce() {
     this.x += this.vx;
 
     // Bounce off walls
@@ -25,20 +92,229 @@ export class Enemy {
     }
   }
 
-  canFire(currentTime) {
-    return currentTime - this.lastFireTime > this.fireRate && Math.random() < 0.01;
+  updateStationary() {
+    // Turrets don't move
   }
 
-  fire(currentTime) {
+  updateBomber() {
+    // Slow horizontal movement
+    this.x += this.vx;
+    if (this.x <= this.width / 2 || this.x >= CANVAS_WIDTH - this.width / 2) {
+      this.vx *= -1;
+    }
+  }
+
+  updateCharger(player) {
+    if (!player) {
+      this.updateHorizontalBounce();
+      return;
+    }
+
+    // Charge at player periodically
+    if (this.behaviorTimer > this.chargeDelay) {
+      this.behaviorState = 1; // Charging
+      this.behaviorTimer = 0;
+      this.chargeDelay = 3000 + Math.random() * 2000;
+
+      // Calculate direction to player
+      const dx = player.x - this.x;
+      const dy = player.y - this.y;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      if (distance > 0) {
+        this.vx = (dx / distance) * this.baseSpeed * 4;
+        this.vy = (dy / distance) * this.baseSpeed * 4;
+      }
+
+      setTimeout(() => {
+        this.behaviorState = 0;
+        this.vx = this.baseSpeed;
+        this.vy = 0;
+      }, 1000);
+    }
+
+    if (this.behaviorState === 1) {
+      this.x += this.vx;
+      this.y += this.vy;
+    } else {
+      this.updateHorizontalBounce();
+    }
+  }
+
+  updateSniper() {
+    // Very slow horizontal movement
+    this.x += this.vx;
+    if (this.x <= this.width / 2 || this.x >= CANVAS_WIDTH - this.width / 2) {
+      this.vx *= -1;
+    }
+  }
+
+  updateZigzag() {
+    // Erratic zigzag pattern
+    this.x += this.vx;
+    this.y += Math.sin(this.behaviorTimer / 200) * 2 * this.zigzagDirection;
+
+    if (this.x <= this.width / 2 || this.x >= CANVAS_WIDTH - this.width / 2) {
+      this.vx *= -1;
+      this.zigzagDirection *= -1; // Change zigzag direction
+    }
+  }
+
+  updateTank() {
+    // Slow but steady horizontal movement
+    this.x += this.vx;
+    if (this.x <= this.width / 2 || this.x >= CANVAS_WIDTH - this.width / 2) {
+      this.vx *= -1;
+      this.y += 5; // Move down slower than basic
+    }
+  }
+
+  updateSwooper(player) {
+    if (!player) {
+      this.updateHorizontalBounce();
+      return;
+    }
+
+    switch (this.swoopeState) {
+      case 'idle':
+        // Wait at top, then swoop
+        if (this.behaviorTimer > 2000) {
+          this.swoopeState = 'swooping';
+          this.behaviorTimer = 0;
+          this.targetX = player.x;
+          this.targetY = player.y;
+        }
+        break;
+      case 'swooping':
+        // Dive toward player's last position
+        const dx = this.targetX - this.x;
+        const dy = this.targetY - this.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        if (distance > 5) {
+          this.x += (dx / distance) * this.baseSpeed * 2;
+          this.y += (dy / distance) * this.baseSpeed * 2;
+        } else {
+          this.swoopeState = 'returning';
+          this.targetX = this.originalX;
+          this.targetY = this.originalY;
+        }
+        break;
+      case 'returning':
+        // Return to original position
+        const rdx = this.targetX - this.x;
+        const rdy = this.targetY - this.y;
+        const rdistance = Math.sqrt(rdx * rdx + rdy * rdy);
+        if (rdistance > 5) {
+          this.x += (rdx / rdistance) * this.baseSpeed;
+          this.y += (rdy / rdistance) * this.baseSpeed;
+        } else {
+          this.swoopeState = 'idle';
+          this.behaviorTimer = 0;
+        }
+        break;
+    }
+  }
+
+  updateOrbiter() {
+    // Circle around original position
+    this.orbitAngle += 0.02;
+    this.x = this.originalX + Math.cos(this.orbitAngle) * this.orbitRadius;
+    this.y = this.originalY + Math.sin(this.orbitAngle) * this.orbitRadius;
+  }
+
+  updatePhaser() {
+    this.phaseTimer += 16;
+
+    // Teleport periodically
+    if (this.phaseTimer > this.phaseDelay) {
+      this.phaseTimer = 0;
+      this.phaseDelay = 3000 + Math.random() * 2000;
+
+      // Teleport to new random position
+      this.x = 50 + Math.random() * (CANVAS_WIDTH - 100);
+      this.y = 60 + Math.random() * 150;
+    }
+  }
+
+  canFire(currentTime) {
+    const timeSinceFire = currentTime - this.lastFireTime;
+
+    // Different fire probabilities for different types
+    if (this.type === 'turret') {
+      return timeSinceFire > this.fireRate && Math.random() < 0.05;
+    } else if (this.type === 'sniper') {
+      return timeSinceFire > this.fireRate && Math.random() < 0.008;
+    } else if (this.type === 'orbiter') {
+      return timeSinceFire > this.fireRate && Math.random() < 0.02;
+    }
+
+    return timeSinceFire > this.fireRate && Math.random() < 0.01;
+  }
+
+  fire(currentTime, player = null) {
     this.lastFireTime = currentTime;
-    return {
-      x: this.x,
-      y: this.y + this.height / 2,
-      vx: 0,
-      vy: BULLET_SPEED / 2,
-      damage: 1,
-      friendly: false
-    };
+
+    // Different firing patterns based on type
+    switch (this.type) {
+      case 'bomber':
+        // Drop 3 bombs in a spread
+        return [
+          { x: this.x - 15, y: this.y + this.height / 2, vx: -0.5, vy: 2, damage: 1, friendly: false },
+          { x: this.x, y: this.y + this.height / 2, vx: 0, vy: 2.5, damage: 1, friendly: false },
+          { x: this.x + 15, y: this.y + this.height / 2, vx: 0.5, vy: 2, damage: 1, friendly: false }
+        ];
+
+      case 'sniper':
+        // Aimed shot at player
+        if (player) {
+          const dx = player.x - this.x;
+          const dy = player.y - this.y;
+          const distance = Math.sqrt(dx * dx + dy * dy);
+          const speed = 4;
+          return {
+            x: this.x,
+            y: this.y + this.height / 2,
+            vx: (dx / distance) * speed,
+            vy: (dy / distance) * speed,
+            damage: 1,
+            friendly: false
+          };
+        }
+        // Fallthrough to default if no player
+
+      case 'tank':
+        // Heavy, slow bullets
+        return {
+          x: this.x,
+          y: this.y + this.height / 2,
+          vx: 0,
+          vy: 2,
+          damage: 2, // Tank does more damage
+          friendly: false
+        };
+
+      case 'orbiter':
+        // Fires in direction it's moving
+        const angle = this.orbitAngle + Math.PI / 2;
+        return {
+          x: this.x,
+          y: this.y + this.height / 2,
+          vx: Math.cos(angle) * 1.5,
+          vy: Math.sin(angle) * 1.5 + 2,
+          damage: 1,
+          friendly: false
+        };
+
+      default:
+        // Standard shot
+        return {
+          x: this.x,
+          y: this.y + this.height / 2,
+          vx: 0,
+          vy: BULLET_SPEED / 2,
+          damage: 1,
+          friendly: false
+        };
+    }
   }
 
   takeDamage(damage) {
@@ -46,15 +322,57 @@ export class Enemy {
     return this.health <= 0;
   }
 
+  // Called when killed - returns array of new enemies if splitting
+  onDeath() {
+    if (this.type === 'splitter') {
+      // Split into 2 smaller enemies
+      return [
+        { type: 'basic', x: this.x - 20, y: this.y },
+        { type: 'basic', x: this.x + 20, y: this.y }
+      ];
+    }
+    return [];
+  }
+
   render(ctx) {
+    ctx.save();
+
+    // Type-specific visual effects
+    if (this.type === 'phaser') {
+      ctx.globalAlpha = 0.7 + Math.sin(Date.now() / 100) * 0.3; // Flickering
+    }
+
+    if (this.type === 'tank') {
+      ctx.shadowColor = this.typeConfig.color;
+      ctx.shadowBlur = 10;
+    }
+
     // Enemy body
-    ctx.fillStyle = this.getColor();
-    ctx.fillRect(
-      this.x - this.width / 2,
-      this.y - this.height / 2,
-      this.width,
-      this.height
-    );
+    ctx.fillStyle = this.typeConfig.color;
+
+    // Different shapes for different types
+    if (this.type === 'orbiter') {
+      // Draw as circle
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.width / 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (this.type === 'tank') {
+      // Draw as larger rectangle
+      ctx.fillRect(
+        this.x - this.width / 1.5,
+        this.y - this.height / 1.5,
+        this.width * 1.3,
+        this.height * 1.3
+      );
+    } else {
+      // Standard rectangle
+      ctx.fillRect(
+        this.x - this.width / 2,
+        this.y - this.height / 2,
+        this.width,
+        this.height
+      );
+    }
 
     // Health bar for enemies with > 1 health
     if (this.maxHealth > 1) {
@@ -62,6 +380,7 @@ export class Enemy {
       const barHeight = 3;
       const healthPercent = this.health / this.maxHealth;
 
+      ctx.shadowBlur = 0;
       ctx.fillStyle = '#202b56';
       ctx.fillRect(
         this.x - barWidth / 2,
@@ -78,23 +397,22 @@ export class Enemy {
         barHeight
       );
     }
-  }
 
-  getColor() {
-    if (this.type === 'boss') return '#ff4b6a';
-    if (this.health > 2) return '#ffa36b';
-    if (this.health > 1) return '#ff6b9d';
-    return '#8fa0d6';
+    ctx.restore();
   }
 }
 
 export class Boss extends Enemy {
   constructor(x, y, level) {
-    super(x, y, 'boss', 50 + level * 20);
+    super(x, y, 'basic', 1);
+    this.type = 'boss';
+    this.health = 50 + level * 20;
+    this.maxHealth = this.health;
     this.width = 64;
     this.height = 64;
     this.fireRate = 500;
     this.pattern = 0;
+    this.points = 1000;
   }
 
   update(deltaTime) {
@@ -109,7 +427,8 @@ export class Boss extends Enemy {
       this.vx = Math.sin(this.pattern / 20) * 3;
     }
 
-    super.update(deltaTime);
+    // Boss uses horizontal bounce
+    this.updateHorizontalBounce();
   }
 
   fire(currentTime) {

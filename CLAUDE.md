@@ -1,31 +1,40 @@
 # CLAUDE.md - AI Assistant Guide for Bean Wars
 
+> **Quick Reference for AI Assistants**
+> - 🟢 **Status**: Greenfield project - no code written yet
+> - 📁 **Files**: Only README, .gitignore, and this CLAUDE.md exist
+> - 🎯 **Next Step**: Technology stack selection and project initialization
+> - 📚 **Read**: Entire document before making architectural decisions
+
 ## Project Overview
 
 **Bean Wars** is a browser-based arcade game for BlackBird Cafe, inspired by Nakamigos. This is a web game featuring "the best beans in the universe" with arcade-style gameplay mechanics.
 
+From the README:
+> "Browser-based 'Bean Wars' arcade game for BlackBird Cafe — a Nakamigos-inspired experience for the best beans in the universe."
+
 ### Key Information
 - **Project Type**: Browser-based arcade game
 - **Target Platform**: Web browsers
-- **Tech Stack**: JavaScript/TypeScript (to be determined)
-- **Current Stage**: Initial setup/early development
+- **Tech Stack**: Not yet determined (recommendations in this doc)
+- **Current Stage**: Greenfield - no code written yet
+- **Repository Created**: November 2025
 
 ## Repository Structure
 
 ### Current State
-The repository is in its initial stages. The following structure is expected to evolve:
+
+**This is a greenfield project** - the repository currently contains only foundational files:
 
 ```
 bean-wars/
-├── .gitignore          # Node.js/web project ignore patterns
-├── README.md           # Project description
-├── CLAUDE.md          # This file - AI assistant guide
-└── [Future directories]
-    ├── src/           # Source code (expected)
-    ├── public/        # Static assets (expected)
-    ├── assets/        # Game assets, sprites, sounds (expected)
-    └── tests/         # Test files (expected)
+├── .git/              # Git version control
+├── .gitignore         # Node.js/web project ignore patterns
+├── README.md          # Basic project description
+└── CLAUDE.md          # This file - AI assistant guide
 ```
+
+**No code has been written yet.** The project is ready for initial technology decisions and implementation to begin.
 
 ### Expected Directory Structure (As Development Progresses)
 
@@ -51,22 +60,58 @@ tests/
 └── integration/       # Integration tests
 ```
 
+## Next Steps for Initial Development
+
+Since this is a greenfield project, here are the recommended first steps:
+
+1. **Choose Technology Stack**
+   - Decide on game engine/framework (Phaser, PixiJS, or custom)
+   - Select build tool (Vite recommended for modern dev experience)
+   - Decide on TypeScript vs JavaScript (TypeScript strongly recommended)
+
+2. **Initialize Project Structure**
+   - Create `package.json` with initial dependencies
+   - Set up build tooling configuration
+   - Create basic directory structure (`src/`, `public/`, etc.)
+
+3. **Set Up Development Environment**
+   - Configure linting (ESLint)
+   - Configure formatting (Prettier)
+   - Set up Git hooks for code quality (Husky, lint-staged)
+
+4. **Create Initial Game Scaffold**
+   - Basic HTML entry point
+   - Game initialization code
+   - Simple canvas/rendering setup
+   - Basic game loop
+
+5. **Implement First Feature**
+   - Start with something visual (e.g., sprite rendering)
+   - Test in browser
+   - Verify build and dev server work correctly
+
 ## Development Workflows
 
 ### Setting Up the Project
 
-1. **Initial Setup** (when package.json is added):
+**Note**: These commands will work once the project is initialized with a `package.json` file.
+
+1. **Initial Setup**:
    ```bash
    npm install
    # or
    yarn install
+   # or
+   pnpm install
    ```
 
-2. **Development Server** (framework dependent):
+2. **Development Server**:
    ```bash
    npm run dev
    # or
    yarn dev
+   # or
+   pnpm dev
    ```
 
 3. **Building for Production**:
@@ -74,6 +119,8 @@ tests/
    npm run build
    # or
    yarn build
+   # or
+   pnpm build
    ```
 
 ### Git Workflow
@@ -228,14 +275,35 @@ Prioritize:
 4. **Bundle Size**: Minimize JavaScript payload
 5. **Community Support**: Well-maintained libraries
 
-### Recommended Tools (To Be Determined)
+### Recommended Tools
 
-Consider these options as the project develops:
-- **Game Engine**: Phaser, PixiJS, or custom engine
-- **Build Tool**: Vite, Webpack, or Parcel
-- **Language**: TypeScript for type safety
-- **Testing**: Jest, Vitest, or Playwright
-- **Styling**: CSS Modules, Styled Components, or Tailwind
+Consider these options for initial project setup:
+
+**Game Engine/Framework**:
+- **Phaser 3** (Recommended): Battle-tested, extensive documentation, large community
+- **PixiJS**: Lightweight, fast WebGL rendering, more manual control
+- **Vanilla Canvas/WebGL**: Maximum control, steeper learning curve
+
+**Build Tool**:
+- **Vite** (Recommended): Fast HMR, modern, excellent DX, smaller bundle sizes
+- **Webpack**: More mature, extensive plugin ecosystem
+- **Parcel**: Zero-config, good for simple projects
+
+**Language**:
+- **TypeScript** (Strongly Recommended): Type safety crucial for game state management
+- **JavaScript**: Faster initial setup, but harder to maintain
+
+**Testing**:
+- **Vitest**: Works perfectly with Vite, fast, Jest-compatible API
+- **Jest**: Most popular, extensive ecosystem
+- **Playwright**: For end-to-end browser testing
+
+**Styling**:
+- **CSS Modules**: Scoped styles, works well with Vite
+- **Vanilla CSS**: Simple, no dependencies
+- **Tailwind CSS**: Utility-first, rapid UI development
+
+**Recommendation for Bean Wars**: Vite + TypeScript + Phaser 3 + Vitest provides the best balance of developer experience, performance, and community support for an arcade game.
 
 ## AI Assistant Checklist
 
@@ -255,9 +323,40 @@ After implementing features:
 - [ ] Clean up debug code
 - [ ] Commit with clear message
 
-## Common Tasks
+## Common Tasks (Once Project is Established)
+
+### Initializing the Project (First Task)
+
+When ready to start development:
+
+1. **Create package.json**:
+   ```bash
+   npm init -y
+   # or for interactive setup
+   npm init
+   ```
+
+2. **Install core dependencies** (example for Vite + Phaser + TypeScript):
+   ```bash
+   npm install phaser
+   npm install -D vite typescript @types/node
+   ```
+
+3. **Create initial files**:
+   - `index.html` - Entry point
+   - `src/main.ts` - Game initialization
+   - `vite.config.ts` - Build configuration
+   - `tsconfig.json` - TypeScript configuration
+
+4. **Test the setup**:
+   ```bash
+   npm run dev
+   ```
+
+5. **Update this CLAUDE.md** to reflect chosen tech stack
 
 ### Adding a New Game Entity
+
 1. Create entity class in `src/game/entities/`
 2. Implement required interfaces
 3. Add to entity registry
@@ -265,6 +364,7 @@ After implementing features:
 5. Document entity properties and methods
 
 ### Adding a New Game System
+
 1. Create system in `src/game/systems/`
 2. Define system interface
 3. Integrate with game loop
@@ -272,6 +372,7 @@ After implementing features:
 5. Document system purpose and API
 
 ### Adding Assets
+
 1. Optimize assets before adding
 2. Place in appropriate `public/` subdirectory
 3. Update asset manifest/loader
@@ -318,10 +419,30 @@ When unclear about requirements:
 - [HTML5 Game Development](https://developer.mozilla.org/en-US/docs/Games)
 - [Web Performance Best Practices](https://web.dev/performance/)
 
+## Project Status
+
+**Current Status**: 🟢 Greenfield Project - Ready for Development
+
+This repository is brand new with no implementation code yet. The project is at the decision-making phase where technology choices and initial architecture need to be established.
+
+### What Exists
+- ✅ Git repository initialized
+- ✅ Basic README with project description
+- ✅ Comprehensive AI assistant guide (this file)
+- ✅ Standard .gitignore for Node.js/web projects
+
+### What's Needed Next
+- ⏳ Technology stack selection
+- ⏳ Project initialization (package.json, build config)
+- ⏳ Directory structure creation
+- ⏳ Development environment setup
+- ⏳ First lines of game code
+
 ## Version History
 
+- **v1.1** (2025-11-30): Updated to reflect actual greenfield status, added "Next Steps" section
 - **v1.0** (2025-11-29): Initial CLAUDE.md creation for new repository
 
 ---
 
-**Note to AI Assistants**: This is a living document. Update this file as the project structure and conventions evolve. Always refer to this guide when working on the Bean Wars codebase.
+**Note to AI Assistants**: This is a living document. Update this file as the project structure and conventions evolve. Always refer to this guide when working on the Bean Wars codebase. Since this is a greenfield project, you have significant flexibility in architectural decisions - use the guidelines in this document to make informed choices.

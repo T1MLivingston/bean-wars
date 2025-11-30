@@ -3,6 +3,7 @@ export class InputManager {
     this.keys = {};
     this.joystick = { x: 0, y: 0, active: false };
     this.specialTrigger = false;
+    this.fireTrigger = false;
     this.setupKeyboard();
   }
 
@@ -11,6 +12,10 @@ export class InputManager {
       this.keys[e.key.toLowerCase()] = true;
       if (e.key.toLowerCase() === 'e') {
         this.specialTrigger = true;
+      }
+      if (e.key === ' ') {
+        this.fireTrigger = true;
+        e.preventDefault(); // Prevent page scroll
       }
     });
 
@@ -100,12 +105,23 @@ export class InputManager {
       up: this.keys['arrowup'] || this.keys['w'],
       down: this.keys['arrowdown'] || this.keys['s'],
       special: this.specialTrigger,
+      fire: this.fireTrigger || this.keys[' '],
       joystick: this.joystick.active ? { x: this.joystick.x, y: this.joystick.y } : null
     };
 
-    // Reset special trigger after reading
+    // Auto-fire when moving (keyboard or joystick)
+    const isMoving = input.left || input.right || input.up || input.down ||
+                     (input.joystick && (Math.abs(input.joystick.x) > 0.1 || Math.abs(input.joystick.y) > 0.1));
+    if (isMoving) {
+      input.fire = true;
+    }
+
+    // Reset triggers after reading
     if (this.specialTrigger) {
       this.specialTrigger = false;
+    }
+    if (this.fireTrigger) {
+      this.fireTrigger = false;
     }
 
     return input;
@@ -115,5 +131,6 @@ export class InputManager {
     this.keys = {};
     this.joystick = { x: 0, y: 0, active: false };
     this.specialTrigger = false;
+    this.fireTrigger = false;
   }
 }

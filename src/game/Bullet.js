@@ -30,9 +30,11 @@ export class Bullet {
     }
   }
 
-  update() {
-    this.x += this.vx;
-    this.y += this.vy;
+  update(deltaTime = 16.67) {
+    // Bullets move faster than players for better arcade feel
+    const moveScale = 0.0015; // ~5-7 pixels/frame for bullets
+    this.x += this.vx * moveScale * deltaTime;
+    this.y += this.vy * moveScale * deltaTime;
   }
 
   isOffScreen(canvasHeight) {

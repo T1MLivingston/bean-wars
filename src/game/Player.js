@@ -26,8 +26,9 @@ export class Player {
   }
 
   update(deltaTime, input) {
-    // Convert deltaTime from ms to seconds for smoother movement
-    const dt = deltaTime / 1000;
+    // Movement calculation to match original game feel
+    // Use deltaTime directly (in ms) with a scale factor for smooth, slower movement
+    const moveScale = 0.0003; // Adjusted for smooth, slower arcade-style movement (~1px/frame)
 
     // Movement from input
     this.vx = 0;
@@ -44,20 +45,20 @@ export class Player {
       this.vy = input.joystick.y * this.speed;
     }
 
-    // Update position with deltaTime for smooth movement
-    this.x += this.vx * dt;
-    this.y += this.vy * dt;
+    // Update position with scaled movement for smooth, slower feel
+    this.x += this.vx * moveScale * deltaTime;
+    this.y += this.vy * moveScale * deltaTime;
 
     // Generate particle trails when moving
     const isMoving = Math.abs(this.vx) > 0 || Math.abs(this.vy) > 0;
     if (isMoving && this.gameEngine && this.gameEngine.particles) {
-      // Create 2-3 trail particles
+      // Create 2-3 trail particles with character-specific color
       for (let i = 0; i < 3; i++) {
         const particle = {
           x: this.x + (Math.random() - 0.5) * 10,
           y: this.y + this.height / 2 + (Math.random() - 0.5) * 5,
-          vx: (Math.random() - 0.5) * 50 - this.vx * 0.2,
-          vy: 50 + Math.random() * 30 + this.vy * 0.2,
+          vx: (Math.random() - 0.5) * 0.15 - this.vx * moveScale * 0.5,
+          vy: 0.15 + Math.random() * 0.1 + this.vy * moveScale * 0.5,
           life: 0.3 + Math.random() * 0.2,
           decay: 0.015 + Math.random() * 0.01,
           size: 2,

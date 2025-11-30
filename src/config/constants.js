@@ -3,6 +3,10 @@ export const CANVAS_WIDTH = 360;
 export const CANVAS_HEIGHT = 540;
 export const FPS = 60;
 
+// Player movement/combat defaults (fallback values)
+export const PLAYER_SPEED = 180;
+export const BULLET_SPEED = 280;
+
 // Game states
 export const GAME_STATES = {
   HOME: 'home',
@@ -15,18 +19,8 @@ export const GAME_STATES = {
 };
 
 // Player constants
-export const PLAYER_SPEED = 4;
-export const PLAYER_FIRE_RATE = 200; // ms between shots
-export const PLAYER_START_LIVES = 3;
-export const BULLET_SPEED = 8;
-export const BULLET_DAMAGE = 1;
-
-// Enemy constants
-export const ENEMY_ROWS = 3;
-export const ENEMY_COLS = 6;
-export const ENEMY_SPEED_BASE = 1;
-export const ENEMY_FIRE_CHANCE = 0.01;
-export const BOSS_HEALTH_BASE = 50;
+export const PLAYER_START_LIVES = 5;
+export const MAX_HEARTS = 5;
 
 // Powerup constants
 export const POWERUP_TYPES = {
@@ -35,130 +29,361 @@ export const POWERUP_TYPES = {
   SPECIAL: 'special' // instant special charge
 };
 
-export const POWERUP_SPAWN_CHANCE = 0.15;
-export const POWERUP_FALL_SPEED = 2;
+export const POWERUP_SPAWN_CHANCE = 0.3;
+export const POWERUP_FALL_SPEED = 60;
 export const BEAN_POINTS = 20;
 
 // Special ability constants
-export const SPECIAL_CHARGE_MAX = 100;
-export const SPECIAL_CHARGE_RATE = 0.5; // per frame
-export const SPECIAL_DURATION = 3000; // ms
+export const SPECIAL_CHARGE_MAX = 12; // kills needed to charge
+export const SPECIAL_DURATION_DEFAULT = 5000; // ms
+export const SPECIAL_DURATION = 5000; // ms - default duration for special abilities
 
-// Character data
+// Enemy grid layout
+export const ENEMY_ROWS = 3;
+export const ENEMY_COLS = 6;
+
+// Enemy type definitions with unique behaviors
+export const ENEMY_TYPES = {
+  BASIC: {
+    id: 'basic',
+    name: 'Basic',
+    color: '#8fa0d6',
+    health: 1,
+    speed: 1,
+    fireRate: 3000,
+    points: 100,
+    behavior: 'horizontal_bounce'
+  },
+  TURRET: {
+    id: 'turret',
+    name: 'Turret',
+    color: '#6b7fa0',
+    health: 2,
+    speed: 0, // Stationary
+    fireRate: 800, // High fire rate
+    points: 150,
+    behavior: 'stationary'
+  },
+  BOMBER: {
+    id: 'bomber',
+    name: 'Bomber',
+    color: '#ff8c42',
+    health: 2,
+    speed: 0.5,
+    fireRate: 2500,
+    points: 200,
+    behavior: 'bomber' // Drops explosives in pattern
+  },
+  CHARGER: {
+    id: 'charger',
+    name: 'Charger',
+    color: '#e63946',
+    health: 3,
+    speed: 1.5,
+    fireRate: 4000,
+    points: 250,
+    behavior: 'charger' // Rushes toward player
+  },
+  SNIPER: {
+    id: 'sniper',
+    name: 'Sniper',
+    color: '#457b9d',
+    health: 1,
+    speed: 0.3,
+    fireRate: 3500,
+    points: 180,
+    behavior: 'sniper' // Accurate aimed shots
+  },
+  ZIGZAG: {
+    id: 'zigzag',
+    name: 'Zigzag',
+    color: '#f4a261',
+    health: 1,
+    speed: 2,
+    fireRate: 2000,
+    points: 120,
+    behavior: 'zigzag' // Erratic movement
+  },
+  SPLITTER: {
+    id: 'splitter',
+    name: 'Splitter',
+    color: '#2a9d8f',
+    health: 2,
+    speed: 0.8,
+    fireRate: 3000,
+    points: 300,
+    behavior: 'splitter' // Divides when killed
+  },
+  TANK: {
+    id: 'tank',
+    name: 'Tank',
+    color: '#d62828',
+    health: 8,
+    speed: 0.3,
+    fireRate: 2000,
+    points: 400,
+    behavior: 'tank' // High health, slow
+  },
+  SWOOPER: {
+    id: 'swooper',
+    name: 'Swooper',
+    color: '#b5838d',
+    health: 1,
+    speed: 2.5,
+    fireRate: 5000,
+    points: 150,
+    behavior: 'swooper' // Dive bombs
+  },
+  ORBITER: {
+    id: 'orbiter',
+    name: 'Orbiter',
+    color: '#9d4edd',
+    health: 2,
+    speed: 1.2,
+    fireRate: 1500,
+    points: 220,
+    behavior: 'orbiter' // Circles while firing
+  },
+  PHASER: {
+    id: 'phaser',
+    name: 'Phaser',
+    color: '#06ffa5',
+    health: 1,
+    speed: 0,
+    fireRate: 2500,
+    points: 280,
+    behavior: 'phaser' // Teleports
+  }
+};
+
+// Updated Character data with projectiles and unique stats
 export const CHARACTERS = {
   cloaks: [
     {
-      id: 'cloak_151',
-      name: 'Cloak 151',
+      id: 'c_151',
+      name: 'Cloak #151',
+      displayName: 'Bat',
       side: 'cloak',
-      image: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e3333bf67710ef8d0_c_151.png',
-      ability: 'Rapid Fire - Triple shot burst',
-      speed: 4.5,
-      fireRate: 150
+      sprite: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e3333bf67710ef8d0_c_151.png',
+      projectile: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692aac503dfa7e7ea20d8a2b_bat.png',
+      specialName: 'Blood Fan Barrage',
+      specialDescription: 'For 5 seconds, every shot becomes a 5-way red laser spread. Huge screen coverage.',
+      specialId: 'blood_fan',
+      movementPerk: 'Horizontal wrap (Pac-Man style)',
+      wrapHorizontal: true,
+      speed: 205,
+      fireRate: 3.5, // shots per second
+      bulletSpeed: 300,
+      particleColor: 'red'
     },
     {
-      id: 'cloak_7130',
-      name: 'Cloak 7130',
+      id: 'c_7130',
+      name: 'Cloak #7130',
+      displayName: 'Scythe',
       side: 'cloak',
-      image: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ee1e3bdf8eb1d3d97_c_7130.png',
-      ability: 'Shield Boost - Temporary invincibility',
-      speed: 4,
-      fireRate: 200
+      sprite: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ee1e3bdf8eb1d3d97_c_7130.png',
+      projectile: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692aa46b712e732b0a2c98d7_skull_small.png',
+      specialName: 'One Slice',
+      specialDescription: 'Screen-wide flash that clears enemy bullets and heavily damages enemies.',
+      specialId: 'one_slice',
+      movementPerk: 'Horizontal wrap',
+      wrapHorizontal: true,
+      speed: 185,
+      fireRate: 2.5,
+      bulletSpeed: 260,
+      particleColor: 'lightpink'
     },
     {
-      id: 'cloak_11292',
-      name: 'Cloak 11292',
+      id: 'c_11292',
+      name: 'Cloak #11292',
+      displayName: 'Archer - Eyepatch',
       side: 'cloak',
-      image: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e962d34eb4472da90_c_11292.png',
-      ability: 'Power Shot - Heavy damage bullets',
-      speed: 3.5,
-      fireRate: 250
+      sprite: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e962d34eb4472da90_c_11292.png',
+      projectile: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692aa64623c9c0e6b8ebf150_fire_wheel_small.png',
+      specialName: 'Time Bubble',
+      specialDescription: 'Creates an aura that slows enemies and bullets inside to 25% speed for 5 seconds.',
+      specialId: 'time_bubble',
+      movementPerk: 'Horizontal wrap',
+      wrapHorizontal: true,
+      speed: 170,
+      fireRate: 2.78,
+      bulletSpeed: 290,
+      particleColor: 'yellow'
     },
     {
-      id: 'cloak_16564',
-      name: 'Cloak 16564',
+      id: 'c_16564',
+      name: 'Cloak #16564',
+      displayName: 'Cheetah',
       side: 'cloak',
-      image: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e0afc9c0f75ff097c_c_16564.png',
-      ability: 'Speed Burst - Enhanced movement',
-      speed: 5,
-      fireRate: 200
+      sprite: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e0afc9c0f75ff097c_c_16564.png',
+      projectile: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692aabbf65109c0f168b9386_cat_fire.png',
+      specialName: 'Steam Overclock',
+      specialDescription: 'For 6 seconds, rapid fire stream with damaging steam trails.',
+      specialId: 'steam_overclock',
+      movementPerk: 'Horizontal wrap',
+      wrapHorizontal: true,
+      speed: 195,
+      fireRate: 3.33,
+      bulletSpeed: 280,
+      particleColor: 'gold'
     },
     {
-      id: 'cloak_19431',
-      name: 'Cloak 19431',
+      id: 'c_19431',
+      name: 'Cloak #19431',
+      displayName: 'Archer - Fire',
       side: 'cloak',
-      image: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24eea51a7384061698b_c_19431.png',
-      ability: 'Spread Shot - Wide attack pattern',
-      speed: 4,
-      fireRate: 180
+      sprite: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24eea51a7384061698b_c_19431.png',
+      projectile: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692aa61365109c0f168af459_fire.png',
+      specialName: 'Crema Beam',
+      specialDescription: 'For 4 seconds, channel a continuous piercing beam instead of normal shots.',
+      specialId: 'crema_beam',
+      movementPerk: 'Horizontal wrap',
+      wrapHorizontal: true,
+      speed: 175,
+      fireRate: 3.03,
+      bulletSpeed: 300,
+      particleColor: 'teal'
     },
     {
-      id: 'cloak_1887',
-      name: 'Cloak 1887',
+      id: 'c_1887',
+      name: 'Cloak #1887',
+      displayName: 'Forest Wolf',
       side: 'cloak',
-      image: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ee3a8c903c6bf3ab0_c_1887.png',
-      ability: 'Laser Beam - Continuous damage',
-      speed: 4,
-      fireRate: 200
+      sprite: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ee3a8c903c6bf3ab0_c_1887.png',
+      projectile: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692aa465b1591da720e35afe_purple_small.png',
+      specialName: 'Café Refill',
+      specialDescription: 'Restores 2 hearts and converts next 3 Beans into Hearts for 5 seconds.',
+      specialId: 'cafe_refill',
+      movementPerk: 'Horizontal wrap',
+      wrapHorizontal: true,
+      speed: 165,
+      fireRate: 2.86,
+      bulletSpeed: 260,
+      particleColor: 'purple'
     }
   ],
   migos: [
     {
-      id: 'migo_2818',
-      name: 'Migo 2818',
+      id: 'n_17763',
+      name: 'Migo #17763',
+      displayName: 'White Shag',
       side: 'migo',
-      image: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e7e99d28670266a13_N_2818.png',
-      ability: 'Homing Shots - Bullets track enemies',
-      speed: 4,
-      fireRate: 200
+      sprite: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ee043e99baed366a1_n_17763.png',
+      projectile: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692aad39bc5e04cdf4e60d1b_3d_bit.png',
+      specialName: '3D Glitch',
+      specialDescription: 'Spawn 2 hologram clones for 6 seconds. All three fire in sync.',
+      specialId: '3d_glitch',
+      movementPerk: 'Full vertical range, no horizontal wrap',
+      wrapHorizontal: false,
+      fullVertical: true,
+      speed: 205,
+      fireRate: 3.5,
+      bulletSpeed: 305,
+      particleColor: 'cyan'
     },
     {
-      id: 'migo_6672',
-      name: 'Migo 6672',
+      id: 'N_2818',
+      name: 'Migo #2818',
+      displayName: 'Pigtails',
       side: 'migo',
-      image: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24eafcfe74681d63ca1_n_6672.png',
-      ability: 'Bean Magnet - Auto-collect powerups',
-      speed: 4,
-      fireRate: 200
+      sprite: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e7e99d28670266a13_N_2818.png',
+      projectile: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692aac9c0202b2d312b969c1_blue_fire.png',
+      specialName: 'Raid Overdrive',
+      specialDescription: 'For 5 seconds, increased fire rate and quick dash with i-frames on double-tap.',
+      specialId: 'raid_overdrive',
+      movementPerk: 'Full vertical range',
+      wrapHorizontal: false,
+      fullVertical: true,
+      speed: 195,
+      fireRate: 3.23,
+      bulletSpeed: 275,
+      particleColor: 'blue'
     },
     {
-      id: 'migo_9770',
-      name: 'Migo 9770',
+      id: 'n_6672',
+      name: 'Migo #6672',
+      displayName: 'Ginger',
       side: 'migo',
-      image: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e19872724aa3ba4ad_N_9770.png',
-      ability: 'Double Damage - 2x bullet power',
-      speed: 4,
-      fireRate: 220
+      sprite: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24eafcfe74681d63ca1_n_6672.png',
+      projectile: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692aabc72e0811e74e9b48f5_football.png',
+      specialName: 'Chain Mines',
+      specialDescription: 'For 5 seconds, double movement & fire rate, plus a 1-hit shield.',
+      specialId: 'chain_mines',
+      movementPerk: 'Full vertical range',
+      wrapHorizontal: false,
+      fullVertical: true,
+      speed: 175,
+      fireRate: 3.03,
+      bulletSpeed: 265,
+      particleColor: 'orange'
     },
     {
-      id: 'migo_17763',
-      name: 'Migo 17763',
+      id: 'N_9770',
+      name: 'Migo #9770',
+      displayName: 'Croc',
       side: 'migo',
-      image: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ee043e99baed366a1_n_17763.png',
-      ability: 'Rapid Charge - Special fills faster',
-      speed: 4,
-      fireRate: 200
+      sprite: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e19872724aa3ba4ad_N_9770.png',
+      projectile: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692aa45d61ee23211bdb7782_chain.png',
+      specialName: 'Croc Shield',
+      specialDescription: 'For 5 seconds, invulnerable shield with contact damage while shooting.',
+      specialId: 'croc_shield',
+      movementPerk: 'Full vertical range',
+      wrapHorizontal: false,
+      fullVertical: true,
+      speed: 165,
+      fireRate: 2.78,
+      bulletSpeed: 255,
+      particleColor: 'green'
     },
     {
-      id: 'migo_19130',
-      name: 'Migo 19130',
+      id: 'N_19130',
+      name: 'Migo #19130',
+      displayName: 'Snowman',
       side: 'migo',
-      image: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ec00212b1b303ce07_N_19130.png',
-      ability: 'Barrier - Blocks enemy shots',
-      speed: 3.5,
-      fireRate: 200
+      sprite: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ec00212b1b303ce07_N_19130.png',
+      projectile: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692aa4e8e3769a41c0708d3c_snow.png',
+      specialName: 'Frost Flurry',
+      specialDescription: 'For 6 seconds, fire triple-shot snowflake spread (straight, left, right).',
+      specialId: 'frost_flurry',
+      movementPerk: 'Full vertical range',
+      wrapHorizontal: false,
+      fullVertical: true,
+      speed: 180,
+      fireRate: 3.13,
+      bulletSpeed: 295,
+      particleColor: 'white'
     },
     {
-      id: 'migo_2869',
-      name: 'Migo 2869',
+      id: 'n_2869',
+      name: 'Migo #2869',
+      displayName: 'Frog',
       side: 'migo',
-      image: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24edcb42d79f6aef702_n_2869.png',
-      ability: 'Multi-Strike - Chain damage',
-      speed: 4,
-      fireRate: 190
+      sprite: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24edcb42d79f6aef702_n_2869.png',
+      projectile: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ab57bf6dc5195ae3ea594_frog_bullet.png',
+      specialName: 'Chomp Dash',
+      specialDescription: 'Short dash with invincibility and contact damage. Heal 1 heart if enemy killed.',
+      specialId: 'chomp_dash',
+      movementPerk: 'Full vertical range',
+      wrapHorizontal: false,
+      fullVertical: true,
+      speed: 170,
+      fireRate: 2.86,
+      bulletSpeed: 260,
+      particleColor: 'lime'
     }
   ]
 };
+
+// Helper function to get character by ID
+export function getCharacterById(id) {
+  const allChars = [...CHARACTERS.cloaks, ...CHARACTERS.migos];
+  return allChars.find(char => char.id === id);
+}
+
+// Helper function to get characters by side
+export function getCharactersBySide(side) {
+  return side === 'cloak' ? CHARACTERS.cloaks : CHARACTERS.migos;
+}
 
 // Level configurations
 export const LEVELS = [
@@ -168,3 +393,20 @@ export const LEVELS = [
   { waves: 5, boss: true, enemySpeed: 1.6, enemyHealth: 3 },
   { waves: 5, boss: true, enemySpeed: 2.0, enemyHealth: 3 }
 ];
+
+// Level visual styles
+export const LEVEL_STYLES = [
+  { enemy: '#7fd0ff', bgTop: '#101a6a', bgBottom: '#03021b', name: 'Moonlit Roast', bulletColor: '#ff4b6a' },
+  { enemy: '#9ea9ff', bgTop: '#141c70', bgBottom: '#020225', name: 'Cold Brew Belt', bulletColor: '#ffb673' },
+  { enemy: '#7ff0c4', bgTop: '#102b45', bgBottom: '#020616', name: 'Espresso Eclipse', bulletColor: '#6df0ff' },
+  { enemy: '#ff96cf', bgTop: '#181448', bgBottom: '#020215', name: 'Cloakstorm Lane', bulletColor: '#c96dff' },
+  { enemy: '#b6ff7a', bgTop: '#102820', bgBottom: '#01050b', name: 'Bean Singularity', bulletColor: '#ffe38f' }
+];
+
+// Enemy constants
+export const ENEMY_SPEED_BASE = 40;
+export const ENEMY_FIRE_INTERVAL = 2.0; // seconds
+export const BOSS_HEALTH_MULTIPLIER = [12, 24, 42, 62, 82]; // HP per level
+
+// Bean pickup sprite
+export const BEAN_SPRITE = 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ab185728dea0662ee768a_bean_mid.png';

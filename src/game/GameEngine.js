@@ -54,6 +54,9 @@ export class GameEngine {
       CANVAS_HEIGHT - 60
     );
 
+    // Set game engine reference for special abilities
+    this.player.gameEngine = this;
+
     this.spawnWave();
   }
 
@@ -74,15 +77,41 @@ export class GameEngine {
     const startX = (CANVAS_WIDTH - (ENEMY_COLS - 1) * spacing) / 2;
     const startY = 60;
 
+    // Define enemy type pool based on level and wave
+    const enemyTypes = this.getEnemyTypesForLevel(this.level, this.wave);
+
     for (let row = 0; row < ENEMY_ROWS; row++) {
       for (let col = 0; col < ENEMY_COLS; col++) {
         const x = startX + col * spacing;
         const y = startY + row * spacing;
-        const enemy = new Enemy(x, y, 'basic', levelConfig.enemyHealth);
-        enemy.vx *= levelConfig.enemySpeed;
+
+        // Pick random enemy type from pool
+        const enemyType = enemyTypes[Math.floor(Math.random() * enemyTypes.length)];
+        const enemy = new Enemy(x, y, enemyType, levelConfig.enemyHealth);
+
+        // Apply level speed multiplier (only for moving enemies)
+        if (enemy.baseSpeed > 0) {
+          enemy.vx *= levelConfig.enemySpeed;
+        }
+
         this.enemies.push(enemy);
       }
     }
+  }
+
+  getEnemyTypesForLevel(level, wave) {
+    // Progressively introduce new enemy types as levels/waves increase
+    const types = ['basic']; // Always include basic enemies
+
+    if (level >= 1 && wave >= 2) types.push('zigzag');
+    if (level >= 1 && wave >= 3) types.push('turret');
+    if (level >= 2) types.push('bomber', 'sniper');
+    if (level >= 2 && wave >= 2) types.push('charger');
+    if (level >= 3) types.push('swooper', 'orbiter');
+    if (level >= 3 && wave >= 2) types.push('splitter');
+    if (level >= 4) types.push('tank', 'phaser');
+
+    return types;
   }
 
   spawnBoss() {
@@ -135,19 +164,25 @@ export class GameEngine {
     // Player firing
     if ((input.left || input.right || input.up || input.down || input.joystick) &&
         this.player.canFire(this.currentTime)) {
-      const bullet = this.player.fire(this.currentTime);
-      this.bullets.push(new Bullet(bullet));
+      const bulletData = this.player.fire(this.currentTime);
+
+      // Handle both single bullets and arrays (from spread shots)
+      if (Array.isArray(bulletData)) {
+        bulletData.forEach(b => this.bullets.push(new Bullet(b)));
+      } else {
+        this.bullets.push(new Bullet(bulletData));
+      }
       audioManager.shoot();
     }
 
     // Update enemies
     for (let i = this.enemies.length - 1; i >= 0; i--) {
       const enemy = this.enemies[i];
-      enemy.update(0);
+      enemy.update(0, this.player); // Pass player for behaviors
 
       // Enemy firing
       if (enemy.canFire(this.currentTime)) {
-        const bulletData = enemy.fire(this.currentTime);
+        const bulletData = enemy.fire(this.currentTime, this.player); // Pass player for aiming
         if (Array.isArray(bulletData)) {
           bulletData.forEach(b => this.bullets.push(new Bullet(b)));
         } else {
@@ -180,11 +215,29 @@ export class GameEngine {
           if (this.checkCollision(bullet, enemy)) {
             const killed = enemy.takeDamage(bullet.damage);
             if (killed) {
-              this.player.addScore(enemy.type === 'boss' ? 500 : 100);
+              // Use enemy-specific points
+              this.player.addScore(enemy.points || 100);
               this.spawnPowerup(enemy.x, enemy.y);
               this.particles.push(...createExplosion(enemy.x, enemy.y, 15, '#ff6b9d'));
+
+              // Handle splitting enemies
+              const splitEnemies = enemy.onDeath();
+              if (splitEnemies.length > 0) {
+                splitEnemies.forEach(data => {
+                  const newEnemy = new Enemy(data.x, data.y, data.type, 1);
+                  this.enemies.push(newEnemy);
+                });
+              }
+
               this.enemies.splice(j, 1);
               audioManager.explosion();
+
+              // Chomp Dash special ability: heal on kill
+              if (this.player.specialActive &&
+                  this.player.character.specialId === 'chomp_dash' &&
+                  this.player.lives < 5) {
+                this.player.addLife();
+              }
             } else {
               this.particles.push(...createExplosion(bullet.x, bullet.y, 5, '#7fd0ff'));
               audioManager.hit();
@@ -275,7 +328,10 @@ export class GameEngine {
   collectPowerup(powerup) {
     switch (powerup.type) {
       case POWERUP_TYPES.BEAN:
-        this.player.addScore(BEAN_POINTS);
+        // Café Refill special ability: 2x bean points
+        const beanMultiplier = (this.player.specialActive &&
+                                 this.player.character.specialId === 'cafe_refill') ? 2 : 1;
+        this.player.addScore(BEAN_POINTS * beanMultiplier);
         break;
       case POWERUP_TYPES.HEART:
         this.player.addLife();

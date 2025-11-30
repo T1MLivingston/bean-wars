@@ -131,10 +131,6 @@ class BeanWarsApp {
     document.getElementById('player-name-input')?.addEventListener('input', (e) => {
       this.playerName = e.target.value;
     });
-
-    document.getElementById('player-email-input')?.addEventListener('input', (e) => {
-      this.playerEmail = e.target.value;
-    });
   }
 
   setupMarquees() {
@@ -270,12 +266,12 @@ class BeanWarsApp {
       return;
     }
 
-    // Get player info
+    // Get player name
     const nameInput = document.getElementById('player-name-input');
     if (nameInput) this.playerName = nameInput.value;
 
-    const emailInput = document.getElementById('player-email-input');
-    if (emailInput) this.playerEmail = emailInput.value;
+    // Email will be collected at the end (game over/victory screens)
+    this.playerEmail = '';
 
     this.showScreen('game');
     this.initializeGame();

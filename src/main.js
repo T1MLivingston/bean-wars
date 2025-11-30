@@ -1,0 +1,511 @@
+import { GameEngine } from './game/GameEngine.js';
+import { InputManager } from './utils/input.js';
+import { audioManager } from './utils/audio.js';
+import { leaderboardManager } from './utils/leaderboard.js';
+import { CHARACTERS, GAME_STATES } from './config/constants.js';
+
+class BeanWarsApp {
+  constructor() {
+    this.currentScreen = 'home';
+    this.selectedSide = null;
+    this.selectedCharacter = null;
+    this.playerName = '';
+    this.playerEmail = '';
+    this.gameEngine = null;
+    this.inputManager = null;
+    this.animationFrame = null;
+    this.canvas = document.getElementById('game-canvas');
+
+    this.initialize();
+  }
+
+  initialize() {
+    audioManager.init();
+    this.setupEventListeners();
+    this.setupMarquees();
+    this.showScreen('home');
+  }
+
+  setupEventListeners() {
+    // Home screen
+    document.getElementById('btn-home-cloaks')?.addEventListener('click', () => {
+      this.selectSide('cloak');
+    });
+
+    document.getElementById('btn-home-migos')?.addEventListener('click', () => {
+      this.selectSide('migo');
+    });
+
+    document.getElementById('btn-view-leaderboard')?.addEventListener('click', () => {
+      this.showLeaderboard();
+    });
+
+    document.getElementById('btn-mute-home')?.addEventListener('click', () => {
+      this.toggleMute('btn-mute-home');
+    });
+
+    // Character screen
+    document.getElementById('btn-characters-back-top')?.addEventListener('click', () => {
+      this.showScreen('home');
+    });
+
+    document.getElementById('btn-characters-continue')?.addEventListener('click', () => {
+      this.startGame();
+    });
+
+    document.getElementById('btn-howto-open')?.addEventListener('click', () => {
+      document.getElementById('howto-overlay')?.classList.add('active');
+    });
+
+    document.getElementById('btn-howto-close')?.addEventListener('click', () => {
+      document.getElementById('howto-overlay')?.classList.remove('active');
+    });
+
+    // Game screen
+    document.getElementById('btn-menu')?.addEventListener('click', () => {
+      this.showPauseMenu();
+    });
+
+    document.getElementById('btn-mute-game')?.addEventListener('click', () => {
+      this.toggleMute('btn-mute-game');
+    });
+
+    // Pause menu
+    document.getElementById('btn-resume')?.addEventListener('click', () => {
+      this.resumeGame();
+    });
+
+    document.getElementById('btn-menu-key')?.addEventListener('click', () => {
+      this.showKeyPanel();
+    });
+
+    document.getElementById('btn-key-back')?.addEventListener('click', () => {
+      this.showMenuPanel();
+    });
+
+    document.getElementById('btn-menu-mute')?.addEventListener('click', () => {
+      this.toggleMute();
+      this.updateMuteButtons();
+    });
+
+    document.getElementById('btn-exit-to-menu')?.addEventListener('click', () => {
+      this.exitToMenu();
+    });
+
+    // Game over
+    document.getElementById('btn-gameover-record')?.addEventListener('click', () => {
+      this.recordScore('gameover');
+    });
+
+    document.getElementById('btn-gameover-skip')?.addEventListener('click', () => {
+      this.showLeaderboard();
+    });
+
+    // Victory
+    document.getElementById('btn-victory-record')?.addEventListener('click', () => {
+      this.recordScore('victory');
+    });
+
+    document.getElementById('btn-victory-skip')?.addEventListener('click', () => {
+      this.showLeaderboard();
+    });
+
+    // Leaderboard
+    document.getElementById('btn-leaderboard-play')?.addEventListener('click', () => {
+      this.showScreen('home');
+    });
+
+    document.getElementById('btn-leaderboard-menu')?.addEventListener('click', () => {
+      this.showScreen('home');
+    });
+
+    // Leaderboard tabs
+    document.querySelectorAll('.lb-tab').forEach(tab => {
+      tab.addEventListener('click', (e) => {
+        const side = e.target.dataset.side;
+        this.filterLeaderboard(side);
+      });
+    });
+
+    // Player info inputs
+    document.getElementById('player-name-input')?.addEventListener('input', (e) => {
+      this.playerName = e.target.value;
+    });
+
+    document.getElementById('player-email-input')?.addEventListener('input', (e) => {
+      this.playerEmail = e.target.value;
+    });
+  }
+
+  setupMarquees() {
+    // Animate marquees
+    const animateMarquee = (trackId, speed) => {
+      const track = document.getElementById(trackId);
+      if (!track) return;
+
+      const images = Array.from(track.children);
+      const clone = images.map(img => img.cloneNode(true));
+      clone.forEach(img => track.appendChild(img));
+
+      let position = 0;
+      setInterval(() => {
+        position -= speed;
+        track.style.transform = `translateX(${position}px)`;
+        if (Math.abs(position) >= track.scrollWidth / 2) {
+          position = 0;
+        }
+      }, 16);
+    };
+
+    animateMarquee('marquee-cloaks', 0.5);
+    animateMarquee('marquee-migos', 0.5);
+  }
+
+  selectSide(side) {
+    this.selectedSide = side;
+    this.showScreen('characters');
+    this.renderCharacterSelect();
+  }
+
+  renderCharacterSelect() {
+    const list = document.getElementById('character-list');
+    const sideSpan = document.getElementById('chosen-side-span');
+    const screen = document.getElementById('screen-characters');
+
+    if (!list || !sideSpan || !screen) return;
+
+    list.innerHTML = '';
+    sideSpan.textContent = this.selectedSide === 'cloak' ? 'Cloaks' : 'Migos';
+
+    // Set mode class for styling
+    screen.className = 'screen active';
+    if (this.selectedSide === 'migo') {
+      screen.classList.add('mode-migo');
+    }
+
+    const characters = this.selectedSide === 'cloak' ? CHARACTERS.cloaks : CHARACTERS.migos;
+
+    characters.forEach(char => {
+      const card = document.createElement('div');
+      card.className = 'char-card';
+      card.innerHTML = `
+        <div class="char-portrait">
+          <img src="${char.image}" alt="${char.name}">
+        </div>
+        <div class="char-name">${char.name.split(' ')[1]}</div>
+        <div class="char-side-label">${char.side}</div>
+      `;
+
+      card.addEventListener('click', () => {
+        this.selectCharacter(char);
+      });
+
+      list.appendChild(card);
+    });
+  }
+
+  selectCharacter(character) {
+    this.selectedCharacter = character;
+
+    // Update UI
+    document.querySelectorAll('.char-card').forEach(c => c.classList.remove('selected'));
+    event.currentTarget.classList.add('selected');
+
+    // Remove existing detail card
+    document.querySelector('.char-detail-card')?.remove();
+
+    // Add detail card
+    const detailCard = document.createElement('div');
+    detailCard.className = 'char-detail-card';
+    detailCard.innerHTML = `
+      <div class="char-detail-header">
+        <div class="char-detail-portrait">
+          <img src="${character.image}" alt="${character.name}">
+        </div>
+        <div>
+          <div class="char-detail-name">${character.name}</div>
+          <div class="char-detail-body">Side: ${character.side === 'cloak' ? 'Cloaks' : 'Migos'}</div>
+        </div>
+      </div>
+      <div class="char-detail-ability"><strong>Special:</strong> ${character.ability}</div>
+    `;
+
+    document.getElementById('character-list')?.appendChild(detailCard);
+  }
+
+  startGame() {
+    if (!this.selectedCharacter) {
+      alert('Please select a character first!');
+      return;
+    }
+
+    // Get player info
+    const nameInput = document.getElementById('player-name-input');
+    if (nameInput) this.playerName = nameInput.value;
+
+    const emailInput = document.getElementById('player-email-input');
+    if (emailInput) this.playerEmail = emailInput.value;
+
+    this.showScreen('game');
+    this.initializeGame();
+  }
+
+  initializeGame() {
+    // Create input manager
+    this.inputManager = new InputManager();
+    const joystickBase = document.getElementById('joystick-base');
+    const joystickThumb = document.getElementById('joystick-thumb');
+    this.inputManager.setupJoystick(joystickBase, joystickThumb);
+
+    // Create game engine
+    this.gameEngine = new GameEngine(this.canvas, this.selectedCharacter);
+
+    // Start game loop
+    this.startGameLoop();
+  }
+
+  startGameLoop() {
+    const loop = () => {
+      if (!this.gameEngine) return;
+
+      const input = this.inputManager.getInput();
+      this.gameEngine.update(input);
+      this.gameEngine.render();
+
+      // Check for game over or victory
+      if (this.gameEngine.isGameOver) {
+        this.stopGameLoop();
+        if (this.gameEngine.state === 'victory') {
+          this.showVictory();
+        } else {
+          this.showGameOver();
+        }
+        return;
+      }
+
+      this.animationFrame = requestAnimationFrame(loop);
+    };
+
+    this.animationFrame = requestAnimationFrame(loop);
+  }
+
+  stopGameLoop() {
+    if (this.animationFrame) {
+      cancelAnimationFrame(this.animationFrame);
+      this.animationFrame = null;
+    }
+  }
+
+  showPauseMenu() {
+    if (this.gameEngine) {
+      this.gameEngine.pause();
+    }
+    document.getElementById('pause-overlay')?.classList.add('active');
+    this.showMenuPanel();
+  }
+
+  resumeGame() {
+    if (this.gameEngine) {
+      this.gameEngine.resume();
+    }
+    document.getElementById('pause-overlay')?.classList.remove('active');
+  }
+
+  showMenuPanel() {
+    document.getElementById('pause-menu-panel')?.classList.remove('hidden');
+    document.getElementById('pause-key-panel')?.classList.add('hidden');
+  }
+
+  showKeyPanel() {
+    document.getElementById('pause-menu-panel')?.classList.add('hidden');
+    document.getElementById('pause-key-panel')?.classList.remove('hidden');
+  }
+
+  exitToMenu() {
+    this.stopGameLoop();
+    this.gameEngine = null;
+    document.getElementById('pause-overlay')?.classList.remove('active');
+    this.showScreen('home');
+  }
+
+  showGameOver() {
+    const stats = this.gameEngine.getGameStats();
+
+    document.getElementById('gameover-character-img')?.setAttribute('src', this.selectedCharacter.image);
+    document.getElementById('gameover-character-name')?.textContent = this.selectedCharacter.name;
+    document.getElementById('gameover-side')?.textContent = this.selectedCharacter.side === 'cloak' ? 'Cloaks' : 'Migos';
+    document.getElementById('gameover-level')?.textContent = stats.level;
+    document.getElementById('gameover-score')?.textContent = stats.score;
+    document.getElementById('gameover-time')?.textContent = leaderboardManager.formatTime(stats.runTime);
+    document.getElementById('gameover-specials')?.textContent = stats.specialsUsed;
+    document.getElementById('gameover-hearts')?.textContent = stats.heartsRemaining;
+
+    // Pre-fill name
+    const nameInput = document.getElementById('go-name-input');
+    const emailInput = document.getElementById('go-email-input');
+    if (nameInput) nameInput.value = this.playerName;
+    if (emailInput) emailInput.value = this.playerEmail;
+
+    this.showScreen('gameover');
+  }
+
+  showVictory() {
+    const stats = this.gameEngine.getGameStats();
+
+    document.getElementById('victory-character-img')?.setAttribute('src', this.selectedCharacter.image);
+    document.getElementById('victory-character-name')?.textContent = this.selectedCharacter.name;
+    document.getElementById('victory-side')?.textContent = this.selectedCharacter.side === 'cloak' ? 'Cloaks' : 'Migos';
+    document.getElementById('victory-score')?.textContent = stats.score;
+    document.getElementById('victory-time')?.textContent = leaderboardManager.formatTime(stats.runTime);
+    document.getElementById('victory-specials')?.textContent = stats.specialsUsed;
+    document.getElementById('victory-hearts')?.textContent = stats.heartsRemaining;
+
+    // Pre-fill name
+    const nameInput = document.getElementById('victory-name-input');
+    const emailInput = document.getElementById('victory-email-input');
+    if (nameInput) nameInput.value = this.playerName;
+    if (emailInput) emailInput.value = this.playerEmail;
+
+    this.showScreen('victory');
+    this.startConfetti();
+  }
+
+  startConfetti() {
+    const canvas = document.getElementById('confetti-canvas');
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+
+    const confetti = [];
+    const colors = ['#7fd0ff', '#ffe38f', '#ff6b9d', '#8fa0d6'];
+
+    for (let i = 0; i < 50; i++) {
+      confetti.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        vx: (Math.random() - 0.5) * 2,
+        vy: Math.random() * 2 + 1,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        size: Math.random() * 8 + 4
+      });
+    }
+
+    const animate = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      confetti.forEach((p, i) => {
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.y > canvas.height) {
+          p.y = -10;
+          p.x = Math.random() * canvas.width;
+        }
+
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+      });
+
+      requestAnimationFrame(animate);
+    };
+
+    animate();
+  }
+
+  async recordScore(screen) {
+    const nameInput = document.getElementById(`${screen}-name-input`);
+    const emailInput = document.getElementById(`${screen}-email-input`);
+
+    if (!nameInput?.value.trim()) {
+      alert('Please enter your name to record your score!');
+      return;
+    }
+
+    const stats = this.gameEngine.getGameStats();
+    const scoreData = {
+      playerName: nameInput.value.trim(),
+      playerEmail: emailInput?.value || '',
+      characterId: this.selectedCharacter.id,
+      characterName: this.selectedCharacter.name,
+      side: this.selectedCharacter.side,
+      score: stats.score,
+      levelReached: stats.level,
+      runTime: stats.runTime,
+      specialsUsed: stats.specialsUsed,
+      heartsRemaining: stats.heartsRemaining
+    };
+
+    await leaderboardManager.saveScore(scoreData);
+    this.showLeaderboard();
+  }
+
+  async showLeaderboard() {
+    this.showScreen('leaderboard');
+    this.filterLeaderboard('all');
+  }
+
+  async filterLeaderboard(side) {
+    // Update tab UI
+    document.querySelectorAll('.lb-tab').forEach(tab => {
+      tab.classList.toggle('active', tab.dataset.side === side);
+    });
+
+    // Fetch scores
+    const scores = await leaderboardManager.getScores(side);
+
+    const tbody = document.getElementById('leaderboard-table-body');
+    const emptyEl = document.getElementById('leaderboard-empty');
+
+    if (!scores || scores.length === 0) {
+      if (tbody) tbody.innerHTML = '';
+      if (emptyEl) emptyEl.style.display = 'block';
+      return;
+    }
+
+    if (emptyEl) emptyEl.style.display = 'none';
+
+    tbody.innerHTML = scores.slice(0, 100).map((score, index) => {
+      const isTop = index < 3;
+      return `
+        <tr class="${isTop ? 'leaderboard-top' : ''}">
+          <td>${index + 1}</td>
+          <td>
+            <div class="lb-pilot">
+              <img src="${score.character_image || ''}" alt="" class="lb-avatar" onerror="this.style.display='none'">
+              <span>${score.player_name || 'Anonymous'}</span>
+            </div>
+          </td>
+          <td>${score.character_name?.split(' ')[1] || 'N/A'}</td>
+          <td>${score.side === 'cloak' ? 'Cloaks' : 'Migos'}</td>
+          <td><strong>${score.score}</strong></td>
+          <td>${leaderboardManager.formatTime(score.run_time || 0)}</td>
+          <td>${score.specials_used || 0}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  toggleMute(buttonId) {
+    audioManager.toggleMute();
+    this.updateMuteButtons();
+  }
+
+  updateMuteButtons() {
+    const icon = audioManager.isMuted() ? '🔇' : '🔊';
+    document.getElementById('btn-mute-home')?.textContent = icon;
+    document.getElementById('btn-mute-game')?.textContent = icon;
+  }
+
+  showScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(`screen-${screenId}`)?.classList.add('active');
+    this.currentScreen = screenId;
+  }
+}
+
+// Initialize app when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+  new BeanWarsApp();
+});

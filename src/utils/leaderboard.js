@@ -1,0 +1,64 @@
+import { saveScore, getLeaderboard } from '../config/supabase.js';
+
+// Local storage key for offline leaderboard
+const STORAGE_KEY = 'beanwars_leaderboard';
+
+export class LeaderboardManager {
+  constructor() {
+    this.localScores = this.loadLocalScores();
+  }
+
+  loadLocalScores() {
+    try {
+      const data = localStorage.getItem(STORAGE_KEY);
+      return data ? JSON.parse(data) : [];
+    } catch (e) {
+      console.error('Error loading local scores:', e);
+      return [];
+    }
+  }
+
+  saveLocalScore(scoreData) {
+    try {
+      this.localScores.push(scoreData);
+      this.localScores.sort((a, b) => b.score - a.score);
+      this.localScores = this.localScores.slice(0, 100); // Keep top 100
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.localScores));
+    } catch (e) {
+      console.error('Error saving local score:', e);
+    }
+  }
+
+  async saveScore(scoreData) {
+    // Save locally first
+    this.saveLocalScore(scoreData);
+
+    // Try to save to Supabase
+    const result = await saveScore(scoreData);
+    return result;
+  }
+
+  async getScores(side = 'all') {
+    // Try to fetch from Supabase
+    const result = await getLeaderboard(side);
+
+    if (result.success && result.data.length > 0) {
+      return result.data;
+    }
+
+    // Fallback to local scores
+    if (side === 'all') {
+      return this.localScores;
+    }
+
+    return this.localScores.filter(score => score.side === side);
+  }
+
+  formatTime(seconds) {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  }
+}
+
+export const leaderboardManager = new LeaderboardManager();

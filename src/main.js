@@ -331,14 +331,29 @@ class BeanWarsApp {
   showGameOver() {
     const stats = this.gameEngine.getGameStats();
 
-    document.getElementById('gameover-character-img')?.setAttribute('src', this.selectedCharacter.image);
-    document.getElementById('gameover-character-name')?.textContent = this.selectedCharacter.name;
-    document.getElementById('gameover-side')?.textContent = this.selectedCharacter.side === 'cloak' ? 'Cloaks' : 'Migos';
-    document.getElementById('gameover-level')?.textContent = stats.level;
-    document.getElementById('gameover-score')?.textContent = stats.score;
-    document.getElementById('gameover-time')?.textContent = leaderboardManager.formatTime(stats.runTime);
-    document.getElementById('gameover-specials')?.textContent = stats.specialsUsed;
-    document.getElementById('gameover-hearts')?.textContent = stats.heartsRemaining;
+    const charImg = document.getElementById('gameover-character-img');
+    if (charImg) charImg.setAttribute('src', this.selectedCharacter.image);
+
+    const charName = document.getElementById('gameover-character-name');
+    if (charName) charName.textContent = this.selectedCharacter.name;
+
+    const side = document.getElementById('gameover-side');
+    if (side) side.textContent = this.selectedCharacter.side === 'cloak' ? 'Cloaks' : 'Migos';
+
+    const level = document.getElementById('gameover-level');
+    if (level) level.textContent = stats.level;
+
+    const score = document.getElementById('gameover-score');
+    if (score) score.textContent = stats.score;
+
+    const time = document.getElementById('gameover-time');
+    if (time) time.textContent = leaderboardManager.formatTime(stats.runTime);
+
+    const specials = document.getElementById('gameover-specials');
+    if (specials) specials.textContent = stats.specialsUsed;
+
+    const hearts = document.getElementById('gameover-hearts');
+    if (hearts) hearts.textContent = stats.heartsRemaining;
 
     // Pre-fill name
     const nameInput = document.getElementById('go-name-input');
@@ -352,13 +367,26 @@ class BeanWarsApp {
   showVictory() {
     const stats = this.gameEngine.getGameStats();
 
-    document.getElementById('victory-character-img')?.setAttribute('src', this.selectedCharacter.image);
-    document.getElementById('victory-character-name')?.textContent = this.selectedCharacter.name;
-    document.getElementById('victory-side')?.textContent = this.selectedCharacter.side === 'cloak' ? 'Cloaks' : 'Migos';
-    document.getElementById('victory-score')?.textContent = stats.score;
-    document.getElementById('victory-time')?.textContent = leaderboardManager.formatTime(stats.runTime);
-    document.getElementById('victory-specials')?.textContent = stats.specialsUsed;
-    document.getElementById('victory-hearts')?.textContent = stats.heartsRemaining;
+    const charImg = document.getElementById('victory-character-img');
+    if (charImg) charImg.setAttribute('src', this.selectedCharacter.image);
+
+    const charName = document.getElementById('victory-character-name');
+    if (charName) charName.textContent = this.selectedCharacter.name;
+
+    const side = document.getElementById('victory-side');
+    if (side) side.textContent = this.selectedCharacter.side === 'cloak' ? 'Cloaks' : 'Migos';
+
+    const score = document.getElementById('victory-score');
+    if (score) score.textContent = stats.score;
+
+    const time = document.getElementById('victory-time');
+    if (time) time.textContent = leaderboardManager.formatTime(stats.runTime);
+
+    const specials = document.getElementById('victory-specials');
+    if (specials) specials.textContent = stats.specialsUsed;
+
+    const hearts = document.getElementById('victory-hearts');
+    if (hearts) hearts.textContent = stats.heartsRemaining;
 
     // Pre-fill name
     const nameInput = document.getElementById('victory-name-input');
@@ -494,8 +522,10 @@ class BeanWarsApp {
 
   updateMuteButtons() {
     const icon = audioManager.isMuted() ? '🔇' : '🔊';
-    document.getElementById('btn-mute-home')?.textContent = icon;
-    document.getElementById('btn-mute-game')?.textContent = icon;
+    const homeBtn = document.getElementById('btn-mute-home');
+    if (homeBtn) homeBtn.textContent = icon;
+    const gameBtn = document.getElementById('btn-mute-game');
+    if (gameBtn) gameBtn.textContent = icon;
   }
 
   showScreen(screenId) {

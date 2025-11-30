@@ -1,0 +1,20 @@
+{
+  "name": "bean-wars",
+  "version": "1.0.0",
+  "description": "Bean Wars - A Nakamigos-inspired arcade game for BlackBird Cafe",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": ["game", "arcade", "nakamigos", "web-game"],
+  "author": "BlackBird Cafe",
+  "license": "MIT",
+  "devDependencies": {
+    "vite": "^5.0.0"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.4"
+  }
+}

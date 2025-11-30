@@ -1,0 +1,119 @@
+import { CANVAS_WIDTH, CANVAS_HEIGHT, PLAYER_SPEED, BULLET_SPEED } from '../config/constants.js';
+
+export class Player {
+  constructor(character, x, y) {
+    this.character = character;
+    this.x = x;
+    this.y = y;
+    this.width = 32;
+    this.height = 32;
+    this.speed = character.speed || PLAYER_SPEED;
+    this.lives = 3;
+    this.score = 0;
+    this.specialCharge = 0;
+    this.specialActive = false;
+    this.invincible = false;
+    this.lastFireTime = 0;
+    this.fireRate = character.fireRate || 200;
+    this.image = new Image();
+    this.image.src = character.image;
+    this.vx = 0;
+    this.vy = 0;
+  }
+
+  update(deltaTime, input) {
+    // Movement from input
+    this.vx = 0;
+    this.vy = 0;
+
+    if (input.left) this.vx = -this.speed;
+    if (input.right) this.vx = this.speed;
+    if (input.up) this.vy = -this.speed;
+    if (input.down) this.vy = this.speed;
+
+    // Apply joystick
+    if (input.joystick) {
+      this.vx = input.joystick.x * this.speed;
+      this.vy = input.joystick.y * this.speed;
+    }
+
+    // Update position
+    this.x += this.vx;
+    this.y += this.vy;
+
+    // Bounds checking
+    this.x = Math.max(this.width / 2, Math.min(CANVAS_WIDTH - this.width / 2, this.x));
+    this.y = Math.max(this.height / 2, Math.min(CANVAS_HEIGHT - this.height / 2, this.y));
+
+    // Charge special ability
+    if (this.specialCharge < 100 && !this.specialActive) {
+      this.specialCharge += 0.5;
+    }
+  }
+
+  canFire(currentTime) {
+    return currentTime - this.lastFireTime > this.fireRate;
+  }
+
+  fire(currentTime) {
+    this.lastFireTime = currentTime;
+    return {
+      x: this.x,
+      y: this.y - this.height / 2,
+      vx: 0,
+      vy: -BULLET_SPEED,
+      damage: this.specialActive ? 2 : 1,
+      friendly: true
+    };
+  }
+
+  activateSpecial() {
+    if (this.specialCharge >= 100) {
+      this.specialCharge = 0;
+      this.specialActive = true;
+      return true;
+    }
+    return false;
+  }
+
+  takeDamage() {
+    if (this.invincible || this.specialActive) return false;
+    this.lives--;
+    this.invincible = true;
+    setTimeout(() => { this.invincible = false; }, 2000);
+    return true;
+  }
+
+  addLife() {
+    this.lives++;
+  }
+
+  addScore(points) {
+    this.score += points;
+  }
+
+  render(ctx) {
+    ctx.save();
+
+    // Flashing effect when invincible
+    if (this.invincible && Math.floor(Date.now() / 100) % 2 === 0) {
+      ctx.globalAlpha = 0.5;
+    }
+
+    // Special ability glow
+    if (this.specialActive) {
+      ctx.shadowColor = '#7fd0ff';
+      ctx.shadowBlur = 20;
+    }
+
+    ctx.drawImage(
+      this.image,
+      this.x - this.width / 2,
+      this.y - this.height / 2,
+      this.width,
+      this.height
+    );
+
+    ctx.restore();
+  }
+}

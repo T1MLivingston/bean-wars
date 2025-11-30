@@ -1,0 +1,403 @@
+import { Player } from './Player.js';
+import { Enemy, Boss } from './Enemy.js';
+import { Bullet } from './Bullet.js';
+import { Powerup } from './Powerup.js';
+import { createExplosion } from './Particle.js';
+import { audioManager } from '../utils/audio.js';
+import {
+  CANVAS_WIDTH,
+  CANVAS_HEIGHT,
+  FPS,
+  LEVELS,
+  POWERUP_TYPES,
+  BEAN_POINTS,
+  POWERUP_SPAWN_CHANCE,
+  ENEMY_ROWS,
+  ENEMY_COLS,
+  SPECIAL_DURATION
+} from '../config/constants.js';
+
+export class GameEngine {
+  constructor(canvas, character) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.character = character;
+
+    this.player = null;
+    this.enemies = [];
+    this.bullets = [];
+    this.powerups = [];
+    this.particles = [];
+
+    this.level = 1;
+    this.wave = 0;
+    this.currentTime = 0;
+    this.startTime = Date.now();
+    this.specialStartTime = 0;
+    this.specialsUsed = 0;
+
+    this.state = 'countdown'; // countdown, playing, wave_complete, level_complete, game_over
+    this.countdownTime = 3;
+    this.countdownStart = Date.now();
+
+    this.isPaused = false;
+    this.isGameOver = false;
+
+    this.initialize();
+  }
+
+  initialize() {
+    // Create player
+    this.player = new Player(
+      this.character,
+      CANVAS_WIDTH / 2,
+      CANVAS_HEIGHT - 60
+    );
+
+    this.spawnWave();
+  }
+
+  spawnWave() {
+    this.wave++;
+    const levelConfig = LEVELS[this.level - 1];
+
+    // Check if this is a boss wave
+    if (this.wave > levelConfig.waves) {
+      this.spawnBoss();
+    } else {
+      this.spawnEnemyGrid(levelConfig);
+    }
+  }
+
+  spawnEnemyGrid(levelConfig) {
+    const spacing = 40;
+    const startX = (CANVAS_WIDTH - (ENEMY_COLS - 1) * spacing) / 2;
+    const startY = 60;
+
+    for (let row = 0; row < ENEMY_ROWS; row++) {
+      for (let col = 0; col < ENEMY_COLS; col++) {
+        const x = startX + col * spacing;
+        const y = startY + row * spacing;
+        const enemy = new Enemy(x, y, 'basic', levelConfig.enemyHealth);
+        enemy.vx *= levelConfig.enemySpeed;
+        this.enemies.push(enemy);
+      }
+    }
+  }
+
+  spawnBoss() {
+    const boss = new Boss(CANVAS_WIDTH / 2, 80, this.level);
+    this.enemies.push(boss);
+    this.showLevelBanner(`Boss Wave!`);
+    audioManager.levelComplete();
+  }
+
+  showLevelBanner(text) {
+    const banner = document.getElementById('level-banner');
+    if (banner) {
+      banner.textContent = text;
+      banner.style.opacity = '1';
+      setTimeout(() => {
+        banner.style.opacity = '0';
+      }, 2000);
+    }
+  }
+
+  update(input) {
+    if (this.isPaused || this.isGameOver) return;
+
+    this.currentTime = Date.now();
+
+    // Handle countdown
+    if (this.state === 'countdown') {
+      const elapsed = (this.currentTime - this.countdownStart) / 1000;
+      this.countdownTime = Math.max(0, 3 - Math.floor(elapsed));
+      if (elapsed >= 3) {
+        this.state = 'playing';
+        this.showLevelBanner(`Level ${this.level} - Wave ${this.wave}`);
+      }
+      return;
+    }
+
+    // Update player
+    this.player.update(0, input);
+
+    // Handle special ability
+    if (input.special && this.player.activateSpecial()) {
+      this.specialStartTime = this.currentTime;
+      this.specialsUsed++;
+      audioManager.powerup();
+      setTimeout(() => {
+        if (this.player) this.player.specialActive = false;
+      }, SPECIAL_DURATION);
+    }
+
+    // Player firing
+    if ((input.left || input.right || input.up || input.down || input.joystick) &&
+        this.player.canFire(this.currentTime)) {
+      const bullet = this.player.fire(this.currentTime);
+      this.bullets.push(new Bullet(bullet));
+      audioManager.shoot();
+    }
+
+    // Update enemies
+    for (let i = this.enemies.length - 1; i >= 0; i--) {
+      const enemy = this.enemies[i];
+      enemy.update(0);
+
+      // Enemy firing
+      if (enemy.canFire(this.currentTime)) {
+        const bulletData = enemy.fire(this.currentTime);
+        if (Array.isArray(bulletData)) {
+          bulletData.forEach(b => this.bullets.push(new Bullet(b)));
+        } else {
+          this.bullets.push(new Bullet(bulletData));
+        }
+      }
+
+      // Check if enemy reached player
+      if (enemy.y + enemy.height / 2 > CANVAS_HEIGHT - 80) {
+        this.player.takeDamage();
+        this.enemies.splice(i, 1);
+        audioManager.hit();
+      }
+    }
+
+    // Update bullets
+    for (let i = this.bullets.length - 1; i >= 0; i--) {
+      const bullet = this.bullets[i];
+      bullet.update();
+
+      if (bullet.isOffScreen(CANVAS_HEIGHT)) {
+        this.bullets.splice(i, 1);
+        continue;
+      }
+
+      // Collision with enemies (friendly bullets)
+      if (bullet.friendly) {
+        for (let j = this.enemies.length - 1; j >= 0; j--) {
+          const enemy = this.enemies[j];
+          if (this.checkCollision(bullet, enemy)) {
+            const killed = enemy.takeDamage(bullet.damage);
+            if (killed) {
+              this.player.addScore(enemy.type === 'boss' ? 500 : 100);
+              this.spawnPowerup(enemy.x, enemy.y);
+              this.particles.push(...createExplosion(enemy.x, enemy.y, 15, '#ff6b9d'));
+              this.enemies.splice(j, 1);
+              audioManager.explosion();
+            } else {
+              this.particles.push(...createExplosion(bullet.x, bullet.y, 5, '#7fd0ff'));
+              audioManager.hit();
+            }
+            this.bullets.splice(i, 1);
+            break;
+          }
+        }
+      }
+
+      // Collision with player (enemy bullets)
+      if (!bullet.friendly && this.checkCollision(bullet, this.player)) {
+        if (this.player.takeDamage()) {
+          this.particles.push(...createExplosion(this.player.x, this.player.y, 10, '#ff4b6a'));
+          audioManager.hit();
+
+          if (this.player.lives <= 0) {
+            this.gameOver();
+          }
+        }
+        this.bullets.splice(i, 1);
+      }
+    }
+
+    // Update powerups
+    for (let i = this.powerups.length - 1; i >= 0; i--) {
+      const powerup = this.powerups[i];
+      powerup.update();
+
+      if (powerup.isOffScreen(CANVAS_HEIGHT)) {
+        this.powerups.splice(i, 1);
+        continue;
+      }
+
+      // Collision with player
+      if (this.checkCollision(powerup, this.player)) {
+        this.collectPowerup(powerup);
+        this.powerups.splice(i, 1);
+      }
+    }
+
+    // Update particles
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      this.particles[i].update();
+      if (this.particles[i].isDead()) {
+        this.particles.splice(i, 1);
+      }
+    }
+
+    // Check wave/level completion
+    if (this.enemies.length === 0 && this.state === 'playing') {
+      const levelConfig = LEVELS[this.level - 1];
+      if (this.wave > levelConfig.waves) {
+        // Level complete
+        if (this.level >= LEVELS.length) {
+          this.victory();
+        } else {
+          this.level++;
+          this.wave = 0;
+          this.state = 'countdown';
+          this.countdownStart = this.currentTime;
+          this.showLevelBanner(`Level ${this.level}`);
+          audioManager.levelComplete();
+        }
+      }
+      this.spawnWave();
+    }
+
+    this.updateHUD();
+  }
+
+  spawnPowerup(x, y) {
+    if (Math.random() > POWERUP_SPAWN_CHANCE) return;
+
+    const rand = Math.random();
+    let type;
+    if (rand < 0.6) {
+      type = POWERUP_TYPES.BEAN;
+    } else if (rand < 0.85) {
+      type = POWERUP_TYPES.SPECIAL;
+    } else {
+      type = POWERUP_TYPES.HEART;
+    }
+
+    this.powerups.push(new Powerup(x, y, type));
+  }
+
+  collectPowerup(powerup) {
+    switch (powerup.type) {
+      case POWERUP_TYPES.BEAN:
+        this.player.addScore(BEAN_POINTS);
+        break;
+      case POWERUP_TYPES.HEART:
+        this.player.addLife();
+        break;
+      case POWERUP_TYPES.SPECIAL:
+        this.player.specialCharge = 100;
+        break;
+    }
+    audioManager.powerup();
+    this.particles.push(...createExplosion(powerup.x, powerup.y, 8, '#ffe38f'));
+  }
+
+  checkCollision(obj1, obj2) {
+    return (
+      obj1.x - obj1.width / 2 < obj2.x + obj2.width / 2 &&
+      obj1.x + obj1.width / 2 > obj2.x - obj2.width / 2 &&
+      obj1.y - obj1.height / 2 < obj2.y + obj2.height / 2 &&
+      obj1.y + obj1.height / 2 > obj2.y - obj2.height / 2
+    );
+  }
+
+  render() {
+    // Clear canvas
+    this.ctx.fillStyle = '#020314';
+    this.ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+    // Render particles (background layer)
+    this.particles.forEach(p => p.render(this.ctx));
+
+    // Render powerups
+    this.powerups.forEach(p => p.render(this.ctx));
+
+    // Render bullets
+    this.bullets.forEach(b => b.render(this.ctx));
+
+    // Render enemies
+    this.enemies.forEach(e => e.render(this.ctx));
+
+    // Render player
+    if (this.player) {
+      this.player.render(this.ctx);
+    }
+
+    // Render countdown
+    if (this.state === 'countdown' && this.countdownTime > 0) {
+      this.ctx.save();
+      this.ctx.font = 'bold 48px Arial';
+      this.ctx.fillStyle = '#7fd0ff';
+      this.ctx.textAlign = 'center';
+      this.ctx.textBaseline = 'middle';
+      this.ctx.fillText(this.countdownTime, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2);
+      this.ctx.restore();
+    }
+  }
+
+  updateHUD() {
+    // Update score
+    const scoreEl = document.getElementById('hud-score');
+    if (scoreEl) scoreEl.textContent = this.player.score;
+
+    // Update level
+    const levelEl = document.getElementById('hud-level');
+    if (levelEl) levelEl.textContent = this.level;
+
+    // Update special charge
+    const progressBar = document.getElementById('special-progress-bar');
+    if (progressBar) {
+      progressBar.style.width = `${this.player.specialCharge}%`;
+    }
+
+    const specialStatus = document.getElementById('hud-special');
+    if (specialStatus) {
+      if (this.player.specialActive) {
+        specialStatus.textContent = 'ACTIVE!';
+        specialStatus.style.color = '#7fd0ff';
+      } else if (this.player.specialCharge >= 100) {
+        specialStatus.textContent = 'Ready';
+        specialStatus.style.color = '#ffe38f';
+      } else {
+        specialStatus.textContent = 'Charging';
+        specialStatus.style.color = '#8fa0d6';
+      }
+    }
+
+    // Show special hint
+    const hint = document.getElementById('special-hint');
+    if (hint) {
+      if (this.player.specialCharge >= 100 && !this.player.specialActive) {
+        hint.textContent = 'Special ready! Press E or double-tap joystick';
+        hint.classList.add('show');
+      } else {
+        hint.classList.remove('show');
+      }
+    }
+  }
+
+  gameOver() {
+    this.isGameOver = true;
+    this.state = 'game_over';
+  }
+
+  victory() {
+    this.isGameOver = true;
+    this.state = 'victory';
+  }
+
+  pause() {
+    this.isPaused = true;
+  }
+
+  resume() {
+    this.isPaused = false;
+  }
+
+  getGameStats() {
+    const runTime = Math.floor((Date.now() - this.startTime) / 1000);
+    return {
+      score: this.player.score,
+      level: this.level,
+      runTime,
+      specialsUsed: this.specialsUsed,
+      heartsRemaining: this.player.lives
+    };
+  }
+}

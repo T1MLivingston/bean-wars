@@ -14,7 +14,8 @@ import {
   POWERUP_SPAWN_CHANCE,
   ENEMY_ROWS,
   ENEMY_COLS,
-  SPECIAL_DURATION
+  SPECIAL_DURATION,
+  CHARACTERS
 } from '../config/constants.js';
 
 export class GameEngine {
@@ -57,7 +58,22 @@ export class GameEngine {
     // Set game engine reference for special abilities
     this.player.gameEngine = this;
 
+    // Play appropriate music for this side
+    this.playLevelMusic();
+
     this.spawnWave();
+  }
+
+  playLevelMusic() {
+    // Determine music track based on character side and level
+    const side = this.character.side;
+    const isOddLevel = this.level % 2 === 1;
+
+    if (side === 'cloak') {
+      audioManager.playMusic(isOddLevel ? 'cloaks1' : 'cloaks2');
+    } else {
+      audioManager.playMusic(isOddLevel ? 'migos1' : 'migos2');
+    }
   }
 
   spawnWave() {
@@ -112,10 +128,23 @@ export class GameEngine {
   }
 
   spawnBoss() {
-    const boss = new Boss(CANVAS_WIDTH / 2, 80, this.level);
+    // Get opposite faction for boss
+    const playerSide = this.character.side;
+    const oppositeFaction = this.getOppositeFaction(playerSide);
+
+    // Select random character from opposite faction
+    const bossCharacter = oppositeFaction[Math.floor(Math.random() * oppositeFaction.length)];
+
+    const boss = new Boss(CANVAS_WIDTH / 2, 80, this.level, bossCharacter);
     this.enemies.push(boss);
     this.showLevelBanner(`Boss Wave!`);
+    audioManager.playMusic('boss'); // Play boss music
     audioManager.levelComplete();
+  }
+
+  getOppositeFaction(playerSide) {
+    // Return opposite faction characters
+    return playerSide === 'cloak' ? CHARACTERS.migos : CHARACTERS.cloaks;
   }
 
   showLevelBanner(text) {
@@ -158,9 +187,8 @@ export class GameEngine {
       }, SPECIAL_DURATION);
     }
 
-    // Player firing
-    if ((input.left || input.right || input.up || input.down || input.joystick) &&
-        this.player.canFire(this.currentTime)) {
+    // Player firing - now uses input.fire which auto-fires on movement + space bar
+    if (input.fire && this.player.canFire(this.currentTime)) {
       const bulletData = this.player.fire(this.currentTime);
 
       // Handle both single bullets and arrays (from spread shots)
@@ -278,9 +306,22 @@ export class GameEngine {
 
     // Update particles
     for (let i = this.particles.length - 1; i >= 0; i--) {
-      this.particles[i].update();
-      if (this.particles[i].isDead()) {
-        this.particles.splice(i, 1);
+      const particle = this.particles[i];
+
+      // Handle both Particle class instances and plain objects (trail particles)
+      if (particle.update) {
+        particle.update();
+        if (particle.isDead()) {
+          this.particles.splice(i, 1);
+        }
+      } else {
+        // Plain object particle (trail)
+        particle.x += particle.vx * (deltaTime / 1000);
+        particle.y += particle.vy * (deltaTime / 1000);
+        particle.life -= particle.decay;
+        if (particle.life <= 0) {
+          this.particles.splice(i, 1);
+        }
       }
     }
 
@@ -297,6 +338,7 @@ export class GameEngine {
           this.state = 'countdown';
           this.countdownStart = this.currentTime;
           this.showLevelBanner(`Level ${this.level}`);
+          this.playLevelMusic(); // Switch to next level's music
           audioManager.levelComplete();
         }
       }
@@ -356,7 +398,18 @@ export class GameEngine {
     this.ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
     // Render particles (background layer)
-    this.particles.forEach(p => p.render(this.ctx));
+    this.particles.forEach(p => {
+      if (p.render) {
+        p.render(this.ctx);
+      } else {
+        // Plain object particle (trail)
+        this.ctx.save();
+        this.ctx.globalAlpha = p.life;
+        this.ctx.fillStyle = p.color;
+        this.ctx.fillRect(p.x, p.y, p.size, p.size);
+        this.ctx.restore();
+      }
+    });
 
     // Render powerups
     this.powerups.forEach(p => p.render(this.ctx));

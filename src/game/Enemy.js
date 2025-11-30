@@ -421,7 +421,7 @@ export class Enemy {
 }
 
 export class Boss extends Enemy {
-  constructor(x, y, level) {
+  constructor(x, y, level, bossCharacter = null) {
     super(x, y, 'basic', 1);
     this.type = 'boss';
     this.health = 50 + level * 20;
@@ -431,6 +431,13 @@ export class Boss extends Enemy {
     this.fireRate = 500;
     this.pattern = 0;
     this.points = 1000;
+    this.bossCharacter = bossCharacter; // Character from opposite faction
+
+    // Load boss sprite if character provided
+    if (this.bossCharacter && this.bossCharacter.sprite) {
+      this.spriteImage = new Image();
+      this.spriteImage.src = this.bossCharacter.sprite;
+    }
   }
 
   update(deltaTime) {
@@ -466,13 +473,24 @@ export class Boss extends Enemy {
     ctx.shadowColor = '#ff4b6a';
     ctx.shadowBlur = 15;
 
-    ctx.fillStyle = '#ff4b6a';
-    ctx.fillRect(
-      this.x - this.width / 2,
-      this.y - this.height / 2,
-      this.width,
-      this.height
-    );
+    // Render boss sprite or fallback to colored rectangle
+    if (this.spriteImage && this.spriteImage.complete && this.spriteImage.naturalWidth > 0) {
+      ctx.drawImage(
+        this.spriteImage,
+        this.x - this.width / 2,
+        this.y - this.height / 2,
+        this.width,
+        this.height
+      );
+    } else {
+      ctx.fillStyle = '#ff4b6a';
+      ctx.fillRect(
+        this.x - this.width / 2,
+        this.y - this.height / 2,
+        this.width,
+        this.height
+      );
+    }
 
     // Boss health bar
     const barWidth = 80;

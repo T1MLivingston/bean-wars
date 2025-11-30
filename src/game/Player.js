@@ -26,6 +26,9 @@ export class Player {
   }
 
   update(deltaTime, input) {
+    // Convert deltaTime from ms to seconds for smoother movement
+    const dt = deltaTime / 1000;
+
     // Movement from input
     this.vx = 0;
     this.vy = 0;
@@ -41,9 +44,28 @@ export class Player {
       this.vy = input.joystick.y * this.speed;
     }
 
-    // Update position
-    this.x += this.vx;
-    this.y += this.vy;
+    // Update position with deltaTime for smooth movement
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+
+    // Generate particle trails when moving
+    const isMoving = Math.abs(this.vx) > 0 || Math.abs(this.vy) > 0;
+    if (isMoving && this.gameEngine && this.gameEngine.particles) {
+      // Create 2-3 trail particles
+      for (let i = 0; i < 3; i++) {
+        const particle = {
+          x: this.x + (Math.random() - 0.5) * 10,
+          y: this.y + this.height / 2 + (Math.random() - 0.5) * 5,
+          vx: (Math.random() - 0.5) * 50 - this.vx * 0.2,
+          vy: 50 + Math.random() * 30 + this.vy * 0.2,
+          life: 0.3 + Math.random() * 0.2,
+          decay: 0.015 + Math.random() * 0.01,
+          size: 2,
+          color: this.character.particleColor || '#7fd0ff'
+        };
+        this.gameEngine.particles.push(particle);
+      }
+    }
 
     // Bounds checking - Different for Cloaks vs Migos
     if (this.character.wrapHorizontal) {

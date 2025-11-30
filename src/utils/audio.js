@@ -3,6 +3,63 @@ class AudioManager {
     this.muted = false;
     this.sounds = {};
     this.context = null;
+    this.currentMusic = null;
+    this.audioUnlocked = false;
+
+    // Music tracks
+    this.music = {
+      title: this.createMusic('https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24f3d81d943f5f7743f_music_title.mp3', 0.6),
+      cloaks1: this.createMusic('https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be252106d0cfd50b9bbdf_music_cloaks_1.mp3', 0.6),
+      cloaks2: this.createMusic('https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be250e300065e19f523a6_music_cloaks_2.mp3', 0.6),
+      migos1: this.createMusic('https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be251f6b2371bcf53cde5_music_migos_1.mp3', 0.6),
+      migos2: this.createMusic('https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be250cf54a51e015f025c_music_migos_2.mp3', 0.6),
+      boss: this.createMusic('https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be25070a723985689cb04_music_boss.mp3', 0.7)
+    };
+
+    this.setupAudioUnlock();
+  }
+
+  createMusic(src, volume) {
+    const audio = new Audio(src);
+    audio.loop = true;
+    audio.baseVolume = volume;
+    audio.volume = volume;
+    return audio;
+  }
+
+  setupAudioUnlock() {
+    const unlock = () => {
+      if (this.audioUnlocked) return;
+      this.audioUnlocked = true;
+      if (this.currentMusic) {
+        this.currentMusic.play().catch(() => {});
+      }
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+    window.addEventListener('pointerdown', unlock);
+    window.addEventListener('keydown', unlock);
+  }
+
+  playMusic(trackName) {
+    const nextTrack = this.music[trackName];
+    if (!nextTrack) return;
+
+    if (this.currentMusic && this.currentMusic !== nextTrack) {
+      this.currentMusic.pause();
+      this.currentMusic.currentTime = 0;
+    }
+
+    this.currentMusic = nextTrack;
+    this.currentMusic.volume = this.muted ? 0 : this.currentMusic.baseVolume;
+    this.currentMusic.play().catch(() => {});
+  }
+
+  stopMusic() {
+    if (this.currentMusic) {
+      this.currentMusic.pause();
+      this.currentMusic.currentTime = 0;
+    }
   }
 
   init() {
@@ -11,6 +68,8 @@ class AudioManager {
     } catch (e) {
       console.warn('Web Audio API not supported');
     }
+    // Start title music
+    this.playMusic('title');
   }
 
   playSound(frequency, duration = 100) {
@@ -61,6 +120,10 @@ class AudioManager {
 
   toggleMute() {
     this.muted = !this.muted;
+    // Update music volume
+    Object.values(this.music).forEach(track => {
+      track.volume = this.muted ? 0 : track.baseVolume;
+    });
     return this.muted;
   }
 

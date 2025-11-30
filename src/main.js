@@ -214,7 +214,21 @@ class BeanWarsApp {
     // Remove existing detail card
     document.querySelector('.char-detail-card')?.remove();
 
-    // Add detail card
+    // Helper function to create stat meter
+    const createStatMeter = (label, value, maxValue, color) => {
+      const percentage = Math.min((value / maxValue) * 100, 100);
+      return `
+        <div class="stat-row">
+          <div class="stat-label">${label}</div>
+          <div class="stat-meter">
+            <div class="stat-meter-fill" style="width: ${percentage}%; background-color: ${color};"></div>
+          </div>
+          <div class="stat-value">${Math.round(value)}</div>
+        </div>
+      `;
+    };
+
+    // Add detail card with stats
     const detailCard = document.createElement('div');
     detailCard.className = 'char-detail-card';
     detailCard.innerHTML = `
@@ -227,7 +241,24 @@ class BeanWarsApp {
           <div class="char-detail-body">Side: ${character.side === 'cloak' ? 'Cloaks' : 'Migos'}</div>
         </div>
       </div>
-      <div class="char-detail-ability"><strong>Special:</strong> ${character.specialName} - ${character.specialDescription}</div>
+
+      <div class="char-detail-stats">
+        <div class="stats-title">STATS</div>
+        ${createStatMeter('Speed', character.speed, 210, '#7fd0ff')}
+        ${createStatMeter('Fire Rate', character.fireRate, 4, '#ff6b9d')}
+        ${createStatMeter('Bullet Speed', character.bulletSpeed, 310, '#ffe38f')}
+      </div>
+
+      <div class="char-detail-ability">
+        <div class="ability-title">SPECIAL ABILITY</div>
+        <div class="ability-name">${character.specialName}</div>
+        <div class="ability-desc">${character.specialDescription}</div>
+      </div>
+
+      <div class="char-detail-perk">
+        <div class="perk-title">MOVEMENT</div>
+        <div class="perk-desc">${character.movementPerk}</div>
+      </div>
     `;
 
     document.getElementById('character-list')?.appendChild(detailCard);

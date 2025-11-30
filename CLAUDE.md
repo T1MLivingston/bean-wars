@@ -16,6 +16,37 @@ From the README:
 ### Key Information
 - **Project Type**: Browser-based arcade game
 - **Target Platform**: Web browsers
+- **Tech Stack**: JavaScript/TypeScript (to be determined)
+- **Current Stage**: Initial setup - no code written yet
+- **Inspiration**: Nakamigos NFT collection aesthetic and community
+
+### Project Status (Updated 2025-11-30)
+
+**Current State**: 🟡 **Pre-Development**
+- Repository initialized with basic structure
+- No package.json or dependencies yet
+- No source code written
+- Technology stack decisions still open
+- Ready for initial architecture and implementation
+
+**Immediate Next Steps**:
+1. Choose technology stack (vanilla JS, framework, or game engine)
+2. Set up build tooling (Vite, Webpack, etc.)
+3. Create initial project structure
+4. Implement basic game loop and rendering
+5. Design core gameplay mechanics
+
+## Repository Structure
+
+### Current State (As of 2025-11-30)
+
+**What Exists Now**:
+```
+bean-wars/
+├── .gitignore          # ✅ Comprehensive Node.js/web project ignore patterns
+├── README.md           # ✅ Basic project description
+└── CLAUDE.md          # ✅ This file - AI assistant guide
+```
 - **Tech Stack**: Not yet determined (recommendations in this doc)
 - **Current Stage**: Greenfield - no code written yet
 - **Repository Created**: November 2025
@@ -26,8 +57,15 @@ From the README:
 
 **This is a greenfield project** - the repository currently contains only foundational files:
 
+**What Will Be Added**:
 ```
 bean-wars/
+├── package.json        # ⏳ Package management (not yet created)
+├── index.html          # ⏳ Main entry point or build output (not yet created)
+├── src/               # ⏳ Source code directory (not yet created)
+├── public/            # ⏳ Static assets (not yet created)
+├── assets/            # ⏳ Game assets, sprites, sounds (not yet created)
+└── tests/             # ⏳ Test files (not yet created)
 ├── .git/              # Git version control
 ├── .gitignore         # Node.js/web project ignore patterns
 ├── README.md          # Basic project description
@@ -257,12 +295,22 @@ As the codebase develops, follow these patterns:
 
 ### 8. Nakamigos-Inspired Elements
 
-Consider these aspects when developing:
-- Pixel art or retro aesthetic
-- Collectible elements or characters
-- Community/social features
-- Engaging visual style
-- Arcade-style gameplay mechanics
+**Core Nakamigos Aesthetic**:
+The Nakamigos NFT collection is known for its:
+- 24x24 pixel art style with clean, distinctive characters
+- Vibrant color palettes
+- Character categories (Migos, Cloaks, etc.)
+- Strong community and meme culture
+- Nostalgic 90s/early 2000s digital aesthetic
+
+**How to Incorporate**:
+- Pixel art or retro aesthetic matching the Nakamigos style
+- Collectible elements or characters that players can identify with
+- Easter eggs and references to the Nakamigos community
+- Engaging visual style that feels familiar to Nakamigos holders
+- Arcade-style gameplay mechanics that are approachable and fun
+- Leaderboards or scoring that encourages competition
+- Potential integration with Nakamigos NFT metadata (if desired)
 
 ## Technology Stack Guidelines
 
@@ -284,6 +332,25 @@ Consider these options for initial project setup:
 - **PixiJS**: Lightweight, fast WebGL rendering, more manual control
 - **Vanilla Canvas/WebGL**: Maximum control, steeper learning curve
 
+Consider these options as the project develops:
+
+**Game Engine Options**:
+- **Phaser 3**: Full-featured 2D game framework, excellent for arcade games
+- **PixiJS**: Fast 2D WebGL renderer, good for custom engines
+- **Kaboom.js**: Simple, fun JavaScript game library with pixel art support
+- **Custom Canvas/WebGL**: Maximum control, good for simple arcade mechanics
+
+**Build Tool Options**:
+- **Vite**: Fast, modern, excellent DX (⭐ recommended for speed)
+- **Webpack**: Mature, highly configurable
+- **Parcel**: Zero-config, simple setup
+- **Plain HTML/JS**: Single-file approach for simple prototypes
+
+**Other Tools**:
+- **Language**: TypeScript for type safety (or vanilla JavaScript for simplicity)
+- **Testing**: Jest, Vitest, or Playwright
+- **Styling**: CSS Modules, Styled Components, or Tailwind
+- **Asset Tools**: Aseprite or Piskel for pixel art, Audacity for sound
 **Build Tool**:
 - **Vite** (Recommended): Fast HMR, modern, excellent DX, smaller bundle sizes
 - **Webpack**: More mature, extensive plugin ecosystem
@@ -410,14 +477,33 @@ When unclear about requirements:
 1. What's the expected user experience?
 2. Are there performance constraints?
 3. What browsers need to be supported?
-4. Are there specific art style requirements?
+4. Are there specific art style requirements (strict Nakamigos pixel art, or inspired)?
 5. What's the priority: features vs. polish?
+6. Should the game integrate with Nakamigos NFT data or be standalone?
+7. What's the target difficulty level?
+8. Single-player only or multiplayer features?
+9. Mobile support requirements?
+10. Should scores/progress be persistent (local storage, backend)?
 
 ## Resources
 
+### Game Development
 - [Game Programming Patterns](https://gameprogrammingpatterns.com/)
 - [HTML5 Game Development](https://developer.mozilla.org/en-US/docs/Games)
 - [Web Performance Best Practices](https://web.dev/performance/)
+- [Phaser 3 Documentation](https://photonstorm.github.io/phaser3-docs/)
+- [PixiJS Guides](https://pixijs.com/guides)
+
+### Pixel Art & Assets
+- [Lospec Palette List](https://lospec.com/palette-list) - Color palettes for pixel art
+- [OpenGameArt](https://opengameart.org/) - Free game assets
+- [Aseprite](https://www.aseprite.org/) - Pixel art editor
+- [Piskel](https://www.piskelapp.com/) - Free online pixel editor
+
+### Nakamigos Reference
+- [Nakamigos Official](https://www.nakamigos.io/)
+- Study the 24x24 pixel art style for authentic aesthetic
+- Consider the character categories and color palettes used
 
 ## Project Status
 
@@ -440,6 +526,7 @@ This repository is brand new with no implementation code yet. The project is at 
 
 ## Version History
 
+- **v1.1** (2025-11-30): Enhanced with current status, Nakamigos details, and expanded guidance
 - **v1.1** (2025-11-30): Updated to reflect actual greenfield status, added "Next Steps" section
 - **v1.0** (2025-11-29): Initial CLAUDE.md creation for new repository
 

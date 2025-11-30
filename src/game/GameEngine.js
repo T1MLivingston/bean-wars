@@ -54,6 +54,9 @@ export class GameEngine {
       CANVAS_HEIGHT - 60
     );
 
+    // Set game engine reference for special abilities
+    this.player.gameEngine = this;
+
     this.spawnWave();
   }
 
@@ -135,8 +138,14 @@ export class GameEngine {
     // Player firing
     if ((input.left || input.right || input.up || input.down || input.joystick) &&
         this.player.canFire(this.currentTime)) {
-      const bullet = this.player.fire(this.currentTime);
-      this.bullets.push(new Bullet(bullet));
+      const bulletData = this.player.fire(this.currentTime);
+
+      // Handle both single bullets and arrays (from spread shots)
+      if (Array.isArray(bulletData)) {
+        bulletData.forEach(b => this.bullets.push(new Bullet(b)));
+      } else {
+        this.bullets.push(new Bullet(bulletData));
+      }
       audioManager.shoot();
     }
 
@@ -185,6 +194,13 @@ export class GameEngine {
               this.particles.push(...createExplosion(enemy.x, enemy.y, 15, '#ff6b9d'));
               this.enemies.splice(j, 1);
               audioManager.explosion();
+
+              // Chomp Dash special ability: heal on kill
+              if (this.player.specialActive &&
+                  this.player.character.specialId === 'chomp_dash' &&
+                  this.player.lives < 5) {
+                this.player.addLife();
+              }
             } else {
               this.particles.push(...createExplosion(bullet.x, bullet.y, 5, '#7fd0ff'));
               audioManager.hit();
@@ -275,7 +291,10 @@ export class GameEngine {
   collectPowerup(powerup) {
     switch (powerup.type) {
       case POWERUP_TYPES.BEAN:
-        this.player.addScore(BEAN_POINTS);
+        // Café Refill special ability: 2x bean points
+        const beanMultiplier = (this.player.specialActive &&
+                                 this.player.character.specialId === 'cafe_refill') ? 2 : 1;
+        this.player.addScore(BEAN_POINTS * beanMultiplier);
         break;
       case POWERUP_TYPES.HEART:
         this.player.addLife();

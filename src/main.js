@@ -171,12 +171,22 @@ class BeanWarsApp {
   renderCharacterSelect() {
     const list = document.getElementById('character-list');
     const sideSpan = document.getElementById('chosen-side-span');
+    const sidePerkSpan = document.getElementById('side-movement-perk');
     const screen = document.getElementById('screen-characters');
 
     if (!list || !sideSpan || !screen) return;
 
     list.innerHTML = '';
     sideSpan.textContent = this.selectedSide === 'cloak' ? 'Cloaks' : 'Migos';
+
+    // Set side-specific movement description
+    if (sidePerkSpan) {
+      if (this.selectedSide === 'cloak') {
+        sidePerkSpan.textContent = 'Horizontal wrap (Pac-Man style).';
+      } else {
+        sidePerkSpan.textContent = 'They can move full vertical range.';
+      }
+    }
 
     // Set mode class for styling
     screen.className = 'screen active';
@@ -254,11 +264,6 @@ class BeanWarsApp {
         <div class="ability-title">SPECIAL ABILITY</div>
         <div class="ability-name">${character.specialName}</div>
         <div class="ability-desc">${character.specialDescription}</div>
-      </div>
-
-      <div class="char-detail-perk">
-        <div class="perk-title">MOVEMENT</div>
-        <div class="perk-desc">${character.movementPerk}</div>
       </div>
     `;
 

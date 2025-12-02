@@ -98,7 +98,7 @@ class BeanWarsApp {
     });
 
     document.getElementById('btn-gameover-skip')?.addEventListener('click', () => {
-      this.showLeaderboard();
+      this.showScreen('home');
     });
 
     // Victory
@@ -107,7 +107,7 @@ class BeanWarsApp {
     });
 
     document.getElementById('btn-victory-skip')?.addEventListener('click', () => {
-      this.showLeaderboard();
+      this.showScreen('home');
     });
 
     // Leaderboard
@@ -221,6 +221,17 @@ class BeanWarsApp {
     // Update UI
     document.querySelectorAll('.char-card').forEach(c => c.classList.remove('selected'));
     event.currentTarget.classList.add('selected');
+
+    // Hide how-to section and show stats
+    const howToSection = document.getElementById('character-how-to-play');
+    if (howToSection) howToSection.style.display = 'none';
+
+    // Enable and update start button
+    const continueBtn = document.getElementById('btn-characters-continue');
+    if (continueBtn) {
+      continueBtn.disabled = false;
+      continueBtn.textContent = 'Start Game';
+    }
 
     // Remove existing detail card
     document.querySelector('.char-detail-card')?.remove();
@@ -536,17 +547,15 @@ class BeanWarsApp {
       return `
         <tr class="${isTop ? 'leaderboard-top' : ''}">
           <td>${index + 1}</td>
+          <td>${score.player_name || 'Anonymous'}</td>
           <td>
             <div class="lb-pilot">
               <img src="${score.character_image || ''}" alt="" class="lb-avatar" onerror="this.style.display='none'">
-              <span>${score.player_name || 'Anonymous'}</span>
+              <span>${score.character_name?.split(' ')[1] || 'N/A'}</span>
             </div>
           </td>
-          <td>${score.character_name?.split(' ')[1] || 'N/A'}</td>
           <td>${score.side === 'cloak' ? 'Cloaks' : 'Migos'}</td>
           <td><strong>${score.score}</strong></td>
-          <td>${leaderboardManager.formatTime(score.run_time || 0)}</td>
-          <td>${score.specials_used || 0}</td>
         </tr>
       `;
     }).join('');

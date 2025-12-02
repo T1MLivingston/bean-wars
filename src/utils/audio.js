@@ -68,8 +68,10 @@ class AudioManager {
     } catch (e) {
       console.warn('Web Audio API not supported');
     }
-    // Start title music
-    this.playMusic('title');
+    // Set title music to be played after user interaction
+    this.currentMusic = this.music.title;
+    this.currentMusic.volume = this.muted ? 0 : this.currentMusic.baseVolume;
+    // Music will play automatically when user clicks/taps due to setupAudioUnlock()
   }
 
   playSound(frequency, duration = 100) {

@@ -27,8 +27,8 @@ export class Player {
 
   update(deltaTime, input) {
     // Movement calculation to match original game feel
-    // Use deltaTime directly (in ms) with a scale factor for smooth, slower movement
-    const moveScale = 0.0003; // Adjusted for smooth, slower arcade-style movement (~1px/frame)
+    // Use deltaTime directly (in ms) with a scale factor for smooth movement
+    const moveScale = 0.0007; // Increased for faster, more responsive arcade-style movement
 
     // Movement from input
     this.vx = 0;

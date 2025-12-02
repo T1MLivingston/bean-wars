@@ -54,10 +54,9 @@
     #screen-leaderboard .card,
     #screen-gameover .card,
     #screen-victory .card{
-      min-height:600px;
-      max-height:600px;
-      overflow-y:auto;
-      overflow-x:hidden;
+      min-height:540px;
+      max-height:540px;
+      overflow:hidden;
     }
 
     .card-game{
@@ -236,11 +235,11 @@
     .marquee{
       position:relative;
       overflow:hidden;
-      border-radius:14px;
+      border-radius:10px;
       border:1px solid #101743;
       background:linear-gradient(#313b55,#1a2035);
-      padding:8px 0;
-      margin-top:8px;
+      padding:4px 0;
+      margin-top:4px;
       transition: box-shadow 0.2s;
     }
     .marquee-track{
@@ -249,10 +248,10 @@
       will-change:transform;
     }
     .marquee img{
-      width:80px;
-      height:80px;
+      width:50px;
+      height:50px;
       image-rendering:pixelated;
-      border-radius:12px;
+      border-radius:8px;
       border:1px solid #0d1330;
     }
     .marquee-top img {
@@ -269,6 +268,48 @@
       text-align:center;
       width:100%;
       color:var(--muted);
+    }
+
+    .home-name-input{
+      margin-top:6px;
+      padding:4px 8px;
+      border-radius:8px;
+      background:rgba(255,227,143,0.15);
+      border:1px solid rgba(255,227,143,0.5);
+    }
+    .home-name-input label{
+      display:block;
+      font-size:0.68rem;
+      margin-bottom:3px;
+      color:var(--gold);
+      text-transform:uppercase;
+      letter-spacing:0.08em;
+    }
+    .home-name-input input{
+      width:100%;
+      border-radius:6px;
+      border:1px solid #f6d76f;
+      background:#020314;
+      color:var(--ink);
+      padding:5px 8px;
+      font-size:0.78rem;
+    }
+    .home-name-input input::placeholder{
+      color:#5b5225;
+    }
+
+    .home-leaderboard-btn{
+      margin-top:6px;
+      width:100%;
+      background:transparent;
+      border:1px solid var(--border);
+      color:var(--muted);
+      font-size:0.7rem;
+      padding:5px 10px;
+    }
+    .home-leaderboard-btn:hover{
+      background:rgba(18,30,70,0.8);
+      color:var(--ink);
     }
 
     button{
@@ -395,20 +436,20 @@
     }
 
     .character-grid{
-      display:grid;
-      grid-template-columns:repeat(3,1fr);
-      gap:8px;
-      margin-top:8px;
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:center;
+      gap:6px;
+      margin-top:6px;
     }
     .char-card{
       background:rgba(9,15,42,0.96);
-      border-radius:14px;
-      padding:6px 4px 6px;
+      border-radius:10px;
+      padding:3px;
       border:1px solid rgba(52,70,110,0.9);
       display:flex;
       flex-direction:column;
       align-items:center;
-      gap:2px;
       cursor:pointer;
       transition:border 0.12s ease, box-shadow 0.12s ease, transform 0.08s ease;
     }
@@ -421,9 +462,9 @@
       box-shadow:0 0 0 1px rgba(255,227,143,0.9);
     }
     .char-portrait{
-      width:56px;
-      height:56px;
-      border-radius:12px;
+      width:42px;
+      height:42px;
+      border-radius:8px;
       border:1px solid var(--border);
       display:flex;
       align-items:center;
@@ -436,25 +477,20 @@
       image-rendering:pixelated;
     }
     .char-name{
-      font-size:0.7rem;
-      font-weight:600;
-      text-align:center;
+      display:none;
     }
     .char-side-label{
-      font-size:0.58rem;
-      text-transform:uppercase;
-      letter-spacing:0.18em;
-      color:var(--muted);
+      display:none;
     }
 
     .char-detail-card{
-      grid-column:1 / span 3;
-      background:#7fd0ff;
+      width:100%;
+      background:#d0d0d0;
       border-radius:14px;
-      border:1px solid var(--accent-soft);
+      border:1px solid #a0a0a0;
       padding:6px 8px;
       font-size:0.75rem;
-      margin-top:2px;
+      margin-top:4px;
       color:#02061a;
     }
     .char-detail-header{
@@ -468,7 +504,6 @@
       height:44px;
       border-radius:10px;
       border:1px solid var(--border);
-      background:#d3d3d3;
       display:flex;
       align-items:center;
       justify-content:center;
@@ -610,9 +645,15 @@
       background:#7fd0ff;
       border-color:#04102c;
     }
+    #screen-characters.mode-migo .char-detail-portrait{
+      background:#7fd0ff;
+    }
     #screen-characters:not(.mode-migo) .char-portrait{
       background:#d3d3d3;
       border-color:#04102c;
+    }
+    #screen-characters:not(.mode-migo) .char-detail-portrait{
+      background:#d3d3d3;
     }
 
     /* HUD & CANVAS */
@@ -1141,10 +1182,15 @@
 
       <button id="btn-home-migos" class="home-main-btn secondary" type="button">Play as Migos</button>
 
-      <p class="home-sub">
-        Play for fun or compete on the weekly leaderboard. Add your name before playing, then submit your score with email for weekly prizes.
+      <div class="home-name-input">
+        <label for="home-player-name-input">Your Name</label>
+        <input id="home-player-name-input" type="text" maxlength="20" placeholder="Enter name for leaderboard" />
+      </div>
+
+      <p class="home-sub" style="font-size:0.68rem;margin-top:6px;">
+        Compete on the leaderboard · Add email after your run for prizes
       </p>
-      <button id="btn-view-leaderboard" class="ghost-btn" type="button">View leaderboard</button>
+      <button id="btn-view-leaderboard" class="home-leaderboard-btn" type="button">View Leaderboard</button>
       <div class="view-on">Tip jar · cloaksvmigos.eth</div>
     </div>
   </section>
@@ -1158,16 +1204,8 @@
         <button id="btn-howto-open" class="char-howto-btn" type="button">How to play</button>
       </div>
 
-      <div class="player-info">
-        <div class="player-info-row">
-          <label for="player-name-input" class="required">Player name</label>
-          <input id="player-name-input" type="text" maxlength="20" placeholder="e.g. LatteLegend" />
-          <div class="field-note">Required to appear on the leaderboard. You can add your email for prizes after your run.</div>
-        </div>
-      </div>
-
-      <h2>Pilot select</h2>
-      <p>You're playing on the <strong><span id="chosen-side-span"></span></strong> side. Tap an NFT to pick your ship.</p>
+      <h2 style="font-size:0.95rem;margin-top:4px;">Pilot select</h2>
+      <p style="font-size:0.74rem;margin-bottom:4px;">You're playing on the <strong><span id="chosen-side-span"></span></strong> side. Tap an NFT to pick your ship.</p>
 
       <div id="character-list" class="character-grid"></div>
 

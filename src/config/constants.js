@@ -51,7 +51,7 @@ export const ENEMY_TYPES = {
     color: '#ffe5b4',
     health: 1,
     speed: 1,
-    fireRate: 3000,
+    fireRate: 4500,
     points: 100,
     behavior: 'horizontal_bounce'
   },
@@ -62,7 +62,7 @@ export const ENEMY_TYPES = {
     color: '#d2691e',
     health: 1,
     speed: 1,
-    fireRate: 3000,
+    fireRate: 4500,
     points: 100,
     behavior: 'horizontal_bounce'
   },
@@ -73,7 +73,7 @@ export const ENEMY_TYPES = {
     color: '#daa520',
     health: 2,
     speed: 0.8,
-    fireRate: 2800,
+    fireRate: 4200,
     points: 150,
     behavior: 'horizontal_bounce'
   },
@@ -84,7 +84,7 @@ export const ENEMY_TYPES = {
     color: '#fff8dc',
     health: 2,
     speed: 1.2,
-    fireRate: 2500,
+    fireRate: 3800,
     points: 120,
     behavior: 'zigzag'
   },
@@ -95,7 +95,7 @@ export const ENEMY_TYPES = {
     color: '#8b4513',
     health: 3,
     speed: 0.5,
-    fireRate: 2000,
+    fireRate: 3000,
     points: 200,
     behavior: 'stationary'
   },
@@ -106,7 +106,7 @@ export const ENEMY_TYPES = {
     color: '#cd853f',
     health: 3,
     speed: 0.6,
-    fireRate: 2200,
+    fireRate: 3300,
     points: 180,
     behavior: 'bomber'
   },
@@ -117,7 +117,7 @@ export const ENEMY_TYPES = {
     color: '#a0522d',
     health: 4,
     speed: 0.4,
-    fireRate: 3000,
+    fireRate: 4500,
     points: 250,
     behavior: 'tank'
   },
@@ -128,7 +128,7 @@ export const ENEMY_TYPES = {
     color: '#f4a460',
     health: 4,
     speed: 0.7,
-    fireRate: 2600,
+    fireRate: 3900,
     points: 220,
     behavior: 'swooper'
   },
@@ -139,7 +139,7 @@ export const ENEMY_TYPES = {
     color: '#2f4f4f',
     health: 5,
     speed: 0,
-    fireRate: 1800,
+    fireRate: 2700,
     points: 300,
     behavior: 'phaser'
   },
@@ -150,7 +150,7 @@ export const ENEMY_TYPES = {
     color: '#f5deb3',
     health: 6,
     speed: 0.3,
-    fireRate: 2400,
+    fireRate: 3600,
     points: 400,
     behavior: 'splitter'
   }
@@ -276,9 +276,9 @@ export const CHARACTERS = {
       movementPerk: 'Full vertical range, no horizontal wrap',
       wrapHorizontal: false,
       fullVertical: true,
-      speed: 205,
-      fireRate: 3.5,
-      bulletSpeed: 305,
+      speed: 210,
+      fireRate: 3.8,
+      bulletSpeed: 315,
       particleColor: 'cyan'
     },
     {

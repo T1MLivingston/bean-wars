@@ -127,8 +127,8 @@ class BeanWarsApp {
       });
     });
 
-    // Player info inputs
-    document.getElementById('player-name-input')?.addEventListener('input', (e) => {
+    // Player info inputs (home screen)
+    document.getElementById('home-player-name-input')?.addEventListener('input', (e) => {
       this.playerName = e.target.value;
     });
   }
@@ -159,6 +159,11 @@ class BeanWarsApp {
 
   selectSide(side) {
     this.selectedSide = side;
+
+    // Read name from home screen when transitioning to character select
+    const homeNameInput = document.getElementById('home-player-name-input');
+    if (homeNameInput) this.playerName = homeNameInput.value;
+
     this.showScreen('characters');
     this.renderCharacterSelect();
   }
@@ -233,16 +238,16 @@ class BeanWarsApp {
           <img src="${character.sprite}" alt="${character.name}">
         </div>
         <div>
-          <div class="char-detail-name">${character.name}</div>
-          <div class="char-detail-body">Side: ${character.side === 'cloak' ? 'Cloaks' : 'Migos'}</div>
+          <div class="char-detail-name">${character.displayName || character.name}</div>
+          <div class="char-detail-body">${character.name}</div>
         </div>
       </div>
 
       <div class="char-detail-stats">
         <div class="stats-title">STATS</div>
-        ${createStatMeter('Speed', character.speed, 210, '#7fd0ff')}
+        ${createStatMeter('Speed', character.speed, 220, '#7fd0ff')}
         ${createStatMeter('Fire Rate', character.fireRate, 4, '#ff6b9d')}
-        ${createStatMeter('Bullet Speed', character.bulletSpeed, 310, '#ffe38f')}
+        ${createStatMeter('Bullet Speed', character.bulletSpeed, 320, '#ffe38f')}
       </div>
 
       <div class="char-detail-ability">
@@ -266,9 +271,9 @@ class BeanWarsApp {
       return;
     }
 
-    // Get player name
-    const nameInput = document.getElementById('player-name-input');
-    if (nameInput) this.playerName = nameInput.value;
+    // Get player name from home screen (already captured in selectSide, but re-read to be safe)
+    const homeNameInput = document.getElementById('home-player-name-input');
+    if (homeNameInput) this.playerName = homeNameInput.value;
 
     // Email will be collected at the end (game over/victory screens)
     this.playerEmail = '';

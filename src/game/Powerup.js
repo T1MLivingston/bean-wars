@@ -5,9 +5,26 @@ export class Powerup {
     this.x = x;
     this.y = y;
     this.type = type;
-    this.width = 20;
-    this.height = 20;
+    this.width = 24;
+    this.height = 24;
     this.vy = POWERUP_FALL_SPEED;
+
+    // Load sprite image
+    this.image = new Image();
+    this.image.src = this.getImageUrl();
+  }
+
+  getImageUrl() {
+    switch (this.type) {
+      case POWERUP_TYPES.BEAN:
+        return 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ab185728dea0662ee768a_bean_mid.png';
+      case POWERUP_TYPES.HEART:
+        return 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ebfd281116d8cba4c4514_heart.png';
+      case POWERUP_TYPES.SPECIAL:
+        return 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ec08dd1093ab75a5f61b2_powerup.png';
+      default:
+        return 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ab185728dea0662ee768a_bean_mid.png';
+    }
   }
 
   update(deltaTime = 16.67) {
@@ -22,26 +39,19 @@ export class Powerup {
 
   render(ctx) {
     ctx.save();
-    ctx.font = '20px Arial';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
 
-    const emoji = this.getEmoji();
-    ctx.fillText(emoji, this.x, this.y);
+    // Draw sprite image with pixelated rendering
+    if (this.image.complete) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(
+        this.image,
+        this.x - this.width / 2,
+        this.y - this.height / 2,
+        this.width,
+        this.height
+      );
+    }
 
     ctx.restore();
-  }
-
-  getEmoji() {
-    switch (this.type) {
-      case POWERUP_TYPES.BEAN:
-        return '🫘';
-      case POWERUP_TYPES.HEART:
-        return '❤️';
-      case POWERUP_TYPES.SPECIAL:
-        return '✨';
-      default:
-        return '🫘';
-    }
   }
 }

@@ -377,17 +377,18 @@
       background:rgba(5,8,26,0.9);
     }
     .char-howto-btn{
-      background:transparent;
+      background:linear-gradient(90deg,#ffb673,#ffc24b);
       border-radius:999px;
-      border:1px solid var(--gold);
-      padding:4px 8px;
+      border:1px solid rgba(127,208,255,0.3);
+      padding:4px 12px;
       font-size:0.7rem;
-      color:var(--gold);
+      color:#02061a;
       min-width:auto;
+      font-weight:600;
     }
     .char-howto-btn:hover{
-      background:rgba(5,8,26,0.9);
-      color:var(--ink);
+      background:linear-gradient(90deg,#ffc78a,#ffd162);
+      box-shadow:0 2px 8px rgba(255,182,115,0.4);
     }
 
     .player-info{
@@ -1147,7 +1148,12 @@
 
       <div class="logo-sub">A Nakamigos-inspired game</div>
 
-      <div class="section-label" style="margin-top:8px;">Step 1 · Pick a side</div>
+      <div class="section-label" style="margin-top:8px;">Step 1 · Enter Your Name and Pick a Side</div>
+
+      <div class="home-name-input">
+        <label for="home-player-name-input">Your Name</label>
+        <input id="home-player-name-input" type="text" maxlength="20" placeholder="Enter name for leaderboard" />
+      </div>
 
       <button id="btn-home-cloaks" class="home-main-btn" type="button">Play as Cloaks</button>
 
@@ -1182,12 +1188,7 @@
 
       <button id="btn-home-migos" class="home-main-btn secondary" type="button">Play as Migos</button>
 
-      <div class="home-name-input">
-        <label for="home-player-name-input">Your Name</label>
-        <input id="home-player-name-input" type="text" maxlength="20" placeholder="Enter name for leaderboard" />
-      </div>
-
-      <p class="home-sub" style="font-size:0.68rem;margin-top:6px;">
+      <p class="home-sub" style="font-size:0.68rem;margin-top:4px;">
         Compete on the leaderboard · Add email after your run for prizes
       </p>
       <button id="btn-view-leaderboard" class="home-leaderboard-btn" type="button">View Leaderboard</button>
@@ -1200,17 +1201,16 @@
     <div class="card">
       <div class="char-header-row">
         <button id="btn-characters-back-top" class="char-back-btn" type="button">←</button>
-        <div class="section-label">Step 2 · Choose your pilot</div>
+        <div class="section-label" style="font-size:0.68rem;">Select Pilot</div>
         <button id="btn-howto-open" class="char-howto-btn" type="button">How to play</button>
       </div>
 
-      <h2 style="font-size:0.95rem;margin-top:4px;">Pilot select</h2>
-      <p style="font-size:0.74rem;margin-bottom:4px;">You're playing on the <strong><span id="chosen-side-span"></span></strong> side. Tap an NFT to pick your ship.</p>
+      <p style="font-size:0.74rem;margin-bottom:4px;margin-top:4px;">You're playing on the <strong><span id="chosen-side-span"></span></strong> side. <span id="side-movement-perk"></span></p>
 
       <div id="character-list" class="character-grid"></div>
 
       <div class="rules-block">
-        Move with arrows / joystick. Beans for points; hearts &amp; specials keep you alive.
+        Move with arrows / joystick. Collect beans for points and hearts for extra lives.
       </div>
 
       <div class="characters-footer">
@@ -1226,7 +1226,7 @@
             <li><strong>Move:</strong> Arrow keys / WASD, or drag the joystick.</li>
             <li><strong>Fire:</strong> Ship autofires while you move/aim, after the countdown.</li>
             <li><strong>Special:</strong> Double-tap the joystick or press <strong>E</strong> when it says "Ready".</li>
-            <li><strong>Collect:</strong> 🫘 beans for points, ❤️ hearts for lives, ✨ for instant special.</li>
+            <li><strong>Collect:</strong> Beans for points and hearts for extra lives.</li>
             <li><strong>Goal:</strong> Clear each wave and defeat the boss across 5 levels.</li>
           </ul>
           <div class="overlay-buttons" style="display:flex;gap:8px;margin-top:10px;">
@@ -1302,9 +1302,8 @@
           <div id="pause-key-panel" class="hidden">
             <h4>Power-up key</h4>
             <div id="powerup-key">
-              <span class="key-item">🫘 Beans = +20 pts</span>
-              <span class="key-item">❤️ Heart = +1 life</span>
-              <span class="key-item">✨ Charge = special instantly ready</span>
+              <span class="key-item">Beans = +20 pts</span>
+              <span class="key-item">Heart = +1 life</span>
             </div>
             <div class="overlay-buttons">
               <button id="btn-key-back" type="button" style="flex:1;">Back to menu</button>

@@ -358,9 +358,8 @@ export class GameEngine {
     let type;
     if (rand < 0.6) {
       type = POWERUP_TYPES.BEAN;
-    } else if (rand < 0.85) {
-      type = POWERUP_TYPES.SPECIAL;
     } else {
+      // Increased heart drops - removed special powerups
       type = POWERUP_TYPES.HEART;
     }
 

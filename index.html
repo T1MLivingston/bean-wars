@@ -54,8 +54,8 @@
     #screen-leaderboard .card,
     #screen-gameover .card,
     #screen-victory .card{
-      min-height:540px;
-      max-height:540px;
+      min-height:594px;
+      max-height:594px;
       overflow:hidden;
     }
 
@@ -176,6 +176,10 @@
     }
 
     .home-title{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
       text-align:center;
       font-size:0.9rem;
       font-weight:600;
@@ -184,6 +188,11 @@
       letter-spacing:0.2em;
       text-transform:uppercase;
       color:var(--accent);
+    }
+    .home-title-bean{
+      width:28px;
+      height:28px;
+      image-rendering:pixelated;
     }
 
     .home-sub{
@@ -638,6 +647,14 @@
       color:var(--muted);
     }
 
+    .char-howto-section{
+      margin-top:8px;
+      padding:8px;
+      background:rgba(5,10,30,0.6);
+      border-radius:10px;
+      border:1px solid var(--border);
+    }
+
     #screen-characters.mode-migo .card{
       background:radial-gradient(circle at top,#04102c,#020314 80%);
       border-color:rgba(127,208,255,0.8);
@@ -984,12 +1001,12 @@
     .lb-pilot{
       display:flex;
       align-items:center;
-      gap:4px;
+      gap:6px;
     }
     .lb-avatar{
-      width:18px;
-      height:18px;
-      border-radius:4px;
+      width:32px;
+      height:32px;
+      border-radius:6px;
       border:1px solid var(--border);
       object-fit:cover;
       image-rendering:pixelated;
@@ -1087,6 +1104,10 @@
       content:' *';
       color:var(--gold);
     }
+    .go-form label[for$="-email-input"]{
+      color:var(--gold);
+      font-weight:600;
+    }
     .go-form input{
       width:100%;
       border-radius:8px;
@@ -1148,11 +1169,11 @@
 
       <div class="logo-sub">A Nakamigos-inspired game</div>
 
-      <div class="section-label" style="margin-top:8px;">Step 1 · Enter Your Name and Pick a Side</div>
+      <div class="section-label" style="margin-top:8px;">Step 1 · Enter name and pick a side</div>
 
       <div class="home-name-input">
         <label for="home-player-name-input">Your Name</label>
-        <input id="home-player-name-input" type="text" maxlength="20" placeholder="Enter name for leaderboard" />
+        <input id="home-player-name-input" type="text" maxlength="20" placeholder="Blackbird" />
       </div>
 
       <button id="btn-home-cloaks" class="home-main-btn" type="button">Play as Cloaks</button>
@@ -1173,7 +1194,11 @@
         <div class="home-vs-circle"><span>VS</span></div>
         <span class="home-word">Migos</span>
       </div>
-      <div class="home-title">Bean Wars</div>
+      <div class="home-title">
+        <img class="home-title-bean" src="https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ab185728dea0662ee768a_bean_mid.png" alt="Bean">
+        <span>Bean Wars</span>
+        <img class="home-title-bean" src="https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ab185728dea0662ee768a_bean_mid.png" alt="Bean">
+      </div>
 
       <div class="marquee marquee-bottom">
         <div class="marquee-track" id="marquee-migos">
@@ -1209,12 +1234,27 @@
 
       <div id="character-list" class="character-grid"></div>
 
-      <div class="rules-block">
-        Move with arrows / joystick. Collect beans for points and hearts for extra lives.
+      <div id="character-how-to-play" class="char-howto-section">
+        <h3 style="font-size:0.85rem;margin:6px 0 4px;color:var(--gold);font-weight:600;">How to Play</h3>
+        <div style="font-size:0.72rem;line-height:1.4;">
+          <p style="margin:2px 0;"><strong>Move:</strong> Arrow keys / WASD or drag joystick</p>
+          <p style="margin:2px 0;"><strong>Fire:</strong> Auto-fires while moving</p>
+          <p style="margin:2px 0;"><strong>Collect:</strong></p>
+          <div style="display:flex;gap:12px;margin:4px 0;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:4px;">
+              <img src="https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ab185728dea0662ee768a_bean_mid.png" style="width:18px;height:18px;image-rendering:pixelated;" alt="Bean">
+              <span><strong style="color:var(--gold);">Beans</strong> = Points</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px;">
+              <img src="https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ebfd281116d8cba4c4514_heart.png" style="width:18px;height:18px;image-rendering:pixelated;" alt="Heart">
+              <span><strong style="color:#ff6b9d;">Hearts</strong> = Extra lives</span>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="characters-footer">
-        <button id="btn-characters-continue" type="button">Start Game</button>
+        <button id="btn-characters-continue" type="button" disabled>Choose your character</button>
       </div>
 
       <!-- How to play overlay -->
@@ -1354,7 +1394,7 @@
 
       <div class="game-footer-row">
         <button id="btn-gameover-record" type="button" style="flex:1;">Record score</button>
-        <button id="btn-gameover-skip" class="ghost-btn" type="button" style="flex:1;">Skip</button>
+        <button id="btn-gameover-skip" class="ghost-btn" type="button" style="flex:1;">Main menu</button>
       </div>
     </div>
   </section>
@@ -1402,7 +1442,7 @@
 
         <div class="game-footer-row">
           <button id="btn-victory-record" type="button" style="flex:1;">Record score</button>
-          <button id="btn-victory-skip" class="ghost-btn" type="button" style="flex:1;">Skip</button>
+          <button id="btn-victory-skip" class="ghost-btn" type="button" style="flex:1;">Main menu</button>
         </div>
       </div>
     </div>
@@ -1431,8 +1471,6 @@
             <th>Pilot</th>
             <th>Side</th>
             <th>Score</th>
-            <th>Time</th>
-            <th>Specials</th>
           </tr>
           </thead>
           <tbody id="leaderboard-table-body"></tbody>

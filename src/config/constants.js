@@ -51,7 +51,7 @@ export const ENEMY_TYPES = {
     color: '#ffe5b4',
     health: 1,
     speed: 1,
-    fireRate: 4500,
+    fireRate: 8000,
     points: 100,
     behavior: 'horizontal_bounce'
   },
@@ -62,7 +62,7 @@ export const ENEMY_TYPES = {
     color: '#d2691e',
     health: 1,
     speed: 1,
-    fireRate: 4500,
+    fireRate: 8000,
     points: 100,
     behavior: 'horizontal_bounce'
   },
@@ -73,7 +73,7 @@ export const ENEMY_TYPES = {
     color: '#daa520',
     health: 2,
     speed: 0.8,
-    fireRate: 4200,
+    fireRate: 7500,
     points: 150,
     behavior: 'horizontal_bounce'
   },
@@ -84,7 +84,7 @@ export const ENEMY_TYPES = {
     color: '#fff8dc',
     health: 2,
     speed: 1.2,
-    fireRate: 3800,
+    fireRate: 7000,
     points: 120,
     behavior: 'zigzag'
   },
@@ -95,7 +95,7 @@ export const ENEMY_TYPES = {
     color: '#8b4513',
     health: 3,
     speed: 0.5,
-    fireRate: 3000,
+    fireRate: 6000,
     points: 200,
     behavior: 'stationary'
   },
@@ -106,7 +106,7 @@ export const ENEMY_TYPES = {
     color: '#cd853f',
     health: 3,
     speed: 0.6,
-    fireRate: 3300,
+    fireRate: 6500,
     points: 180,
     behavior: 'bomber'
   },
@@ -117,7 +117,7 @@ export const ENEMY_TYPES = {
     color: '#a0522d',
     health: 4,
     speed: 0.4,
-    fireRate: 4500,
+    fireRate: 8000,
     points: 250,
     behavior: 'tank'
   },
@@ -128,7 +128,7 @@ export const ENEMY_TYPES = {
     color: '#f4a460',
     health: 4,
     speed: 0.7,
-    fireRate: 3900,
+    fireRate: 7000,
     points: 220,
     behavior: 'swooper'
   },
@@ -139,7 +139,7 @@ export const ENEMY_TYPES = {
     color: '#2f4f4f',
     health: 5,
     speed: 0,
-    fireRate: 2700,
+    fireRate: 5500,
     points: 300,
     behavior: 'phaser'
   },
@@ -150,7 +150,7 @@ export const ENEMY_TYPES = {
     color: '#f5deb3',
     health: 6,
     speed: 0.3,
-    fireRate: 3600,
+    fireRate: 6500,
     points: 400,
     behavior: 'splitter'
   }

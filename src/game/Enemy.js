@@ -52,43 +52,8 @@ export class Enemy {
     this.behaviorTimer += dt;
     this.deltaTime = dt; // Store for use in update methods
 
-    switch (this.behavior) {
-      case 'horizontal_bounce':
-        this.updateHorizontalBounce();
-        break;
-      case 'stationary':
-        this.updateStationary();
-        break;
-      case 'bomber':
-        this.updateBomber();
-        break;
-      case 'charger':
-        this.updateCharger(player);
-        break;
-      case 'sniper':
-        this.updateSniper();
-        break;
-      case 'zigzag':
-        this.updateZigzag();
-        break;
-      case 'splitter':
-        this.updateHorizontalBounce(); // Same as basic
-        break;
-      case 'tank':
-        this.updateTank();
-        break;
-      case 'swooper':
-        this.updateSwooper(player);
-        break;
-      case 'orbiter':
-        this.updateOrbiter();
-        break;
-      case 'phaser':
-        this.updatePhaser();
-        break;
-      default:
-        this.updateHorizontalBounce();
-    }
+    // Simplified: All enemies use horizontal Space Invaders movement
+    this.updateHorizontalBounce();
   }
 
   updateHorizontalBounce() {
@@ -439,42 +404,81 @@ export class Boss extends Enemy {
     this.maxHealth = this.health;
     this.width = 64;
     this.height = 64;
-    this.fireRate = 500;
     this.pattern = 0;
     this.points = 1000;
     this.bossCharacter = bossCharacter; // Character from opposite faction
+
+    // Use character's fire rate if available (bosses fire more frequently)
+    if (this.bossCharacter && this.bossCharacter.fireRate) {
+      this.fireRate = (1000 / this.bossCharacter.fireRate) * 0.5; // Boss fires 2x faster than player
+    } else {
+      this.fireRate = 500;
+    }
 
     // Load boss sprite if character provided
     if (this.bossCharacter && this.bossCharacter.sprite) {
       this.spriteImage = new Image();
       this.spriteImage.src = this.bossCharacter.sprite;
     }
+
+    // Load character's projectile sprite
+    this.projectileImage = null;
+    if (this.bossCharacter && this.bossCharacter.projectile) {
+      this.projectileImage = new Image();
+      this.projectileImage.src = this.bossCharacter.projectile;
+    }
   }
 
   update(deltaTime) {
-    this.pattern = (this.pattern + 1) % 300;
+    this.deltaTime = deltaTime || 16;
 
-    // Complex movement pattern
-    if (this.pattern < 100) {
-      this.vx = 2;
-    } else if (this.pattern < 200) {
-      this.vx = -2;
-    } else {
-      this.vx = Math.sin(this.pattern / 20) * 3;
-    }
-
-    // Boss uses horizontal bounce
+    // Simplified boss movement: just horizontal back and forth
     this.updateHorizontalBounce();
   }
 
   fire(currentTime) {
     this.lastFireTime = currentTime;
-    // Boss fires multiple bullets
-    return [
-      { x: this.x - 20, y: this.y + this.height / 2, vx: -1, vy: 3, damage: 1, friendly: false },
-      { x: this.x, y: this.y + this.height / 2, vx: 0, vy: 4, damage: 1, friendly: false },
-      { x: this.x + 20, y: this.y + this.height / 2, vx: 1, vy: 3, damage: 1, friendly: false }
+
+    // Use character's bullet speed if available
+    const bulletSpeed = this.bossCharacter && this.bossCharacter.bulletSpeed
+      ? this.bossCharacter.bulletSpeed / 100
+      : 3;
+
+    // Boss fires triple spread with character's projectile
+    const bulletData = [
+      {
+        x: this.x - 20,
+        y: this.y + this.height / 2,
+        vx: -1,
+        vy: bulletSpeed,
+        damage: 1,
+        friendly: false,
+        sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
+        color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
+      },
+      {
+        x: this.x,
+        y: this.y + this.height / 2,
+        vx: 0,
+        vy: bulletSpeed + 1,
+        damage: 1,
+        friendly: false,
+        sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
+        color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
+      },
+      {
+        x: this.x + 20,
+        y: this.y + this.height / 2,
+        vx: 1,
+        vy: bulletSpeed,
+        damage: 1,
+        friendly: false,
+        sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
+        color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
+      }
     ];
+
+    return bulletData;
   }
 
   render(ctx) {

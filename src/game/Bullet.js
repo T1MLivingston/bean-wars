@@ -18,12 +18,17 @@ export class Bullet {
     this.vy = config.vy;
     this.damage = config.damage || 1;
     this.friendly = config.friendly;
-    this.width = config.friendly ? 12 : 4; // Friendly bullets slightly larger
+    this.width = config.friendly ? 12 : 8; // Friendly bullets slightly larger
     this.height = config.friendly ? 12 : 8;
+    this.color = config.color || (config.friendly ? '#7fd0ff' : '#ff4b6a');
 
-    // Character-specific projectile sprite (for player bullets)
+    // Character-specific projectile sprite (for player and boss bullets)
     if (config.projectileUrl && config.friendly) {
       this.projectileImage = getProjectileImage(config.projectileUrl);
+      this.hasSprite = true;
+    } else if (config.sprite && !config.friendly) {
+      // Boss/enemy bullets with sprites
+      this.projectileImage = getProjectileImage(config.sprite);
       this.hasSprite = true;
     } else {
       this.hasSprite = false;
@@ -44,9 +49,9 @@ export class Bullet {
   render(ctx) {
     ctx.save();
 
-    if (this.friendly && this.hasSprite && this.projectileImage && this.projectileImage.complete) {
-      // Render character-specific projectile sprite
-      ctx.shadowColor = '#7fd0ff';
+    if (this.hasSprite && this.projectileImage && this.projectileImage.complete) {
+      // Render character-specific projectile sprite (friendly or enemy)
+      ctx.shadowColor = this.friendly ? '#7fd0ff' : this.color;
       ctx.shadowBlur = 8;
       ctx.drawImage(
         this.projectileImage,
@@ -58,11 +63,14 @@ export class Bullet {
       ctx.shadowBlur = 0;
     } else {
       // Fallback: Render colored rectangle
-      ctx.fillStyle = this.friendly ? '#7fd0ff' : '#ff4b6a';
+      ctx.fillStyle = this.color;
 
       if (this.friendly) {
         ctx.shadowColor = '#7fd0ff';
         ctx.shadowBlur = 5;
+      } else {
+        ctx.shadowColor = this.color;
+        ctx.shadowBlur = 3;
       }
 
       ctx.fillRect(

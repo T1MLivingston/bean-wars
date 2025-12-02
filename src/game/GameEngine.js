@@ -45,6 +45,13 @@ export class GameEngine {
     this.isPaused = false;
     this.isGameOver = false;
 
+    // Beeple final boss tracking
+    this.beepleSpawned = false;
+
+    // Initialize scrolling space background
+    this.stars = [];
+    this.initializeStars();
+
     this.initialize();
   }
 
@@ -63,6 +70,27 @@ export class GameEngine {
     this.playLevelMusic();
 
     this.spawnWave();
+  }
+
+  initializeStars() {
+    // Create three layers of stars for parallax effect
+    const starCounts = [40, 30, 20]; // Back, middle, front layers
+    const speeds = [0.02, 0.04, 0.08]; // Slower in back, faster in front
+    const sizes = [1, 1.5, 2]; // Smaller in back, larger in front
+    const opacities = [0.4, 0.6, 0.9]; // Dimmer in back, brighter in front
+
+    for (let layer = 0; layer < 3; layer++) {
+      for (let i = 0; i < starCounts[layer]; i++) {
+        this.stars.push({
+          x: Math.random() * CANVAS_WIDTH,
+          y: Math.random() * CANVAS_HEIGHT,
+          speed: speeds[layer],
+          size: sizes[layer],
+          opacity: opacities[layer],
+          layer: layer
+        });
+      }
+    }
   }
 
   playLevelMusic() {
@@ -143,6 +171,34 @@ export class GameEngine {
     audioManager.levelComplete();
   }
 
+  spawnBeeple() {
+    // Create Beeple character data
+    const beepleCharacter = {
+      id: 'beeple',
+      name: 'Beeple',
+      displayName: 'Beeple',
+      sprite: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ec5610c54e8b9bce1451f_beeple.png',
+      projectile: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692aad39bc5e04cdf4e60d1b_3d_bit.png', // Use a cool projectile
+      fireRate: 4.5, // Fast fire rate
+      bulletSpeed: 320,
+      particleColor: 'gold'
+    };
+
+    const beeple = new Boss(CANVAS_WIDTH / 2, 80, 10, beepleCharacter); // Level 10 difficulty
+    beeple.health = 150; // Super high health
+    beeple.maxHealth = 150;
+    beeple.width = 80; // Larger boss
+    beeple.height = 80;
+    beeple.fireRate = 400; // Fires very frequently
+    beeple.points = 5000; // Huge points reward
+
+    this.enemies.push(beeple);
+    this.beepleSpawned = true;
+    this.showLevelBanner(`FINAL BOSS: BEEPLE!`);
+    audioManager.playMusic('boss'); // Play boss music
+    audioManager.levelComplete();
+  }
+
   getOppositeFaction(playerSide) {
     // Return opposite faction characters
     return playerSide === 'cloak' ? CHARACTERS.migos : CHARACTERS.cloaks;
@@ -165,6 +221,9 @@ export class GameEngine {
     this.currentTime = Date.now();
     const deltaTime = this.currentTime - this.lastUpdateTime;
     this.lastUpdateTime = this.currentTime;
+
+    // Update scrolling stars background
+    this.updateStars(deltaTime);
 
     // Handle countdown
     if (this.state === 'countdown') {
@@ -334,7 +393,15 @@ export class GameEngine {
       if (this.wave > levelConfig.waves) {
         // Level complete
         if (this.level >= LEVELS.length) {
-          this.victory();
+          // After level 5, spawn Beeple as final boss
+          if (!this.beepleSpawned) {
+            this.spawnBeeple();
+            return; // Don't call victory yet
+          } else {
+            // Beeple defeated - Victory!
+            this.victory();
+            return;
+          }
         } else {
           this.level++;
           this.wave = 0;
@@ -349,6 +416,20 @@ export class GameEngine {
     }
 
     this.updateHUD();
+  }
+
+  updateStars(deltaTime) {
+    // Scroll stars downward for space effect
+    for (let i = 0; i < this.stars.length; i++) {
+      const star = this.stars[i];
+      star.y += star.speed * deltaTime;
+
+      // Wrap stars back to top when they go off screen
+      if (star.y > CANVAS_HEIGHT) {
+        star.y = 0;
+        star.x = Math.random() * CANVAS_WIDTH;
+      }
+    }
   }
 
   spawnPowerup(x, y) {
@@ -399,6 +480,9 @@ export class GameEngine {
     this.ctx.fillStyle = '#020314';
     this.ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
+    // Render scrolling space background
+    this.renderStars();
+
     // Render particles (background layer)
     this.particles.forEach(p => {
       if (p.render) {
@@ -437,6 +521,19 @@ export class GameEngine {
       this.ctx.fillText(this.countdownTime, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2);
       this.ctx.restore();
     }
+  }
+
+  renderStars() {
+    this.ctx.save();
+    for (let i = 0; i < this.stars.length; i++) {
+      const star = this.stars[i];
+      this.ctx.globalAlpha = star.opacity;
+      this.ctx.fillStyle = '#ffffff';
+      this.ctx.beginPath();
+      this.ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+      this.ctx.fill();
+    }
+    this.ctx.restore();
   }
 
   updateHUD() {

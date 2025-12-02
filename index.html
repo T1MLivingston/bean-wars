@@ -1001,12 +1001,12 @@
     .lb-pilot{
       display:flex;
       align-items:center;
-      gap:4px;
+      gap:6px;
     }
     .lb-avatar{
-      width:18px;
-      height:18px;
-      border-radius:4px;
+      width:32px;
+      height:32px;
+      border-radius:6px;
       border:1px solid var(--border);
       object-fit:cover;
       image-rendering:pixelated;
@@ -1103,6 +1103,10 @@
     .go-form label.required::after{
       content:' *';
       color:var(--gold);
+    }
+    .go-form label[for$="-email-input"]{
+      color:var(--gold);
+      font-weight:600;
     }
     .go-form input{
       width:100%;
@@ -1390,7 +1394,7 @@
 
       <div class="game-footer-row">
         <button id="btn-gameover-record" type="button" style="flex:1;">Record score</button>
-        <button id="btn-gameover-skip" class="ghost-btn" type="button" style="flex:1;">Skip</button>
+        <button id="btn-gameover-skip" class="ghost-btn" type="button" style="flex:1;">Main menu</button>
       </div>
     </div>
   </section>
@@ -1438,7 +1442,7 @@
 
         <div class="game-footer-row">
           <button id="btn-victory-record" type="button" style="flex:1;">Record score</button>
-          <button id="btn-victory-skip" class="ghost-btn" type="button" style="flex:1;">Skip</button>
+          <button id="btn-victory-skip" class="ghost-btn" type="button" style="flex:1;">Main menu</button>
         </div>
       </div>
     </div>
@@ -1467,8 +1471,6 @@
             <th>Pilot</th>
             <th>Side</th>
             <th>Score</th>
-            <th>Time</th>
-            <th>Specials</th>
           </tr>
           </thead>
           <tbody id="leaderboard-table-body"></tbody>

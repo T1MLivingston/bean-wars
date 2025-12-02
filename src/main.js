@@ -222,6 +222,17 @@ class BeanWarsApp {
     document.querySelectorAll('.char-card').forEach(c => c.classList.remove('selected'));
     event.currentTarget.classList.add('selected');
 
+    // Hide how-to section and show stats
+    const howToSection = document.getElementById('character-how-to-play');
+    if (howToSection) howToSection.style.display = 'none';
+
+    // Enable and update start button
+    const continueBtn = document.getElementById('btn-characters-continue');
+    if (continueBtn) {
+      continueBtn.disabled = false;
+      continueBtn.textContent = 'Start Game';
+    }
+
     // Remove existing detail card
     document.querySelector('.char-detail-card')?.remove();
 

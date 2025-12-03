@@ -464,28 +464,29 @@ export class Boss extends Enemy {
   }
 
   updateHorizontalWithRush(player) {
-    // Mostly horizontal, but occasionally rush toward player
-    if (this.movementTimer > 3000 && this.movementPhase === 0) {
+    // Smooth horizontal movement with occasional controlled rushes
+    if (this.movementTimer > 4000 && this.movementPhase === 0 && player) {
       this.movementPhase = 1; // Start rush
-      this.rushTargetY = player ? player.y : CANVAS_HEIGHT / 2;
+      this.rushTargetY = Math.max(60, Math.min(player.y, CANVAS_HEIGHT / 3));
+      this.rushStartY = this.y;
       this.movementTimer = 0;
     }
 
     if (this.movementPhase === 1) {
-      // Rush toward player's Y position
-      const targetY = Math.min(this.rushTargetY, CANVAS_HEIGHT / 3);
-      const dy = (targetY - this.y) * 0.05;
-      this.y += dy;
+      // Smooth rush toward player's Y position
+      const progress = Math.min(this.movementTimer / 1500, 1);
+      const easing = 1 - Math.pow(1 - progress, 3); // Ease out cubic
+      this.y = this.rushStartY + (this.rushTargetY - this.rushStartY) * easing;
 
-      // Continue horizontal movement
+      // Continue smooth horizontal movement
       const direction = Math.sign(this.vx);
-      this.x += direction * ENEMY_HORIZONTAL_SPEED * (this.deltaTime / 1000);
+      this.x += direction * ENEMY_HORIZONTAL_SPEED * 1.2 * (this.deltaTime / 1000);
 
       if (this.x <= this.width / 2 || this.x >= CANVAS_WIDTH - this.width / 2) {
         this.vx *= -1;
       }
 
-      if (this.movementTimer > 2000) {
+      if (this.movementTimer > 1500) {
         this.movementPhase = 0; // Return to normal
         this.movementTimer = 0;
       }
@@ -495,12 +496,12 @@ export class Boss extends Enemy {
   }
 
   updateSideSweep() {
-    // Sweep from side to side with vertical oscillation
+    // Smooth side-to-side sweep with gentle vertical wave
     const direction = Math.sign(this.vx);
-    this.x += direction * ENEMY_HORIZONTAL_SPEED * 1.5 * (this.deltaTime / 1000);
+    this.x += direction * ENEMY_HORIZONTAL_SPEED * 1.3 * (this.deltaTime / 1000);
 
-    // Vertical oscillation
-    this.y = 60 + Math.sin(this.movementTimer / 500) * 20;
+    // Gentle vertical wave (not erratic)
+    this.y = 70 + Math.sin(this.movementTimer / 800) * 15;
 
     if (this.x <= this.width / 2 || this.x >= CANVAS_WIDTH - this.width / 2) {
       this.vx *= -1;
@@ -508,28 +509,34 @@ export class Boss extends Enemy {
   }
 
   updateCircularMotion() {
-    // Move in circular/elliptical pattern
+    // Smooth figure-8 / elliptical pattern
     const centerX = CANVAS_WIDTH / 2;
-    const centerY = 80;
-    const radiusX = 120;
-    const radiusY = 40;
-    const angle = (this.movementTimer / 1500) * Math.PI * 2;
+    const centerY = 90;
+    const radiusX = 100;
+    const radiusY = 30;
+    const angle = (this.movementTimer / 2000) * Math.PI * 2;
 
     this.x = centerX + Math.cos(angle) * radiusX;
-    this.y = centerY + Math.sin(angle) * radiusY;
+    this.y = centerY + Math.sin(angle * 2) * radiusY; // Figure-8 pattern
   }
 
   updateAggressiveCharge(player) {
-    // Charge toward player more frequently
-    if (this.movementTimer > 1500) {
+    // Predictable charge pattern with clear telegraph
+    if (this.movementTimer > 2500) {
       this.movementPhase = (this.movementPhase + 1) % 2;
       this.movementTimer = 0;
+
+      if (this.movementPhase === 1 && player) {
+        // Store target position for smooth movement
+        this.chargeTargetX = player.x;
+        this.chargeTargetY = Math.min(player.y, CANVAS_HEIGHT / 3);
+      }
     }
 
-    if (this.movementPhase === 1 && player) {
-      // Charge toward player
-      const dx = (player.x - this.x) * 0.03;
-      const dy = Math.min((player.y - this.y) * 0.02, 2);
+    if (this.movementPhase === 1 && this.chargeTargetX !== undefined) {
+      // Smooth charge toward stored target
+      const dx = (this.chargeTargetX - this.x) * 0.04;
+      const dy = (this.chargeTargetY - this.y) * 0.03;
       this.x += dx;
       this.y += dy;
 
@@ -544,28 +551,26 @@ export class Boss extends Enemy {
   fire(currentTime, player) {
     this.lastFireTime = currentTime;
 
-    // Use character's bullet speed if available - comparable to regular enemies
-    const bulletSpeed = this.bossCharacter && this.bossCharacter.bulletSpeed
-      ? this.bossCharacter.bulletSpeed / 60 // Faster bullets (was /100)
-      : 4; // Base bullet speed comparable to enemies
+    // Boss bullets match regular enemy speed (normal/snappy, not sluggish)
+    const bulletSpeed = BULLET_SPEED / 2 / 60; // Match regular enemy bullet speed
 
-    // Different firing patterns based on level
+    // Specific boss attack patterns with clear identity
     const patternIndex = this.level % 5;
 
     switch (patternIndex) {
-      case 0: // Level 1: Triple spread
+      case 0: // Level 1: Triple spread (basic pattern)
         return this.fireTripleSpread(bulletSpeed);
-      case 1: // Level 2: Five-way burst
-        return this.fireFiveWayBurst(bulletSpeed);
-      case 2: // Level 3: Aimed shots at player
-        return this.fireAimedShots(bulletSpeed, player);
-      case 3: // Level 4: Spiral pattern
+      case 1: // Level 2: Burst/Spread shooter (fan pattern toward player)
+        return this.fireBurstSpread(bulletSpeed, player);
+      case 2: // Level 3: Spiral shooter (continuously rotating spiral)
         return this.fireSpiralPattern(bulletSpeed);
-      case 4: // Level 5: Alternating patterns
-        this.pattern = (this.pattern + 1) % 2;
-        return this.pattern === 0
-          ? this.fireFiveWayBurst(bulletSpeed)
-          : this.fireAimedShots(bulletSpeed, player);
+      case 3: // Level 4: Spinning projectiles (orbiting bullets that release)
+        return this.fireSpinningProjectiles(bulletSpeed);
+      case 4: // Level 5: Mixed aggressive patterns
+        this.pattern = (this.pattern + 1) % 3;
+        if (this.pattern === 0) return this.fireBurstSpread(bulletSpeed, player);
+        if (this.pattern === 1) return this.fireSpiralPattern(bulletSpeed);
+        return this.fireSpinningProjectiles(bulletSpeed);
       default:
         return this.fireTripleSpread(bulletSpeed);
     }
@@ -686,17 +691,78 @@ export class Boss extends Enemy {
   }
 
   fireSpiralPattern(bulletSpeed) {
-    const angle = (this.movementTimer / 100) % (Math.PI * 2);
-    const count = 3;
+    // Continuously rotating spiral pattern (3-4 arms)
+    const angle = (this.movementTimer / 80) % (Math.PI * 2);
+    const count = 4;
     const bullets = [];
 
     for (let i = 0; i < count; i++) {
       const a = angle + (i * Math.PI * 2 / count);
+      const speed = bulletSpeed * 0.8;
       bullets.push({
         x: this.x,
         y: this.y + this.height / 2,
-        vx: Math.cos(a) * bulletSpeed * 0.5,
-        vy: Math.sin(a) * bulletSpeed * 0.5 + bulletSpeed * 0.5,
+        vx: Math.cos(a) * speed,
+        vy: Math.sin(a) * speed + bulletSpeed * 0.3,
+        damage: 1,
+        friendly: false,
+        sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
+        color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
+      });
+    }
+
+    return bullets;
+  }
+
+  fireSpinningProjectiles(bulletSpeed) {
+    // Spinning/orbiting projectiles that orbit briefly then release outward
+    const angle = (this.movementTimer / 120) % (Math.PI * 2);
+    const count = 6;
+    const bullets = [];
+    const orbitRadius = 40;
+
+    for (let i = 0; i < count; i++) {
+      const a = angle + (i * Math.PI * 2 / count);
+      // Bullets start at orbit position and move outward
+      const startX = this.x + Math.cos(a) * orbitRadius;
+      const startY = this.y + Math.sin(a) * orbitRadius;
+      const speed = bulletSpeed * 0.6;
+
+      bullets.push({
+        x: startX,
+        y: startY,
+        vx: Math.cos(a) * speed,
+        vy: Math.sin(a) * speed + bulletSpeed * 0.4,
+        damage: 1,
+        friendly: false,
+        sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
+        color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
+      });
+    }
+
+    return bullets;
+  }
+
+  fireBurstSpread(bulletSpeed, player) {
+    // Fan/cone pattern toward player (burst/spread)
+    if (!player) return this.fireTripleSpread(bulletSpeed);
+
+    const dx = player.x - this.x;
+    const dy = player.y - this.y;
+    const baseAngle = Math.atan2(dy, dx);
+    const spread = Math.PI / 4; // 45-degree spread
+    const count = 7;
+    const bullets = [];
+
+    for (let i = 0; i < count; i++) {
+      const angle = baseAngle + (i - (count - 1) / 2) * (spread / count);
+      const speed = bulletSpeed * 0.9;
+
+      bullets.push({
+        x: this.x,
+        y: this.y + this.height / 2,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
         damage: 1,
         friendly: false,
         sprite: this.bossCharacter ? this.bossCharacter.projectile : null,

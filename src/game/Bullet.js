@@ -18,8 +18,9 @@ export class Bullet {
     this.vy = config.vy;
     this.damage = config.damage || 1;
     this.friendly = config.friendly;
-    this.width = config.friendly ? 12 : 8; // Friendly bullets slightly larger
-    this.height = config.friendly ? 12 : 8;
+    // Increased bullet sizes by ~15% (12→14, 8→9)
+    this.width = config.friendly ? 14 : 9;
+    this.height = config.friendly ? 14 : 9;
     this.color = config.color || (config.friendly ? '#7fd0ff' : '#ff4b6a');
 
     // Character-specific projectile sprite (for player and boss bullets)

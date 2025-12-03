@@ -273,7 +273,7 @@ class BeanWarsApp {
       `;
     };
 
-    // Add detail card with stats - side-by-side layout (70px portrait on left, info on right)
+    // Add detail card with stats - side-by-side layout (81px portrait on left, info on right)
     const detailCard = document.createElement('div');
     detailCard.className = 'char-detail-card';
     detailCard.innerHTML = `
@@ -284,6 +284,10 @@ class BeanWarsApp {
         <div class="char-detail-info">
           <div class="char-detail-name">${character.displayName || character.name}</div>
           <div class="char-detail-body" style="font-size:0.7rem;color:#555;margin-bottom:4px;">${character.name}</div>
+          <div class="char-detail-projectile">
+            <span class="projectile-label">Projectile:</span>
+            <img src="${character.projectile}" alt="Projectile" class="projectile-preview">
+          </div>
         </div>
       </div>
 

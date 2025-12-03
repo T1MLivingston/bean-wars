@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <title>Cloaks vs Migos – Bean Wars</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <style>
     :root{
       --bg:#02063c;
@@ -811,8 +811,8 @@
     }
     .joystick-base{
       position:relative;
-      width:120px;               /* bigger */
-      height:120px;              /* bigger */
+      width:90px;                /* Reduced for less screen space */
+      height:90px;               /* Reduced for less screen space */
       border-radius:999px;
       background:
         radial-gradient(circle at 35% 25%, #ffffff, #cfe1ff 55%, #7fa7ff 75%, #273657 100%);
@@ -830,8 +830,8 @@
       position:absolute;
       left:50%; top:50%;
       transform:translate(-50%,-50%);
-      width:68px;
-      height:68px;
+      width:51px;
+      height:51px;
       border-radius:999px;
       overflow:hidden;
       border:2px solid #020314;
@@ -846,8 +846,8 @@
       object-fit:cover;
     }
     .joystick-thumb{
-      width:56px;                /* slightly bigger thumb */
-      height:56px;
+      width:42px;                /* Reduced proportionally */
+      height:42px;
       border-radius:999px;
       background:radial-gradient(circle at 35% 30%, #ffffff, #eaf0ff 65%, #b9c8ff 100%);
       border:2px solid #020314;
@@ -1232,6 +1232,8 @@
 
       <p style="font-size:0.74rem;margin-bottom:4px;margin-top:4px;">You're playing on the <strong><span id="chosen-side-span"></span></strong> side. <span id="side-movement-perk"></span></p>
 
+      <h2 style="font-size:0.95rem;margin:10px 0 8px;text-align:center;color:var(--accent);font-weight:600;letter-spacing:0.05em;">Select your character</h2>
+
       <div id="character-list" class="character-grid"></div>
 
       <div id="character-how-to-play" class="char-howto-section">
@@ -1283,6 +1285,7 @@
       <div class="hud-row">
         <div class="hud-left">
           <span>Score <span id="hud-score">0</span></span>
+          <span>❤️ <span id="hud-hearts">5</span></span>
         </div>
         <div class="hud-center">
           Level <span id="hud-level">1</span>

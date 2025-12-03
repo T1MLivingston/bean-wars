@@ -73,11 +73,11 @@ export class GameEngine {
   }
 
   initializeStars() {
-    // Create three layers of stars for parallax effect
+    // Create three layers of stars for parallax effect - SUBTLE for Space Invaders feel
     const starCounts = [40, 30, 20]; // Back, middle, front layers
-    const speeds = [0.02, 0.04, 0.08]; // Slower in back, faster in front
+    const speeds = [0.01, 0.02, 0.04]; // Slower speeds for less distraction
     const sizes = [1, 1.5, 2]; // Smaller in back, larger in front
-    const opacities = [0.4, 0.6, 0.9]; // Dimmer in back, brighter in front
+    const opacities = [0.15, 0.25, 0.35]; // Much dimmer for subtle background
 
     for (let layer = 0; layer < 3; layer++) {
       for (let i = 0; i < starCounts[layer]; i++) {
@@ -267,6 +267,15 @@ export class GameEngine {
       const enemy = this.enemies[i];
       enemy.update(deltaTime, this.player); // Pass player for behaviors
 
+      // Check for enemy-player collision (contact damage for charging/flying enemies)
+      if (this.checkCollision(enemy, this.player)) {
+        this.player.takeDamage();
+        this.enemies.splice(i, 1);
+        this.particles.push(...createExplosion(enemy.x, enemy.y, 10, '#ff4b6a'));
+        audioManager.hit();
+        continue; // Skip further checks for this removed enemy
+      }
+
       // Enemy firing
       if (enemy.canFire(this.currentTime)) {
         const bulletData = enemy.fire(this.currentTime, this.player); // Pass player for aiming
@@ -277,7 +286,7 @@ export class GameEngine {
         }
       }
 
-      // Check if enemy reached player
+      // Check if enemy reached bottom of screen
       if (enemy.y + enemy.height / 2 > CANVAS_HEIGHT - 80) {
         this.player.takeDamage();
         this.enemies.splice(i, 1);
@@ -540,6 +549,10 @@ export class GameEngine {
     // Update score
     const scoreEl = document.getElementById('hud-score');
     if (scoreEl) scoreEl.textContent = this.player.score;
+
+    // Update hearts
+    const heartsEl = document.getElementById('hud-hearts');
+    if (heartsEl) heartsEl.textContent = this.player.lives;
 
     // Update level
     const levelEl = document.getElementById('hud-level');

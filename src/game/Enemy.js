@@ -1,4 +1,4 @@
-import { CANVAS_WIDTH, CANVAS_HEIGHT, BULLET_SPEED, ENEMY_TYPES } from '../config/constants.js';
+import { CANVAS_WIDTH, CANVAS_HEIGHT, BULLET_SPEED, ENEMY_TYPES, ENEMY_HORIZONTAL_SPEED } from '../config/constants.js';
 
 export class Enemy {
   constructor(x, y, typeId = 'basic', levelMultiplier = 1) {
@@ -19,7 +19,9 @@ export class Enemy {
     this.baseSpeed = this.typeConfig.speed;
     this.vx = this.baseSpeed;
     this.vy = 0;
-    this.lastFireTime = 0;
+
+    // Staggered firing: randomize initial fire time to prevent synchronized shooting
+    this.lastFireTime = -Math.random() * this.typeConfig.fireRate;
     this.fireRate = this.typeConfig.fireRate;
     this.points = this.typeConfig.points;
     this.behavior = this.typeConfig.behavior;
@@ -57,8 +59,9 @@ export class Enemy {
   }
 
   updateHorizontalBounce() {
-    const moveScale = 0.0008; // Enemies move slower than bullets but faster than player
-    this.x += this.vx * moveScale * this.deltaTime;
+    // Space Invaders style: consistent horizontal speed, deltaTime in ms -> convert to seconds
+    const direction = Math.sign(this.vx);
+    this.x += direction * ENEMY_HORIZONTAL_SPEED * (this.deltaTime / 1000);
 
     // Bounce off walls
     if (this.x <= this.width / 2 || this.x >= CANVAS_WIDTH - this.width / 2) {

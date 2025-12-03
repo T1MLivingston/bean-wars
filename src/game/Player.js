@@ -1,4 +1,4 @@
-import { CANVAS_WIDTH, CANVAS_HEIGHT, PLAYER_SPEED, BULLET_SPEED } from '../config/constants.js';
+import { CANVAS_WIDTH, CANVAS_HEIGHT, PLAYER_SPEED, BULLET_SPEED, PLAYER_START_LIVES } from '../config/constants.js';
 import { getSpecialAbility } from './SpecialAbilities.js';
 
 export class Player {
@@ -6,10 +6,10 @@ export class Player {
     this.character = character;
     this.x = x;
     this.y = y;
-    this.width = 32;
-    this.height = 32;
+    this.width = 35; // Increased by 10% from 32
+    this.height = 35; // Increased by 10% from 32
     this.speed = character.speed || PLAYER_SPEED;
-    this.lives = 3;
+    this.lives = PLAYER_START_LIVES; // Start with 5 hearts
     this.score = 0;
     this.specialCharge = 0;
     this.specialActive = false;

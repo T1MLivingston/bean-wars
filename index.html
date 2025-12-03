@@ -511,8 +511,8 @@
       margin-bottom:6px;
     }
     .char-detail-portrait{
-      width:70px;
-      height:70px;
+      width:81px;
+      height:81px;
       border-radius:12px;
       border:2px solid var(--border);
       display:flex;
@@ -562,6 +562,32 @@
       display:flex;
       flex-direction:column;
       justify-content:flex-start;
+    }
+    .char-detail-projectile{
+      margin-top:6px;
+      padding:6px 8px;
+      background:rgba(0,0,0,0.1);
+      border-radius:8px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .projectile-label{
+      font-size:0.7rem;
+      font-weight:600;
+      color:#02061a;
+      text-transform:uppercase;
+      letter-spacing:0.08em;
+    }
+    .projectile-preview{
+      width:24px;
+      height:24px;
+      image-rendering:pixelated;
+      animation:projectileFloat 2s ease-in-out infinite;
+    }
+    @keyframes projectileFloat{
+      0%, 100%{ transform:translateY(0px); }
+      50%{ transform:translateY(-4px); }
     }
     .char-detail-stats{
       margin:8px 0;

@@ -498,27 +498,29 @@
       background:#d0d0d0;
       border-radius:14px;
       border:1px solid #a0a0a0;
-      padding:6px 8px;
+      padding:12px;
       font-size:0.75rem;
-      margin-top:4px;
+      margin-top:8px;
       color:#02061a;
     }
     .char-detail-header{
       display:flex;
+      flex-direction:column;
       gap:8px;
       align-items:center;
-      margin-bottom:3px;
+      margin-bottom:6px;
     }
     .char-detail-portrait{
-      width:44px;
-      height:44px;
-      border-radius:10px;
-      border:1px solid var(--border);
+      width:110px;
+      height:110px;
+      border-radius:16px;
+      border:2px solid var(--border);
       display:flex;
       align-items:center;
       justify-content:center;
       overflow:hidden;
       animation: cloakIntro 0.9s ease-out;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
     }
     .char-detail-portrait img{
       width:100%;
@@ -543,13 +545,15 @@
     }
 
     .char-detail-name{
-      font-size:0.85rem;
-      font-weight:600;
+      font-size:1.05rem;
+      font-weight:700;
       color:#02061a;
+      text-align:center;
     }
     .char-detail-body{
       color:#02061a;
-      font-size:0.73rem;
+      font-size:0.75rem;
+      text-align:center;
     }
     .char-detail-stats{
       margin:8px 0;
@@ -794,9 +798,10 @@
 
     .controls-row{
       display:flex;
-      flex-direction:column;
+      flex-direction:row;
       align-items:center;
-      gap:6px;
+      justify-content:space-between;
+      gap:8px;
       margin-top:8px;
       background: radial-gradient(circle at top,#1b2845,#050815);
       border-radius: 12px;
@@ -807,7 +812,58 @@
     .joystick-wrap{
       display:flex;
       justify-content:center;
-      width:100%;
+      align-items:center;
+      flex:1;
+    }
+    .bean-counter{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:3px;
+      font-size:0.65rem;
+      color:var(--gold);
+      min-width:50px;
+    }
+    .bean-counter img{
+      width:20px;
+      height:20px;
+      image-rendering:pixelated;
+    }
+    .bean-count{
+      font-weight:700;
+      font-size:0.75rem;
+    }
+    .special-meter-wrap{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:4px;
+      min-width:50px;
+    }
+    .special-meter-vertical{
+      width:8px;
+      height:70px;
+      background:var(--accent-soft);
+      border-radius:4px;
+      position:relative;
+      overflow:hidden;
+    }
+    .special-meter-fill{
+      position:absolute;
+      bottom:0;
+      left:0;
+      right:0;
+      background:var(--gold);
+      transition:height 0.2s;
+      border-radius:4px;
+    }
+    .special-label-small{
+      font-size:0.55rem;
+      color:var(--muted);
+      text-transform:uppercase;
+      writing-mode:vertical-rl;
+      text-orientation:mixed;
+      letter-spacing:0.05em;
     }
     .joystick-base{
       position:relative;
@@ -1036,21 +1092,23 @@
     }
     .go-portrait{
       display:flex;
-      align-items:center;
-      gap:8px;
-      margin:6px 0;
-      justify-content:center;
+      align-items:flex-start;
+      gap:12px;
+      margin:8px 0;
+      justify-content:flex-start;
     }
     .go-portrait-img{
-      width:70px;
-      height:70px;
-      border-radius:14px;
-      border:1px solid var(--border);
+      width:100px;
+      height:100px;
+      border-radius:16px;
+      border:2px solid var(--border);
       overflow:hidden;
       background:#d3d3d3;
       display:flex;
       align-items:center;
       justify-content:center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      flex-shrink:0;
     }
     .go-portrait-img img{
       width:100%;
@@ -1169,7 +1227,7 @@
 
       <div class="logo-sub">A Nakamigos-inspired game</div>
 
-      <div class="section-label" style="margin-top:8px;">Step 1 · Enter name and pick a side</div>
+      <div class="section-label" style="margin-top:8px;font-size:0.61rem;">Enter name and pick a side</div>
 
       <div class="home-name-input">
         <label for="home-player-name-input">Your Name</label>
@@ -1195,9 +1253,7 @@
         <span class="home-word">Migos</span>
       </div>
       <div class="home-title">
-        <img class="home-title-bean" src="https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ab185728dea0662ee768a_bean_mid.png" alt="Bean">
         <span>Bean Wars</span>
-        <img class="home-title-bean" src="https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ab185728dea0662ee768a_bean_mid.png" alt="Bean">
       </div>
 
       <div class="marquee marquee-bottom">
@@ -1304,6 +1360,21 @@
       <div id="special-hint" class="special-hint"></div>
 
       <div class="controls-row">
+        <!-- Left: Bean counter -->
+        <div class="bean-counter">
+          <img src="https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ab185728dea0662ee768a_bean_mid.png" alt="Bean">
+          <div class="bean-count" id="hud-beans-left">0</div>
+        </div>
+
+        <!-- Left: Special meter -->
+        <div class="special-meter-wrap">
+          <div class="special-meter-vertical">
+            <div class="special-meter-fill" id="special-meter-fill-left"></div>
+          </div>
+          <div class="special-label-small">Special</div>
+        </div>
+
+        <!-- Center: Joystick -->
         <div class="joystick-wrap">
           <div id="joystick-base" class="joystick-base">
             <div class="joystick-logo">
@@ -1312,15 +1383,19 @@
             <div id="joystick-thumb" class="joystick-thumb"></div>
           </div>
         </div>
-      </div>
 
-      <div class="special-bottom-row">
-        <div class="hud-special-label-bottom">
-          <span>Special (E key / double-tap joystick)</span>
-          <span class="hud-special-status" id="hud-special">Charging</span>
+        <!-- Right: Special meter (mirror) -->
+        <div class="special-meter-wrap">
+          <div class="special-meter-vertical">
+            <div class="special-meter-fill" id="special-meter-fill-right"></div>
+          </div>
+          <div class="special-label-small">Special</div>
         </div>
-        <div class="special-progress small">
-          <div class="special-progress-bar" id="special-progress-bar"></div>
+
+        <!-- Right: Bean counter -->
+        <div class="bean-counter">
+          <img src="https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ab185728dea0662ee768a_bean_mid.png" alt="Bean">
+          <div class="bean-count" id="hud-beans-right">0</div>
         </div>
       </div>
 
@@ -1363,18 +1438,18 @@
       <div class="go-header">
         <h2>Game Over</h2>
       </div>
+      <p style="margin-top:4px;">Your score:</p>
+      <div class="big-number" id="gameover-score">0</div>
       <div class="go-portrait">
         <div class="go-portrait-img">
           <img id="gameover-character-img" alt="Pilot" />
         </div>
-        <div>
+        <div style="flex:1;text-align:left;">
           <div class="go-meta-name" id="gameover-character-name">Pilot</div>
           <div class="go-meta-line" id="gameover-side">Side</div>
-          <div class="go-meta-line">Level reached: <span id="gameover-level">1</span></div>
+          <div class="go-meta-line">Level: <span id="gameover-level">1</span></div>
         </div>
       </div>
-      <p>Your score:</p>
-      <div class="big-number" id="gameover-score">0</div>
 
       <div class="go-stats">
         <div class="go-stats-row"><span>Run time:</span><span id="gameover-time">0:00</span></div>
@@ -1395,10 +1470,8 @@
         <div class="go-form-note">Tap "Record score" to save your run to the leaderboard. Email is optional but required for prizes.</div>
       </div>
 
-      <div class="game-footer-row">
-        <button id="btn-gameover-record" type="button" style="flex:1;">Record score</button>
-        <button id="btn-gameover-skip" class="ghost-btn" type="button" style="flex:1;">Main menu</button>
-      </div>
+      <button id="btn-gameover-record" class="btn-primary" type="button">Record score to leaderboard</button>
+      <button id="btn-gameover-skip" class="ghost-btn" type="button">Main menu</button>
     </div>
   </section>
 
@@ -1408,21 +1481,20 @@
       <canvas id="confetti-canvas"></canvas>
       <div class="victory-content">
         <div class="go-header">
-          <h2>All 5 levels cleared!</h2>
+          <h2>Victory!</h2>
         </div>
+        <p style="margin-top:4px;">Total score:</p>
+        <div class="big-number" id="victory-score">0</div>
         <div class="go-portrait">
           <div class="go-portrait-img">
             <img id="victory-character-img" alt="Pilot" />
           </div>
-          <div>
+          <div style="flex:1;text-align:left;">
             <div class="go-meta-name" id="victory-character-name">Pilot</div>
             <div class="go-meta-line" id="victory-side">Side</div>
-            <div class="go-meta-line">Levels cleared: 5</div>
+            <div class="go-meta-line">All 5 levels cleared!</div>
           </div>
         </div>
-
-        <p>Total score:</p>
-        <div class="big-number" id="victory-score">0</div>
 
         <div class="go-stats">
           <div class="go-stats-row"><span>Run time:</span><span id="victory-time">0:00</span></div>
@@ -1443,10 +1515,8 @@
           <div class="go-form-note">Tap "Record score" to save your run to the leaderboard. Email is optional but required for prizes.</div>
         </div>
 
-        <div class="game-footer-row">
-          <button id="btn-victory-record" type="button" style="flex:1;">Record score</button>
-          <button id="btn-victory-skip" class="ghost-btn" type="button" style="flex:1;">Main menu</button>
-        </div>
+        <button id="btn-victory-record" class="btn-primary" type="button">Record score to leaderboard</button>
+        <button id="btn-victory-skip" class="ghost-btn" type="button">Main menu</button>
       </div>
     </div>
   </section>

@@ -120,6 +120,11 @@ class AudioManager {
     this.playSound(1500, 300);
   }
 
+  gameOver() {
+    // Play distinctive game over sound (low descending tone)
+    this.playSound(150, 400);
+  }
+
   toggleMute() {
     this.muted = !this.muted;
     // Update music volume

@@ -132,6 +132,15 @@ class BeanWarsApp {
     document.getElementById('home-player-name-input')?.addEventListener('input', (e) => {
       this.playerName = e.target.value;
     });
+
+    // Email modal handlers
+    document.getElementById('btn-email-modal-submit')?.addEventListener('click', () => {
+      this.submitScoreWithEmail();
+    });
+
+    document.getElementById('btn-email-modal-skip')?.addEventListener('click', () => {
+      this.submitScoreWithoutEmail();
+    });
   }
 
   setupMarquees() {
@@ -264,7 +273,7 @@ class BeanWarsApp {
       `;
     };
 
-    // Add detail card with stats - updated layout (centered, larger portrait)
+    // Add detail card with stats - side-by-side layout (70px portrait on left, info on right)
     const detailCard = document.createElement('div');
     detailCard.className = 'char-detail-card';
     detailCard.innerHTML = `
@@ -272,10 +281,16 @@ class BeanWarsApp {
         <div class="char-detail-portrait">
           <img src="${character.sprite}" alt="${character.name}">
         </div>
-        <div>
+        <div class="char-detail-info">
           <div class="char-detail-name">${character.displayName || character.name}</div>
-          <div class="char-detail-body">${character.name}</div>
+          <div class="char-detail-body" style="font-size:0.7rem;color:#555;margin-bottom:4px;">${character.name}</div>
         </div>
+      </div>
+
+      <div class="char-detail-ability" style="margin-top:8px;">
+        <div class="ability-title">SPECIAL ABILITY</div>
+        <div class="ability-name">${character.specialName}</div>
+        <div class="ability-desc">${character.specialDescription}</div>
       </div>
 
       <div class="char-detail-stats">
@@ -283,12 +298,6 @@ class BeanWarsApp {
         ${createStatMeter('Speed', character.speed, 220, '#7fd0ff')}
         ${createStatMeter('Fire Rate', character.fireRate, 4, '#ff6b9d')}
         ${createStatMeter('Bullet Speed', character.bulletSpeed, 320, '#ffe38f')}
-      </div>
-
-      <div class="char-detail-ability">
-        <div class="ability-title">SPECIAL ABILITY</div>
-        <div class="ability-name">${character.specialName}</div>
-        <div class="ability-desc">${character.specialDescription}</div>
       </div>
     `;
 
@@ -360,21 +369,25 @@ class BeanWarsApp {
   updateGameHUD() {
     if (!this.gameEngine || !this.gameEngine.player) return;
 
-    // Calculate beans collected from score (assuming BEAN_POINTS per bean)
-    const beansFromScore = Math.floor(this.gameEngine.player.score / (BEAN_POINTS || 20));
-
-    // Update bean counters
-    const beansLeft = document.getElementById('hud-beans-left');
-    const beansRight = document.getElementById('hud-beans-right');
-    if (beansLeft) beansLeft.textContent = beansFromScore;
-    if (beansRight) beansRight.textContent = beansFromScore;
-
-    // Update special meters (vertical bars)
+    // Update horizontal special meter at top
     const specialCharge = this.gameEngine.player.specialCharge;
-    const fillLeft = document.getElementById('special-meter-fill-left');
-    const fillRight = document.getElementById('special-meter-fill-right');
-    if (fillLeft) fillLeft.style.height = `${specialCharge}%`;
-    if (fillRight) fillRight.style.height = `${specialCharge}%`;
+    const fillHorizontal = document.getElementById('special-meter-horizontal-fill');
+    if (fillHorizontal) fillHorizontal.style.width = `${specialCharge}%`;
+
+    // Update special status text
+    const specialStatus = document.getElementById('hud-special-status');
+    if (specialStatus) {
+      if (this.gameEngine.player.specialActive) {
+        specialStatus.textContent = 'ACTIVE!';
+        specialStatus.style.color = '#7fd0ff';
+      } else if (this.gameEngine.player.specialCharge >= 100) {
+        specialStatus.textContent = 'Ready';
+        specialStatus.style.color = '#ffe38f';
+      } else {
+        specialStatus.textContent = 'Charging';
+        specialStatus.style.color = '#8fa0d6';
+      }
+    }
   }
 
   stopGameLoop() {
@@ -425,15 +438,19 @@ class BeanWarsApp {
     const charImg = document.getElementById('gameover-character-img');
     if (charImg) charImg.setAttribute('src', this.selectedCharacter.sprite);
 
+    // Set player name from home screen
+    const playerNameEl = document.getElementById('gameover-player-name');
+    if (playerNameEl) playerNameEl.textContent = this.playerName || 'Anonymous';
+
+    // Set character name
     const charName = document.getElementById('gameover-character-name');
     if (charName) charName.textContent = this.selectedCharacter.displayName || this.selectedCharacter.name;
 
-    const side = document.getElementById('gameover-side');
-    if (side) side.textContent = this.selectedCharacter.side === 'cloak' ? 'Cloaks' : 'Migos';
+    // Set side label (for "Cloaks: 1234" or "Migos: 1234" format)
+    const sideLabel = document.getElementById('gameover-side-label');
+    if (sideLabel) sideLabel.textContent = this.selectedCharacter.side === 'cloak' ? 'Cloaks' : 'Migos';
 
-    const level = document.getElementById('gameover-level');
-    if (level) level.textContent = stats.level;
-
+    // Set score
     const score = document.getElementById('gameover-score');
     if (score) score.textContent = stats.score;
 
@@ -446,12 +463,6 @@ class BeanWarsApp {
     const hearts = document.getElementById('gameover-hearts');
     if (hearts) hearts.textContent = stats.heartsRemaining;
 
-    // Pre-fill name
-    const nameInput = document.getElementById('go-name-input');
-    const emailInput = document.getElementById('go-email-input');
-    if (nameInput) nameInput.value = this.playerName;
-    if (emailInput) emailInput.value = this.playerEmail;
-
     this.showScreen('gameover');
   }
 
@@ -461,12 +472,19 @@ class BeanWarsApp {
     const charImg = document.getElementById('victory-character-img');
     if (charImg) charImg.setAttribute('src', this.selectedCharacter.sprite);
 
+    // Set player name from home screen
+    const playerNameEl = document.getElementById('victory-player-name');
+    if (playerNameEl) playerNameEl.textContent = this.playerName || 'Anonymous';
+
+    // Set character name
     const charName = document.getElementById('victory-character-name');
     if (charName) charName.textContent = this.selectedCharacter.displayName || this.selectedCharacter.name;
 
-    const side = document.getElementById('victory-side');
-    if (side) side.textContent = this.selectedCharacter.side === 'cloak' ? 'Cloaks' : 'Migos';
+    // Set side label (for "Cloaks: 1234" or "Migos: 1234" format)
+    const sideLabel = document.getElementById('victory-side-label');
+    if (sideLabel) sideLabel.textContent = this.selectedCharacter.side === 'cloak' ? 'Cloaks' : 'Migos';
 
+    // Set score
     const score = document.getElementById('victory-score');
     if (score) score.textContent = stats.score;
 
@@ -478,12 +496,6 @@ class BeanWarsApp {
 
     const hearts = document.getElementById('victory-hearts');
     if (hearts) hearts.textContent = stats.heartsRemaining;
-
-    // Pre-fill name
-    const nameInput = document.getElementById('victory-name-input');
-    const emailInput = document.getElementById('victory-email-input');
-    if (nameInput) nameInput.value = this.playerName;
-    if (emailInput) emailInput.value = this.playerEmail;
 
     this.showScreen('victory');
     this.startConfetti();
@@ -534,19 +546,53 @@ class BeanWarsApp {
   }
 
   async recordScore(screen) {
-    const nameInput = document.getElementById(`${screen}-name-input`);
-    const emailInput = document.getElementById(`${screen}-email-input`);
-
-    // Only check name is required
-    if (!nameInput?.value.trim()) {
-      alert('Please enter your name to record your score!');
+    // Check if player name exists (should be from home screen)
+    if (!this.playerName || !this.playerName.trim()) {
+      alert('Please enter your name on the main menu before playing!');
       return;
     }
 
+    // Store which screen we're coming from
+    this.recordScoreScreen = screen;
+
+    // Show email modal
+    const modal = document.getElementById('email-modal-overlay');
+    const emailInput = document.getElementById('email-modal-input');
+    const errorDiv = document.getElementById('email-modal-error');
+
+    if (modal) modal.classList.add('active');
+    if (emailInput) emailInput.value = '';
+    if (errorDiv) errorDiv.style.display = 'none';
+  }
+
+  async submitScoreWithEmail() {
+    const emailInput = document.getElementById('email-modal-input');
+    const errorDiv = document.getElementById('email-modal-error');
+    const email = emailInput?.value.trim() || '';
+
+    // Validate email if provided
+    if (email && !this.isValidEmail(email)) {
+      if (errorDiv) {
+        errorDiv.textContent = 'Please enter a valid email address or leave blank to skip.';
+        errorDiv.style.display = 'block';
+      }
+      return;
+    }
+
+    // Submit score
+    await this.submitScore(email);
+  }
+
+  async submitScoreWithoutEmail() {
+    // Submit score without email
+    await this.submitScore('');
+  }
+
+  async submitScore(email) {
     const stats = this.gameEngine.getGameStats();
     const scoreData = {
-      playerName: nameInput.value.trim(),
-      playerEmail: emailInput?.value.trim() || '',
+      playerName: this.playerName.trim(),
+      playerEmail: email,
       characterId: this.selectedCharacter.id,
       characterName: this.selectedCharacter.name,
       side: this.selectedCharacter.side,
@@ -557,8 +603,28 @@ class BeanWarsApp {
       heartsRemaining: stats.heartsRemaining
     };
 
-    await leaderboardManager.saveScore(scoreData);
-    this.showLeaderboard();
+    try {
+      await leaderboardManager.saveScore(scoreData);
+
+      // Hide modal
+      const modal = document.getElementById('email-modal-overlay');
+      if (modal) modal.classList.remove('active');
+
+      // Show leaderboard
+      this.showLeaderboard();
+    } catch (error) {
+      const errorDiv = document.getElementById('email-modal-error');
+      if (errorDiv) {
+        errorDiv.textContent = 'Error saving score. Please try again.';
+        errorDiv.style.display = 'block';
+      }
+    }
+  }
+
+  isValidEmail(email) {
+    // Simple email validation
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(email);
   }
 
   async showLeaderboard() {

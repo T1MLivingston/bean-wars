@@ -2,7 +2,7 @@ import { GameEngine } from './game/GameEngine.js';
 import { InputManager } from './utils/input.js';
 import { audioManager } from './utils/audio.js';
 import { leaderboardManager } from './utils/leaderboard.js';
-import { CHARACTERS, GAME_STATES } from './config/constants.js';
+import { CHARACTERS, GAME_STATES, BEAN_POINTS } from './config/constants.js';
 
 class BeanWarsApp {
   constructor() {
@@ -15,6 +15,7 @@ class BeanWarsApp {
     this.inputManager = null;
     this.animationFrame = null;
     this.canvas = document.getElementById('game-canvas');
+    this.beansCollected = 0;
 
     this.initialize();
   }
@@ -173,9 +174,13 @@ class BeanWarsApp {
     const sideSpan = document.getElementById('chosen-side-span');
     const sidePerkSpan = document.getElementById('side-movement-perk');
     const screen = document.getElementById('screen-characters');
+    const howToSection = document.getElementById('character-how-to-play');
+    const continueBtn = document.getElementById('btn-characters-continue');
 
     if (!list || !sideSpan || !screen) return;
 
+    // Reset selection state
+    this.selectedCharacter = null;
     list.innerHTML = '';
     sideSpan.textContent = this.selectedSide === 'cloak' ? 'Cloaks' : 'Migos';
 
@@ -194,6 +199,15 @@ class BeanWarsApp {
       screen.classList.add('mode-migo');
     }
 
+    // Show How to Play section initially
+    if (howToSection) howToSection.style.display = 'block';
+
+    // Disable Start Game button initially
+    if (continueBtn) {
+      continueBtn.disabled = true;
+      continueBtn.textContent = 'Choose your character';
+    }
+
     const characters = this.selectedSide === 'cloak' ? CHARACTERS.cloaks : CHARACTERS.migos;
 
     characters.forEach(char => {
@@ -207,20 +221,20 @@ class BeanWarsApp {
         <div class="char-side-label">${char.side.toUpperCase()}</div>
       `;
 
-      card.addEventListener('click', () => {
-        this.selectCharacter(char);
+      card.addEventListener('click', (e) => {
+        this.selectCharacter(char, card);
       });
 
       list.appendChild(card);
     });
   }
 
-  selectCharacter(character) {
+  selectCharacter(character, cardElement) {
     this.selectedCharacter = character;
 
     // Update UI
     document.querySelectorAll('.char-card').forEach(c => c.classList.remove('selected'));
-    event.currentTarget.classList.add('selected');
+    cardElement.classList.add('selected');
 
     // Hide how-to section and show stats
     const howToSection = document.getElementById('character-how-to-play');
@@ -250,7 +264,7 @@ class BeanWarsApp {
       `;
     };
 
-    // Add detail card with stats
+    // Add detail card with stats - updated layout (centered, larger portrait)
     const detailCard = document.createElement('div');
     detailCard.className = 'char-detail-card';
     detailCard.innerHTML = `
@@ -294,6 +308,9 @@ class BeanWarsApp {
     // Email will be collected at the end (game over/victory screens)
     this.playerEmail = '';
 
+    // Reset beans collected
+    this.beansCollected = 0;
+
     this.showScreen('game');
     this.initializeGame();
   }
@@ -320,6 +337,9 @@ class BeanWarsApp {
       this.gameEngine.update(input);
       this.gameEngine.render();
 
+      // Update bean counters and special meters
+      this.updateGameHUD();
+
       // Check for game over or victory
       if (this.gameEngine.isGameOver) {
         this.stopGameLoop();
@@ -335,6 +355,26 @@ class BeanWarsApp {
     };
 
     this.animationFrame = requestAnimationFrame(loop);
+  }
+
+  updateGameHUD() {
+    if (!this.gameEngine || !this.gameEngine.player) return;
+
+    // Calculate beans collected from score (assuming BEAN_POINTS per bean)
+    const beansFromScore = Math.floor(this.gameEngine.player.score / (BEAN_POINTS || 20));
+
+    // Update bean counters
+    const beansLeft = document.getElementById('hud-beans-left');
+    const beansRight = document.getElementById('hud-beans-right');
+    if (beansLeft) beansLeft.textContent = beansFromScore;
+    if (beansRight) beansRight.textContent = beansFromScore;
+
+    // Update special meters (vertical bars)
+    const specialCharge = this.gameEngine.player.specialCharge;
+    const fillLeft = document.getElementById('special-meter-fill-left');
+    const fillRight = document.getElementById('special-meter-fill-right');
+    if (fillLeft) fillLeft.style.height = `${specialCharge}%`;
+    if (fillRight) fillRight.style.height = `${specialCharge}%`;
   }
 
   stopGameLoop() {
@@ -377,13 +417,16 @@ class BeanWarsApp {
   }
 
   showGameOver() {
+    // Play game over sound
+    audioManager.gameOver();
+
     const stats = this.gameEngine.getGameStats();
 
     const charImg = document.getElementById('gameover-character-img');
     if (charImg) charImg.setAttribute('src', this.selectedCharacter.sprite);
 
     const charName = document.getElementById('gameover-character-name');
-    if (charName) charName.textContent = this.selectedCharacter.name;
+    if (charName) charName.textContent = this.selectedCharacter.displayName || this.selectedCharacter.name;
 
     const side = document.getElementById('gameover-side');
     if (side) side.textContent = this.selectedCharacter.side === 'cloak' ? 'Cloaks' : 'Migos';
@@ -419,7 +462,7 @@ class BeanWarsApp {
     if (charImg) charImg.setAttribute('src', this.selectedCharacter.sprite);
 
     const charName = document.getElementById('victory-character-name');
-    if (charName) charName.textContent = this.selectedCharacter.name;
+    if (charName) charName.textContent = this.selectedCharacter.displayName || this.selectedCharacter.name;
 
     const side = document.getElementById('victory-side');
     if (side) side.textContent = this.selectedCharacter.side === 'cloak' ? 'Cloaks' : 'Migos';
@@ -494,6 +537,7 @@ class BeanWarsApp {
     const nameInput = document.getElementById(`${screen}-name-input`);
     const emailInput = document.getElementById(`${screen}-email-input`);
 
+    // Only check name is required
     if (!nameInput?.value.trim()) {
       alert('Please enter your name to record your score!');
       return;
@@ -502,7 +546,7 @@ class BeanWarsApp {
     const stats = this.gameEngine.getGameStats();
     const scoreData = {
       playerName: nameInput.value.trim(),
-      playerEmail: emailInput?.value || '',
+      playerEmail: emailInput?.value.trim() || '',
       characterId: this.selectedCharacter.id,
       characterName: this.selectedCharacter.name,
       side: this.selectedCharacter.side,

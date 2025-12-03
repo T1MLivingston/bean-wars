@@ -105,9 +105,17 @@ export class GameEngine {
     }
   }
 
+  clearBullets() {
+    // Clear all enemy bullets on wave transitions
+    this.bullets = this.bullets.filter(bullet => bullet.friendly);
+  }
+
   spawnWave() {
     this.wave++;
     const levelConfig = LEVELS[this.level - 1];
+
+    // Clear enemy bullets on wave transition
+    this.clearBullets();
 
     // Check if this is a boss wave
     if (this.wave > levelConfig.waves) {

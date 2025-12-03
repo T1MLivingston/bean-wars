@@ -551,8 +551,8 @@ export class Boss extends Enemy {
   fire(currentTime, player) {
     this.lastFireTime = currentTime;
 
-    // Boss bullets match regular enemy speed (normal/snappy, not sluggish)
-    const bulletSpeed = BULLET_SPEED / 2 / 60; // Match regular enemy bullet speed
+    // Boss bullets match regular enemy speed exactly (same as BULLET_SPEED / 2)
+    const bulletSpeed = BULLET_SPEED / 2; // 140, same as regular enemies
 
     // Specific boss attack patterns with clear identity
     const patternIndex = this.level % 5;

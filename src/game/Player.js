@@ -184,7 +184,22 @@ export class Player {
       ctx.globalAlpha = 0.5;
     }
 
-    // Special ability glow
+    // Special charge glow - increases intensity as special charges
+    if (this.specialCharge > 0 && !this.specialActive) {
+      const glowIntensity = this.specialCharge / 100; // 0 to 1
+      const glowRadius = 10 + (glowIntensity * 15); // 10-25 pixels
+
+      ctx.shadowColor = '#ffe38f'; // Gold glow for charging
+      ctx.shadowBlur = glowRadius;
+
+      // Pulse effect when fully charged
+      if (this.specialCharge >= 100) {
+        const pulse = Math.sin(Date.now() / 150) * 0.3 + 0.7;
+        ctx.shadowBlur = glowRadius * pulse;
+      }
+    }
+
+    // Special ability glow (when active)
     if (this.specialActive) {
       ctx.shadowColor = this.character.particleColor || '#7fd0ff';
       ctx.shadowBlur = 20;

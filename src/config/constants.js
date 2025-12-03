@@ -385,13 +385,13 @@ export function getCharactersBySide(side) {
   return side === 'cloak' ? CHARACTERS.cloaks : CHARACTERS.migos;
 }
 
-// Level configurations
+// Level configurations - ONE WAVE PER LEVEL for cleaner progression
 export const LEVELS = [
-  { waves: 3, boss: true, enemySpeed: 1.0, enemyHealth: 1 },
-  { waves: 4, boss: true, enemySpeed: 1.2, enemyHealth: 2 },
-  { waves: 4, boss: true, enemySpeed: 1.4, enemyHealth: 2 },
-  { waves: 5, boss: true, enemySpeed: 1.6, enemyHealth: 3 },
-  { waves: 5, boss: true, enemySpeed: 2.0, enemyHealth: 3 }
+  { waves: 1, boss: true, enemySpeed: 1.0, enemyHealth: 1 },
+  { waves: 1, boss: true, enemySpeed: 1.2, enemyHealth: 2 },
+  { waves: 1, boss: true, enemySpeed: 1.4, enemyHealth: 2 },
+  { waves: 1, boss: true, enemySpeed: 1.6, enemyHealth: 3 },
+  { waves: 1, boss: true, enemySpeed: 2.0, enemyHealth: 3 }
 ];
 
 // Level visual styles
@@ -405,7 +405,9 @@ export const LEVEL_STYLES = [
 
 // Enemy constants
 export const ENEMY_SPEED_BASE = 40;
-export const ENEMY_FIRE_INTERVAL = 2.0; // seconds
+export const ENEMY_HORIZONTAL_SPEED = 50; // Horizontal movement speed for Space Invaders formation
+export const ENEMY_FIRE_INTERVAL_MIN = 2.0; // Minimum seconds between enemy shots
+export const ENEMY_FIRE_INTERVAL_MAX = 4.0; // Maximum seconds between enemy shots
 export const BOSS_HEALTH_MULTIPLIER = [12, 24, 42, 62, 82]; // HP per level
 
 // Bean pickup sprite

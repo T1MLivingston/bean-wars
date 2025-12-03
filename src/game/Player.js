@@ -93,9 +93,9 @@ export class Player {
       this.y = Math.max(this.height / 2, Math.min(CANVAS_HEIGHT - this.height / 2, this.y));
     }
 
-    // Charge special ability
+    // Charge special ability (reduced from 0.5 to 0.25 to make it harder to fill)
     if (this.specialCharge < 100 && !this.specialActive) {
-      this.specialCharge += 0.5;
+      this.specialCharge += 0.25;
     }
 
     // Update active special ability

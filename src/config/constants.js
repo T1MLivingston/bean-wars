@@ -153,6 +153,17 @@ export const ENEMY_TYPES = {
     fireRate: 6500,
     points: 400,
     behavior: 'splitter'
+  },
+  FROG: {
+    id: 'frog',
+    name: 'Frog',
+    sprite: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ab57bf6dc5195ae3ea594_frog_bullet.png',
+    color: '#7cfc00',
+    health: 2,
+    speed: 0.6,
+    fireRate: 5000,
+    points: 180,
+    behavior: 'frog_pattern'
   }
 };
 
@@ -171,9 +182,9 @@ export const CHARACTERS = {
       specialId: 'blood_fan',
       movementPerk: 'Horizontal wrap (Pac-Man style)',
       wrapHorizontal: true,
-      speed: 205,
-      fireRate: 3.5, // shots per second
-      bulletSpeed: 300,
+      speed: 225, // SPEEDSTER: High mobility
+      fireRate: 3.8, // shots per second - Above average
+      bulletSpeed: 320, // Fast projectiles
       particleColor: 'red'
     },
     {
@@ -188,9 +199,9 @@ export const CHARACTERS = {
       specialId: 'one_slice',
       movementPerk: 'Horizontal wrap',
       wrapHorizontal: true,
-      speed: 185,
-      fireRate: 2.5,
-      bulletSpeed: 260,
+      speed: 150, // HEAVY HITTER: Slow but powerful
+      fireRate: 2.2, // Low fire rate
+      bulletSpeed: 340, // Very fast bullets to compensate
       particleColor: 'lightpink'
     },
     {
@@ -200,14 +211,14 @@ export const CHARACTERS = {
       side: 'cloak',
       sprite: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e962d34eb4472da90_c_11292.png',
       projectile: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692aa64623c9c0e6b8ebf150_fire_wheel_small.png',
-      specialName: 'Time Bubble',
-      specialDescription: 'Creates an aura that slows enemies and bullets inside to 25% speed for 5 seconds.',
-      specialId: 'time_bubble',
+      specialName: 'Orbiting Shield',
+      specialDescription: 'For 10 seconds, orbiting projectiles protect you by destroying enemy bullets on contact.',
+      specialId: 'orbiting_shield',
       movementPerk: 'Horizontal wrap',
       wrapHorizontal: true,
-      speed: 170,
-      fireRate: 2.78,
-      bulletSpeed: 290,
+      speed: 180, // BALANCED: Middle ground
+      fireRate: 3.0, // Balanced
+      bulletSpeed: 290, // Balanced
       particleColor: 'yellow'
     },
     {
@@ -218,13 +229,13 @@ export const CHARACTERS = {
       sprite: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e0afc9c0f75ff097c_c_16564.png',
       projectile: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692aabbf65109c0f168b9386_cat_fire.png',
       specialName: 'Steam Overclock',
-      specialDescription: 'For 6 seconds, rapid fire stream with damaging steam trails.',
+      specialDescription: 'For 5 seconds, rapid fire stream with damaging steam trails.',
       specialId: 'steam_overclock',
       movementPerk: 'Horizontal wrap',
       wrapHorizontal: true,
-      speed: 195,
-      fireRate: 3.33,
-      bulletSpeed: 280,
+      speed: 235, // SPEEDSTER: Fastest Cloak
+      fireRate: 4.2, // High fire rate
+      bulletSpeed: 300, // Good speed
       particleColor: 'gold'
     },
     {
@@ -235,13 +246,13 @@ export const CHARACTERS = {
       sprite: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24eea51a7384061698b_c_19431.png',
       projectile: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692aa61365109c0f168af459_fire.png',
       specialName: 'Crema Beam',
-      specialDescription: 'For 4 seconds, channel a continuous piercing beam instead of normal shots.',
+      specialDescription: 'For 5 seconds, channel a continuous red fiery piercing beam instead of normal shots.',
       specialId: 'crema_beam',
       movementPerk: 'Horizontal wrap',
       wrapHorizontal: true,
-      speed: 175,
-      fireRate: 3.03,
-      bulletSpeed: 300,
+      speed: 185, // BALANCED: Slightly above average
+      fireRate: 3.3, // Good fire rate
+      bulletSpeed: 310, // Above average speed
       particleColor: 'teal'
     },
     {
@@ -251,14 +262,14 @@ export const CHARACTERS = {
       side: 'cloak',
       sprite: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ee3a8c903c6bf3ab0_c_1887.png',
       projectile: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692aa465b1591da720e35afe_purple_small.png',
-      specialName: 'Café Refill',
-      specialDescription: 'Restores 2 hearts and converts next 3 Beans into Hearts for 5 seconds.',
-      specialId: 'cafe_refill',
+      specialName: 'Lupine Frenzy',
+      specialDescription: 'For 4 seconds, aggressive speed burst with +50% movement speed and +65% fire rate.',
+      specialId: 'lupine_frenzy',
       movementPerk: 'Horizontal wrap',
       wrapHorizontal: true,
-      speed: 165,
-      fireRate: 2.86,
-      bulletSpeed: 260,
+      speed: 155, // HEAVY HITTER: Tank-like
+      fireRate: 2.5, // Lower fire rate
+      bulletSpeed: 250, // Slower bullets
       particleColor: 'purple'
     }
   ],
@@ -276,9 +287,9 @@ export const CHARACTERS = {
       movementPerk: 'Full vertical range, no horizontal wrap',
       wrapHorizontal: false,
       fullVertical: true,
-      speed: 210,
-      fireRate: 3.8,
-      bulletSpeed: 315,
+      speed: 240, // SPEEDSTER: Fastest overall
+      fireRate: 4.5, // Very high fire rate
+      bulletSpeed: 335, // Fastest projectiles
       particleColor: 'cyan'
     },
     {
@@ -294,9 +305,9 @@ export const CHARACTERS = {
       movementPerk: 'Full vertical range',
       wrapHorizontal: false,
       fullVertical: true,
-      speed: 195,
-      fireRate: 3.23,
-      bulletSpeed: 275,
+      speed: 220, // SPEEDSTER: High mobility
+      fireRate: 3.9, // High fire rate
+      bulletSpeed: 295, // Good speed
       particleColor: 'blue'
     },
     {
@@ -312,9 +323,9 @@ export const CHARACTERS = {
       movementPerk: 'Full vertical range',
       wrapHorizontal: false,
       fullVertical: true,
-      speed: 175,
-      fireRate: 3.03,
-      bulletSpeed: 265,
+      speed: 190, // BALANCED: Middle ground
+      fireRate: 3.2, // Balanced
+      bulletSpeed: 280, // Balanced
       particleColor: 'orange'
     },
     {
@@ -330,9 +341,9 @@ export const CHARACTERS = {
       movementPerk: 'Full vertical range',
       wrapHorizontal: false,
       fullVertical: true,
-      speed: 165,
-      fireRate: 2.78,
-      bulletSpeed: 255,
+      speed: 145, // HEAVY HITTER: Slowest overall, tank
+      fireRate: 2.0, // Very low fire rate
+      bulletSpeed: 350, // Compensate with fastest bullets
       particleColor: 'green'
     },
     {
@@ -348,9 +359,9 @@ export const CHARACTERS = {
       movementPerk: 'Full vertical range',
       wrapHorizontal: false,
       fullVertical: true,
-      speed: 180,
-      fireRate: 3.13,
-      bulletSpeed: 295,
+      speed: 195, // BALANCED: Slightly above average
+      fireRate: 3.4, // Above average
+      bulletSpeed: 305, // Above average
       particleColor: 'white'
     },
     {
@@ -366,9 +377,9 @@ export const CHARACTERS = {
       movementPerk: 'Full vertical range',
       wrapHorizontal: false,
       fullVertical: true,
-      speed: 170,
-      fireRate: 2.86,
-      bulletSpeed: 260,
+      speed: 160, // HEAVY HITTER: Slow and methodical
+      fireRate: 2.4, // Low fire rate
+      bulletSpeed: 270, // Moderate speed
       particleColor: 'lime'
     }
   ]

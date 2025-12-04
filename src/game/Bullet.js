@@ -51,15 +51,35 @@ export class Bullet {
     ctx.save();
 
     if (this.hasSprite && this.projectileImage && this.projectileImage.complete) {
+      // Preserve aspect ratio for projectile sprites
+      const imgWidth = this.projectileImage.naturalWidth || this.projectileImage.width;
+      const imgHeight = this.projectileImage.naturalHeight || this.projectileImage.height;
+
+      let renderWidth = this.width;
+      let renderHeight = this.height;
+
+      if (imgWidth > 0 && imgHeight > 0) {
+        const aspectRatio = imgWidth / imgHeight;
+
+        if (aspectRatio > 1) {
+          // Wider than tall - fit to width
+          renderHeight = this.width / aspectRatio;
+        } else if (aspectRatio < 1) {
+          // Taller than wide - fit to height
+          renderWidth = this.height * aspectRatio;
+        }
+        // If aspectRatio === 1, keep square dimensions
+      }
+
       // Render character-specific projectile sprite (friendly or enemy)
       ctx.shadowColor = this.friendly ? '#7fd0ff' : this.color;
       ctx.shadowBlur = 8;
       ctx.drawImage(
         this.projectileImage,
-        this.x - this.width / 2,
-        this.y - this.height / 2,
-        this.width,
-        this.height
+        this.x - renderWidth / 2,
+        this.y - renderHeight / 2,
+        renderWidth,
+        renderHeight
       );
       ctx.shadowBlur = 0;
     } else {

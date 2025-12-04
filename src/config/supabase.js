@@ -17,6 +17,7 @@ export async function saveScore(scoreData) {
         player_email: scoreData.playerEmail,
         character_id: scoreData.characterId,
         character_name: scoreData.characterName,
+        character_image: scoreData.characterImage, // Store character sprite URL
         side: scoreData.side,
         score: scoreData.score,
         level_reached: scoreData.levelReached,

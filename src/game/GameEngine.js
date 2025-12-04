@@ -281,6 +281,12 @@ export class GameEngine {
         this.enemies.splice(i, 1);
         this.particles.push(...createExplosion(enemy.x, enemy.y, 10, '#ff4b6a'));
         audioManager.hit();
+
+        // Check for game over
+        if (this.player.lives <= 0) {
+          this.gameOver();
+        }
+
         continue; // Skip further checks for this removed enemy
       }
 
@@ -299,6 +305,11 @@ export class GameEngine {
         this.player.takeDamage();
         this.enemies.splice(i, 1);
         audioManager.hit();
+
+        // Check for game over
+        if (this.player.lives <= 0) {
+          this.gameOver();
+        }
       }
     }
 

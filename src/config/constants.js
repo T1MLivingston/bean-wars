@@ -153,6 +153,17 @@ export const ENEMY_TYPES = {
     fireRate: 6500,
     points: 400,
     behavior: 'splitter'
+  },
+  FROG: {
+    id: 'frog',
+    name: 'Frog',
+    sprite: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ab57bf6dc5195ae3ea594_frog_bullet.png',
+    color: '#7cfc00',
+    health: 2,
+    speed: 0.6,
+    fireRate: 5000,
+    points: 180,
+    behavior: 'frog_pattern'
   }
 };
 

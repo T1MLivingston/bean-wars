@@ -519,23 +519,28 @@ export class Boss extends Enemy {
     this.deltaTime = deltaTime || 16;
     this.movementTimer += deltaTime;
 
-    // Different movement patterns based on level
-    const patternIndex = this.level % 5; // 5 different patterns
+    // More varied movement patterns - randomize between patterns for unpredictability
+    // Use time-based cycling to alternate between different behaviors
+    const cycleTime = Math.floor(this.movementTimer / 6000); // Change pattern every 6 seconds
+    const patternIndex = (this.level + cycleTime) % 6; // 6 different patterns
 
     switch (patternIndex) {
-      case 0: // Level 1: Simple horizontal movement
+      case 0: // Simple horizontal movement
         this.updateHorizontalBounce();
         break;
-      case 1: // Level 2: Horizontal with occasional rushes
+      case 1: // Horizontal with occasional rushes
         this.updateHorizontalWithRush(player);
         break;
-      case 2: // Level 3: Side sweeps
+      case 2: // Swooping from top to bottom
+        this.updateSwoopPattern(player);
+        break;
+      case 3: // Side sweeps
         this.updateSideSweep();
         break;
-      case 3: // Level 4: Circular motion
+      case 4: // Circular motion
         this.updateCircularMotion();
         break;
-      case 4: // Level 5: Aggressive charging
+      case 5: // Aggressive charging
         this.updateAggressiveCharge(player);
         break;
       default:
@@ -572,6 +577,43 @@ export class Boss extends Enemy {
       }
     } else {
       this.updateHorizontalBounce();
+    }
+  }
+
+  updateSwoopPattern(player) {
+    // Swooping pattern: Boss swoops down from top toward player at bottom
+    const swoopCycle = this.movementTimer % 5000; // 5 second cycle
+
+    if (swoopCycle < 2500) {
+      // Phase 1: Stay at top and move horizontally
+      const targetY = 70;
+      this.y += (targetY - this.y) * 0.05; // Smooth return to top
+
+      // Horizontal movement
+      const direction = Math.sign(this.vx);
+      this.x += direction * ENEMY_HORIZONTAL_SPEED * 1.2 * (this.deltaTime / 1000);
+
+      if (this.x <= this.width / 2 || this.x >= CANVAS_WIDTH - this.width / 2) {
+        this.vx *= -1;
+      }
+    } else {
+      // Phase 2: Swoop down toward player
+      if (player) {
+        // Calculate swoop target (toward player, but not too far down)
+        const targetX = player.x;
+        const targetY = Math.min(player.y - 100, CANVAS_HEIGHT / 2); // Stop before reaching player
+
+        // Smooth swooping movement
+        const dx = (targetX - this.x) * 0.025;
+        const dy = (targetY - this.y) * 0.04;
+
+        this.x += dx;
+        this.y += dy;
+
+        // Keep in bounds
+        this.x = Math.max(this.width / 2, Math.min(CANVAS_WIDTH - this.width / 2, this.x));
+        this.y = Math.max(60, Math.min(CANVAS_HEIGHT / 2, this.y));
+      }
     }
   }
 

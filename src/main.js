@@ -293,6 +293,12 @@ class BeanWarsApp {
       this.toggleMute('btn-mute-game');
     });
 
+    document.getElementById('btn-special')?.addEventListener('click', () => {
+      if (this.gameEngine && this.gameEngine.player) {
+        this.gameEngine.player.activateSpecial();
+      }
+    });
+
     // Pause menu
     document.getElementById('btn-resume')?.addEventListener('click', () => {
       this.resumeGame();
@@ -608,24 +614,40 @@ class BeanWarsApp {
   updateGameHUD() {
     if (!this.gameEngine || !this.gameEngine.player) return;
 
+    const player = this.gameEngine.player;
+
     // Update horizontal special meter at top
-    const specialCharge = this.gameEngine.player.specialCharge;
+    const specialCharge = player.specialCharge;
     const fillHorizontal = document.getElementById('special-meter-horizontal-fill');
     if (fillHorizontal) fillHorizontal.style.width = `${specialCharge}%`;
+
+    // Update banked specials count
+    const bankedEl = document.getElementById('hud-specials-banked');
+    if (bankedEl) bankedEl.textContent = player.specialsBanked;
 
     // Update special status text
     const specialStatus = document.getElementById('hud-special-status');
     if (specialStatus) {
-      if (this.gameEngine.player.specialActive) {
+      if (player.specialActive) {
         specialStatus.textContent = 'ACTIVE!';
         specialStatus.style.color = '#7fd0ff';
-      } else if (this.gameEngine.player.specialCharge >= 100) {
+      } else if (player.specialsBanked > 0) {
         specialStatus.textContent = 'Ready';
         specialStatus.style.color = '#ffe38f';
       } else {
         specialStatus.textContent = 'Charging';
         specialStatus.style.color = '#8fa0d6';
       }
+    }
+
+    // Update bottom hearts display
+    const heartsBottom = document.getElementById('hud-hearts-bottom');
+    if (heartsBottom) heartsBottom.textContent = player.lives;
+
+    // Update special button state
+    const specialBtn = document.getElementById('btn-special');
+    if (specialBtn) {
+      specialBtn.disabled = player.specialsBanked === 0 || player.specialActive;
     }
   }
 
@@ -839,6 +861,7 @@ class BeanWarsApp {
       playerEmail: email,
       characterId: this.selectedCharacter.id,
       characterName: this.selectedCharacter.name,
+      characterImage: this.selectedCharacter.sprite, // Store character sprite URL
       side: this.selectedCharacter.side,
       score: stats.score,
       levelReached: stats.level,

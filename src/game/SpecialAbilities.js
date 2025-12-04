@@ -121,62 +121,94 @@ export const SPECIAL_ABILITIES = {
   },
 
   /**
-   * Time Bubble (Archer-Eyepatch - c_9420)
-   * Creates a slow aura around the player that slows enemies for 6 seconds
+   * Orbiting Shield (Archer-Eyepatch - c_11292)
+   * Orbiting projectiles that destroy enemy bullets for 10 seconds
    */
-  time_bubble: {
-    duration: 6000,
+  orbiting_shield: {
+    duration: 10000,
     activate(player, gameEngine) {
-      this.bubbleRadius = 150;
-      this.originalEnemySpeeds = new Map();
+      this.orbitRadius = 45;
+      this.orbitSpeed = 3; // radians per second
+      this.projectileCount = 6;
+      this.projectileSize = 12;
+      this.angle = 0;
 
-      // Store and slow all enemies
-      gameEngine.enemies.forEach(enemy => {
-        this.originalEnemySpeeds.set(enemy, {
-          vx: enemy.vx,
-          vy: enemy.vy,
-          speed: enemy.speed
+      // Create orbiting projectile positions
+      this.projectiles = [];
+      for (let i = 0; i < this.projectileCount; i++) {
+        this.projectiles.push({
+          angle: (i / this.projectileCount) * Math.PI * 2
         });
-        enemy.vx *= 0.3;
-        enemy.vy *= 0.3;
-        if (enemy.speed) enemy.speed *= 0.3;
-      });
+      }
     },
     update(player, gameEngine, deltaTime) {
-      // Apply slow to any new enemies that spawn
-      gameEngine.enemies.forEach(enemy => {
-        if (!this.originalEnemySpeeds.has(enemy)) {
-          this.originalEnemySpeeds.set(enemy, {
-            vx: enemy.vx,
-            vy: enemy.vy,
-            speed: enemy.speed
-          });
-          enemy.vx *= 0.3;
-          enemy.vy *= 0.3;
-          if (enemy.speed) enemy.speed *= 0.3;
-        }
+      // Update orbit angle
+      this.angle += (this.orbitSpeed * deltaTime) / 1000;
+
+      // Update projectile positions
+      this.projectiles.forEach((proj, i) => {
+        const currentAngle = this.angle + (i / this.projectileCount) * Math.PI * 2;
+        proj.x = player.x + Math.cos(currentAngle) * this.orbitRadius;
+        proj.y = player.y + Math.sin(currentAngle) * this.orbitRadius;
       });
+
+      // Check collision with enemy bullets
+      if (gameEngine.enemyBullets) {
+        for (let i = gameEngine.enemyBullets.length - 1; i >= 0; i--) {
+          const bullet = gameEngine.enemyBullets[i];
+
+          // Check against each orbiting projectile
+          for (const proj of this.projectiles) {
+            const dx = bullet.x - proj.x;
+            const dy = bullet.y - proj.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance < this.projectileSize + bullet.width / 2) {
+              // Destroy the enemy bullet
+              gameEngine.enemyBullets.splice(i, 1);
+
+              // Create small explosion effect
+              gameEngine.particles.push(...createExplosion(bullet.x, bullet.y, 5, '#ffd700'));
+              break;
+            }
+          }
+        }
+      }
     },
     render(ctx, player, gameEngine) {
       ctx.save();
-      ctx.strokeStyle = '#9370db';
-      ctx.lineWidth = 3;
-      ctx.shadowColor = '#9370db';
-      ctx.shadowBlur = 15;
-      ctx.globalAlpha = 0.5;
+
+      // Render each orbiting projectile
+      this.projectiles.forEach(proj => {
+        // Glow effect
+        ctx.shadowColor = '#ffd700';
+        ctx.shadowBlur = 10;
+
+        // Draw projectile as glowing circle
+        ctx.fillStyle = '#ffd700';
+        ctx.beginPath();
+        ctx.arc(proj.x, proj.y, this.projectileSize, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Inner bright core
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(proj.x, proj.y, this.projectileSize * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Draw orbit path (faint)
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(255, 215, 0, 0.2)';
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.arc(player.x, player.y, this.bubbleRadius, 0, Math.PI * 2);
+      ctx.arc(player.x, player.y, this.orbitRadius, 0, Math.PI * 2);
       ctx.stroke();
+
       ctx.restore();
     },
     deactivate(player, gameEngine) {
-      // Restore enemy speeds
-      this.originalEnemySpeeds.forEach((speeds, enemy) => {
-        enemy.vx = speeds.vx;
-        enemy.vy = speeds.vy;
-        if (speeds.speed) enemy.speed = speeds.speed;
-      });
-      this.originalEnemySpeeds.clear();
+      this.projectiles = [];
     }
   },
 
@@ -210,11 +242,11 @@ export const SPECIAL_ABILITIES = {
   },
 
   /**
-   * Crema Beam (Archer-Fire - c_11111)
-   * Continuous piercing beam for 4 seconds
+   * Crema Beam (Archer-Fire - c_19431)
+   * Continuous red fiery piercing beam for 5 seconds
    */
   crema_beam: {
-    duration: 4000,
+    duration: 5000,
     activate(player, gameEngine) {
       this.beamActive = true;
       this.beamWidth = 8;
@@ -234,7 +266,7 @@ export const SPECIAL_ABILITIES = {
             const killed = enemy.takeDamage(1);
             if (killed) {
               player.addScore(enemy.type === 'boss' ? 500 : 100);
-              gameEngine.particles.push(...createExplosion(enemy.x, enemy.y, 15, '#ff6b9d'));
+              gameEngine.particles.push(...createExplosion(enemy.x, enemy.y, 15, '#ff4500'));
               const idx = gameEngine.enemies.indexOf(enemy);
               if (idx > -1) gameEngine.enemies.splice(idx, 1);
             }
@@ -247,16 +279,34 @@ export const SPECIAL_ABILITIES = {
       if (!this.beamActive) return;
 
       ctx.save();
-      ctx.fillStyle = '#ffd700';
-      ctx.shadowColor = '#ffd700';
-      ctx.shadowBlur = 25;
-      ctx.globalAlpha = 0.8;
+      // Red fiery gradient for the beam
+      const gradient = ctx.createLinearGradient(player.x, player.y, player.x, 0);
+      gradient.addColorStop(0, '#ff4500'); // Orange-red at player
+      gradient.addColorStop(0.5, '#ff0000'); // Pure red in middle
+      gradient.addColorStop(1, '#ff6347'); // Tomato red at top
+
+      ctx.fillStyle = gradient;
+      ctx.shadowColor = '#ff4500';
+      ctx.shadowBlur = 30;
+      ctx.globalAlpha = 0.85;
       ctx.fillRect(
         player.x - this.beamWidth / 2,
         0,
         this.beamWidth,
         player.y - player.height / 2
       );
+
+      // Add fiery outer glow
+      ctx.shadowColor = '#ff6347';
+      ctx.shadowBlur = 15;
+      ctx.globalAlpha = 0.5;
+      ctx.fillRect(
+        player.x - this.beamWidth / 2 - 2,
+        0,
+        this.beamWidth + 4,
+        player.y - player.height / 2
+      );
+
       ctx.restore();
     },
     deactivate(player, gameEngine) {
@@ -265,24 +315,37 @@ export const SPECIAL_ABILITIES = {
   },
 
   /**
-   * Café Refill (Forest Wolf - c_16543)
-   * Heal 1 heart + 2x bean point value for 6 seconds
+   * Lupine Frenzy (Forest Wolf - c_1887)
+   * Aggressive speed burst with increased movement and fire rate for 4 seconds
    */
-  cafe_refill: {
-    duration: 6000,
+  lupine_frenzy: {
+    duration: 4000,
     activate(player, gameEngine) {
-      // Heal 1 heart
-      player.addLife();
+      // Store original stats
+      this.originalSpeed = player.speed;
+      this.originalFireRate = player.fireRate;
 
-      // Store original bean collection
-      this.originalBeanPoints = gameEngine.constructor.prototype.collectPowerup || null;
+      // Apply boosts: +50% movement speed, +65% fire rate (lower fireRate value = faster)
+      player.speed = player.speed * 1.5; // +50% speed
+      player.fireRate = player.fireRate * 0.35; // +65% fire rate (multiply by 0.35 = 2.86x faster)
     },
     update(player, gameEngine, deltaTime) {
-      // Bean powerups are worth 2x during this period
-      // This is handled by checking if special is active when collecting beans
+      // Create aggressive purple frenzy particles while moving
+      if (Math.abs(player.vx) > 0 || Math.abs(player.vy) > 0) {
+        for (let i = 0; i < 2; i++) {
+          gameEngine.particles.push(...createExplosion(
+            player.x + (Math.random() - 0.5) * player.width,
+            player.y + (Math.random() - 0.5) * player.height,
+            3,
+            '#a020f0' // Purple frenzy
+          ));
+        }
+      }
     },
     deactivate(player, gameEngine) {
-      // Restore normal bean points
+      // Restore original stats
+      player.speed = this.originalSpeed;
+      player.fireRate = this.originalFireRate;
     }
   },
 

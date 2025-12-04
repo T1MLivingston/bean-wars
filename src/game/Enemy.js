@@ -48,9 +48,11 @@ export class Enemy {
     this.zigzagDirection = 1; // For zigzag
     this.swoopeState = 'idle'; // For swooper
     // For frog pattern
-    this.frogFanSequence = [1, 2, 3, 4, 4, 3, 2, 1]; // Number of bullets in fan spray
     this.frogSequenceIndex = 0;
+    this.frogFiringTimer = 0; // Timer for sequential fan firing
+    this.frogFiringDelay = 150; // ms between each bullet in the fan sequence
     this.descendSpeed = 0.5; // Slow descent while moving side-to-side
+    this.frogMovingRight = this.vx > 0; // Track movement direction for fan sequence
   }
 
   update(deltaTime, player = null) {
@@ -182,9 +184,10 @@ export class Enemy {
     // Slow descent
     this.y += this.descendSpeed;
 
-    // Bounce off walls
+    // Bounce off walls and update movement direction tracking
     if (this.x <= this.width / 2 || this.x >= CANVAS_WIDTH - this.width / 2) {
       this.vx *= -1;
+      this.frogMovingRight = this.vx > 0; // Update direction for firing pattern
     }
   }
 
@@ -288,28 +291,33 @@ export class Enemy {
     // Different firing patterns based on type
     switch (this.type) {
       case 'frog':
-        // Sequential fan spray: 1, 2, 3, 4, 4, 3, 2, 1 bullets
-        const bulletCount = this.frogFanSequence[this.frogSequenceIndex];
-        this.frogSequenceIndex = (this.frogSequenceIndex + 1) % this.frogFanSequence.length;
+        // Sequential fan spray based on movement direction
+        // Moving right: fire 1, 2, 3, 4 (left to right angles)
+        // Moving left: fire 4, 3, 2, 1 (right to left angles)
+
+        // Define 4 fan directions (left, mid-left, mid-right, right)
+        const fanAngles = [-Math.PI / 8, -Math.PI / 16, Math.PI / 16, Math.PI / 8];
+
+        // Determine firing order based on movement direction
+        const angleIndex = this.frogMovingRight
+          ? this.frogSequenceIndex  // 0, 1, 2, 3 (left to right)
+          : (3 - this.frogSequenceIndex); // 3, 2, 1, 0 (right to left)
+
+        // Increment sequence for next shot (cycles 0→1→2→3→0)
+        this.frogSequenceIndex = (this.frogSequenceIndex + 1) % 4;
 
         const bullets = [];
-        const spreadAngle = Math.PI / 6; // 30-degree total spread
+        const angle = fanAngles[angleIndex];
 
-        for (let i = 0; i < bulletCount; i++) {
-          // Calculate angle for this bullet in the fan
-          const angleOffset = bulletCount === 1
-            ? 0
-            : (i / (bulletCount - 1) - 0.5) * spreadAngle;
-
-          bullets.push({
-            x: this.x,
-            y: this.y + this.height / 2,
-            vx: Math.sin(angleOffset) * 1.5,
-            vy: Math.cos(angleOffset) * 2 + 1.5,
-            damage: 1,
-            friendly: false
-          });
-        }
+        // Fire single bullet at the current angle in the sequence
+        bullets.push({
+          x: this.x,
+          y: this.y + this.height / 2,
+          vx: Math.sin(angle) * 2,
+          vy: Math.cos(angle) * 2 + 1.5,
+          damage: 1,
+          friendly: false
+        });
 
         return bullets;
 

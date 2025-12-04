@@ -307,14 +307,14 @@ export class Enemy {
         this.frogSequenceIndex = (this.frogSequenceIndex + 1) % 4;
 
         const bullets = [];
-        const angle = fanAngles[angleIndex];
+        const frogAngle = fanAngles[angleIndex];
 
         // Fire single bullet at the current angle in the sequence
         bullets.push({
           x: this.x,
           y: this.y + this.height / 2,
-          vx: Math.sin(angle) * 2,
-          vy: Math.cos(angle) * 2 + 1.5,
+          vx: Math.sin(frogAngle) * 2,
+          vy: Math.cos(frogAngle) * 2 + 1.5,
           damage: 1,
           friendly: false
         });

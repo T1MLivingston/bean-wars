@@ -529,7 +529,7 @@
 
     .character-grid{
       display:flex;
-      flex-wrap:nowrap;
+      flex-wrap:wrap;
       justify-content:center;
       gap:5px;
       margin-top:6px;
@@ -580,6 +580,7 @@
 
     .char-detail-card{
       width:100%;
+      flex-basis:100%;
       background:#d0d0d0;
       border-radius:14px;
       border:1px solid #a0a0a0;
@@ -1479,7 +1480,7 @@
       <button id="btn-home-migos" class="home-main-btn secondary" type="button">Play as Migos</button>
 
       <p class="home-sub" style="font-size:0.68rem;margin-top:4px;">
-        Compete on the leaderboard · ☕ <strong style="color:var(--gold);">Top players win free coffee!</strong>
+        Compete on the leaderboard.
       </p>
       <button id="btn-view-leaderboard" class="home-leaderboard-btn" type="button">View Leaderboard</button>
       <div class="view-on">Tip jar · cloaksvmigos.eth</div>
@@ -1583,11 +1584,11 @@
         </div>
       </div>
 
-      <!-- Pilot/Sky/Special Indicator with enhanced ready state -->
-      <div class="special-meter-top" id="special-meter-container" style="position:relative;">
+      <!-- Special section hidden per user request -->
+      <div class="special-meter-top" id="special-meter-container" style="display:none;">
         <div class="special-meter-label">
-          <span>🎯 Special</span>
-          <span class="special-meter-status" id="hud-special-status" style="transition:all 0.3s ease;">Charging</span>
+          <span>Special</span>
+          <span class="special-meter-status" id="hud-special-status">Charging</span>
         </div>
         <div class="special-meter-horizontal">
           <div class="special-meter-horizontal-fill" id="special-meter-horizontal-fill"></div>
@@ -1601,17 +1602,7 @@
 
       <div id="special-hint" class="special-hint"></div>
 
-      <div class="controls-row">
-        <!-- Left: Player Info -->
-        <div class="player-info-display">
-          <div class="player-info-portrait">
-            <img id="hud-player-portrait" alt="Pilot" />
-          </div>
-          <div class="player-info-text">
-            <div class="player-info-name" id="hud-player-name">Pilot</div>
-            <div class="player-info-character" id="hud-character-name">-</div>
-          </div>
-        </div>
+      <div class="controls-row" style="justify-content:center;">
         <!-- Center: Joystick with logo always visible -->
         <div class="joystick-wrap">
           <div id="joystick-base" class="joystick-base">
@@ -1650,7 +1641,7 @@
             <button id="btn-menu-mute" type="button" style="width:100%;padding:8px;font-size:0.72rem;border-radius:20px;background:rgba(127,208,255,0.1);border:1px solid rgba(127,208,255,0.3);">Toggle Sound</button>
 
             <p class="pause-tipjar-note" style="margin-top:12px;">
-              Tip jar · cloaksvmigos.eth — any tip is appreciated; tips of <strong>0.1Ξ+</strong> can unlock adding your Cloak or Migo as a playable character.
+              Tip jar · cloaksvmigos.eth — Any tip is appreciated.
             </p>
           </div>
         </div>
@@ -1685,13 +1676,19 @@
       </div>
 
       <div style="background:rgba(255,227,143,0.12);border:1px solid rgba(255,227,143,0.3);border-radius:10px;padding:8px;margin-top:8px;margin-bottom:8px;">
-        <div style="font-size:0.72rem;color:var(--gold);font-weight:600;margin-bottom:2px;">☕ Top Players Win Free Coffee!</div>
-        <div style="font-size:0.64rem;color:var(--muted);">Join the leaderboard for a chance to win</div>
+        <div style="font-size:0.72rem;color:var(--gold);font-weight:600;margin-bottom:2px;">Top players can win a prize.</div>
+        <div style="font-size:0.64rem;color:var(--muted);">Enter your email below to join the leaderboard</div>
+      </div>
+
+      <!-- Email input for prize eligibility -->
+      <div style="margin-bottom:12px;">
+        <label for="gameover-email-input" style="font-size:0.7rem;color:var(--gold);font-weight:600;display:block;margin-bottom:4px;">Email (optional)</label>
+        <input id="gameover-email-input" type="email" placeholder="your.email@example.com" style="width:100%;padding:8px 12px;font-size:0.75rem;border-radius:8px;border:1px solid rgba(127,208,255,0.3);background:rgba(127,208,255,0.05);color:var(--ink);font-family:inherit;" />
       </div>
 
       <div class="go-tipjar">
         <div class="go-tipjar-title">Tip jar · cloaksvmigos.eth</div>
-        <div>Any tip is appreciated. Tips over <strong>0.1Ξ</strong> can unlock adding your Cloak or Migo as a playable character.</div>
+        <div>Any tip is appreciated.</div>
       </div>
 
       <button id="btn-gameover-record" class="btn-primary" type="button">Record score to leaderboard</button>
@@ -1728,13 +1725,19 @@
         </div>
 
         <div style="background:rgba(255,227,143,0.12);border:1px solid rgba(255,227,143,0.3);border-radius:10px;padding:8px;margin-top:8px;margin-bottom:8px;">
-          <div style="font-size:0.72rem;color:var(--gold);font-weight:600;margin-bottom:2px;">☕ Top Players Win Free Coffee!</div>
-          <div style="font-size:0.64rem;color:var(--muted);">Join the leaderboard for a chance to win</div>
+          <div style="font-size:0.72rem;color:var(--gold);font-weight:600;margin-bottom:2px;">Top players can win a prize.</div>
+          <div style="font-size:0.64rem;color:var(--muted);">Enter your email below to join the leaderboard</div>
+        </div>
+
+        <!-- Email input for prize eligibility -->
+        <div style="margin-bottom:12px;">
+          <label for="victory-email-input" style="font-size:0.7rem;color:var(--gold);font-weight:600;display:block;margin-bottom:4px;">Email (optional)</label>
+          <input id="victory-email-input" type="email" placeholder="your.email@example.com" style="width:100%;padding:8px 12px;font-size:0.75rem;border-radius:8px;border:1px solid rgba(127,208,255,0.3);background:rgba(127,208,255,0.05);color:var(--ink);font-family:inherit;" />
         </div>
 
         <div class="go-tipjar">
           <div class="go-tipjar-title">Tip jar · cloaksvmigos.eth</div>
-          <div>Any tip is appreciated. Tips over <strong>0.1Ξ</strong> can unlock adding your Cloak or Migo as a playable character.</div>
+          <div>Any tip is appreciated.</div>
         </div>
 
         <button id="btn-victory-record" class="btn-primary" type="button">Record score to leaderboard</button>
@@ -1781,9 +1784,9 @@
   <!-- Email Modal Overlay -->
   <div id="email-modal-overlay" class="overlay">
     <div class="overlay-inner">
-      <h3 style="margin-top:0;margin-bottom:6px;font-size:0.95rem;">☕ Record Score & Win Free Coffee</h3>
+      <h3 style="margin-top:0;margin-bottom:6px;font-size:0.95rem;">Record Score & Win a Prize</h3>
       <p style="font-size:0.74rem;margin-bottom:8px;color:var(--muted);">
-        Enter your email to join the leaderboard and be eligible to win free coffee at Blackbird Café!
+        Enter your email to join the leaderboard and be eligible to win a prize!
       </p>
       <div class="go-form">
         <label for="email-modal-input" style="color:var(--gold);font-weight:600;font-size:0.72rem;">Email (optional)</label>

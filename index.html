@@ -257,8 +257,8 @@
       will-change:transform;
     }
     .marquee img{
-      width:50px;
-      height:50px;
+      width:55px;
+      height:55px;
       image-rendering:pixelated;
       border-radius:8px;
       border:1px solid #0d1330;
@@ -319,6 +319,68 @@
     .home-leaderboard-btn:hover{
       background:rgba(18,30,70,0.8);
       color:var(--ink);
+    }
+
+    /* CONTROLS SECTION */
+    .home-controls{
+      margin-top:8px;
+      padding:8px 10px;
+      background:rgba(127,208,255,0.06);
+      border-radius:10px;
+      border:1px solid rgba(127,208,255,0.15);
+    }
+    .home-controls-title{
+      font-size:0.66rem;
+      text-transform:uppercase;
+      letter-spacing:0.12em;
+      color:var(--accent);
+      margin-bottom:6px;
+      font-weight:600;
+    }
+    .home-controls-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:6px;
+    }
+    .home-controls-column{
+      display:flex;
+      flex-direction:column;
+      gap:3px;
+    }
+    .home-controls-item{
+      display:flex;
+      align-items:center;
+      gap:4px;
+      font-size:0.62rem;
+      color:var(--muted);
+    }
+    .home-controls-key{
+      background:rgba(127,208,255,0.12);
+      border:1px solid rgba(127,208,255,0.25);
+      border-radius:4px;
+      padding:2px 5px;
+      font-size:0.58rem;
+      font-weight:600;
+      color:var(--accent);
+      min-width:28px;
+      text-align:center;
+      letter-spacing:0.02em;
+    }
+    .home-controls-gamepad{
+      margin-top:4px;
+      padding-top:6px;
+      border-top:1px solid rgba(127,208,255,0.12);
+    }
+    .home-controls-gamepad-title{
+      font-size:0.6rem;
+      color:var(--gold);
+      margin-bottom:3px;
+      font-weight:600;
+    }
+    .home-controls-gamepad-text{
+      font-size:0.58rem;
+      color:var(--muted);
+      line-height:1.4;
     }
 
     button{
@@ -472,8 +534,8 @@
       box-shadow:0 0 0 1px rgba(255,227,143,0.9);
     }
     .char-portrait{
-      width:42px;
-      height:42px;
+      width:46px;
+      height:46px;
       border-radius:8px;
       border:1px solid var(--border);
       display:flex;
@@ -511,8 +573,8 @@
       margin-bottom:6px;
     }
     .char-detail-portrait{
-      width:81px;
-      height:81px;
+      width:89px;
+      height:89px;
       border-radius:12px;
       border:2px solid var(--border);
       display:flex;
@@ -1163,8 +1225,8 @@
       justify-content:flex-start;
     }
     .go-portrait-img{
-      width:100px;
-      height:100px;
+      width:110px;
+      height:110px;
       border-radius:16px;
       border:2px solid var(--border);
       overflow:hidden;
@@ -1299,7 +1361,39 @@
         <input id="home-player-name-input" type="text" maxlength="20" placeholder="Blackbird" />
       </div>
 
+      <!-- CONTROLS SECTION -->
+      <div class="home-controls">
+        <div class="home-controls-title">⌨️ Controls</div>
+        <div class="home-controls-grid">
+          <div class="home-controls-column">
+            <div class="home-controls-item">
+              <span class="home-controls-key">WASD</span>
+              <span>Move</span>
+            </div>
+            <div class="home-controls-item">
+              <span class="home-controls-key">E</span>
+              <span>Special</span>
+            </div>
+          </div>
+          <div class="home-controls-column">
+            <div class="home-controls-item">
+              <span class="home-controls-key">↑↓←→</span>
+              <span>Move</span>
+            </div>
+            <div class="home-controls-item">
+              <span class="home-controls-key">SPACE</span>
+              <span>Fire</span>
+            </div>
+          </div>
+        </div>
+        <div class="home-controls-gamepad">
+          <div class="home-controls-gamepad-title">🎮 Touch/Gamepad</div>
+          <div class="home-controls-gamepad-text">Joystick to move · Auto-fires · Double-tap for special</div>
+        </div>
+      </div>
+
       <button id="btn-home-cloaks" class="home-main-btn" type="button">Play as Cloaks</button>
+      <p style="font-size:0.64rem;color:var(--muted);margin-top:2px;margin-bottom:6px;text-align:center;font-style:italic;">Complete Unrestricted Horizontal Movement</p>
 
       <div class="marquee marquee-top">
         <div class="marquee-track" id="marquee-cloaks">
@@ -1332,10 +1426,11 @@
         </div>
       </div>
 
+      <p style="font-size:0.64rem;color:var(--muted);margin-top:6px;margin-bottom:2px;text-align:center;font-style:italic;">Unrestricted Vertical Movement</p>
       <button id="btn-home-migos" class="home-main-btn secondary" type="button">Play as Migos</button>
 
       <p class="home-sub" style="font-size:0.68rem;margin-top:4px;">
-        Compete on the leaderboard · Add email after your run for prizes
+        Compete on the leaderboard · ☕ <strong style="color:var(--gold);">Top players win free coffee!</strong>
       </p>
       <button id="btn-view-leaderboard" class="home-leaderboard-btn" type="button">View Leaderboard</button>
       <div class="view-on">Tip jar · cloaksvmigos.eth</div>
@@ -1523,6 +1618,11 @@
         <div class="go-stats-row"><span>Hearts remaining:</span><span id="gameover-hearts">0</span></div>
       </div>
 
+      <div style="background:rgba(255,227,143,0.12);border:1px solid rgba(255,227,143,0.3);border-radius:10px;padding:8px;margin-top:8px;margin-bottom:8px;">
+        <div style="font-size:0.72rem;color:var(--gold);font-weight:600;margin-bottom:2px;">☕ Top Players Win Free Coffee!</div>
+        <div style="font-size:0.64rem;color:var(--muted);">Join the leaderboard for a chance to win</div>
+      </div>
+
       <div class="go-tipjar">
         <div class="go-tipjar-title">Tip jar · cloaksvmigos.eth</div>
         <div>Any tip is appreciated. Tips over <strong>0.1Ξ</strong> can unlock adding your Cloak or Migo as a playable character.</div>
@@ -1559,6 +1659,11 @@
           <div class="go-stats-row"><span>Run time:</span><span id="victory-time">0:00</span></div>
           <div class="go-stats-row"><span>Specials used:</span><span id="victory-specials">0</span></div>
           <div class="go-stats-row"><span>Hearts remaining:</span><span id="victory-hearts">0</span></div>
+        </div>
+
+        <div style="background:rgba(255,227,143,0.12);border:1px solid rgba(255,227,143,0.3);border-radius:10px;padding:8px;margin-top:8px;margin-bottom:8px;">
+          <div style="font-size:0.72rem;color:var(--gold);font-weight:600;margin-bottom:2px;">☕ Top Players Win Free Coffee!</div>
+          <div style="font-size:0.64rem;color:var(--muted);">Join the leaderboard for a chance to win</div>
         </div>
 
         <div class="go-tipjar">

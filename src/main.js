@@ -1,3 +1,225 @@
+/**
+ * ═══════════════════════════════════════════════════════════════════════════
+ * BEAN WARS - "CLOAKS VS MIGOS" GAME ARCHITECTURE DOCUMENTATION
+ * ═══════════════════════════════════════════════════════════════════════════
+ *
+ * This file serves as the main application controller for Bean Wars, a Space
+ * Invaders-inspired arcade shooter featuring Nakamigos characters.
+ *
+ * ═══════════════════════════════════════════════════════════════════════════
+ * 📁 FILE STRUCTURE & RESPONSIBILITIES
+ * ═══════════════════════════════════════════════════════════════════════════
+ *
+ * ┌─ ENTRY POINT & UI ────────────────────────────────────────────────────┐
+ * │                                                                         │
+ * │ • index.html                                                           │
+ * │   → Main HTML document with ALL screen layouts (home, character        │
+ * │     select, game, pause, game over, victory, leaderboard)              │
+ * │   → Contains all CSS styling and responsive design                     │
+ * │   → Canvas element for game rendering (360x540)                        │
+ * │   → Modal overlays (email, how-to-play, pause menu)                    │
+ * │                                                                         │
+ * │ • src/main.js (THIS FILE)                                              │
+ * │   → BeanWarsApp class - main application controller                    │
+ * │   → Screen navigation and state management                             │
+ * │   → Character selection UI rendering                                   │
+ * │   → Game initialization and game loop coordination                     │
+ * │   → End-of-run score recording and leaderboard display                 │
+ * │   → Event listener setup for all UI interactions                       │
+ * │                                                                         │
+ * └─────────────────────────────────────────────────────────────────────────┘
+ *
+ * ┌─ CORE GAME SYSTEMS ───────────────────────────────────────────────────┐
+ * │                                                                         │
+ * │ • src/game/GameEngine.js                                               │
+ * │   → Main game loop (requestAnimationFrame)                             │
+ * │   → Entity management (player, enemies, bullets, powerups)             │
+ * │   → Collision detection and damage handling                            │
+ * │   → Wave/level progression logic                                       │
+ * │   → Boss spawning and Beeple final boss                                │
+ * │   → Particle system updates                                            │
+ * │   → Scrolling star background                                          │
+ * │   → HUD updates (score, hearts, level)                                 │
+ * │                                                                         │
+ * │ • src/game/Player.js                                                   │
+ * │   → Player entity class                                                │
+ * │   → Movement with deltaTime-based physics                              │
+ * │   → Different movement modes (Cloaks: horizontal wrap,                 │
+ * │     Migos: full vertical)                                              │
+ * │   → Shooting mechanics with character-specific fire rates              │
+ * │   → Special ability charge and activation                              │
+ * │   → Trail particle generation when moving                              │
+ * │   → Invincibility frames after taking damage                           │
+ * │   → Visual glow effects for special charge/active                      │
+ * │                                                                         │
+ * │ • src/game/Enemy.js                                                    │
+ * │   → Enemy class with multiple behavior patterns                        │
+ * │   → Boss class with 5 movement patterns and 5 attack patterns          │
+ * │   → HP system with visual health bars for bosses                       │
+ * │   → Deterministic firing patterns (staggered, aimed, spread)           │
+ * │   → Boss movement: horizontal bounce, rush, waves, circular,           │
+ * │     aggressive charge                                                  │
+ * │   → Boss attacks: spiral, spinning projectiles, burst spread,          │
+ * │     triple spread, aimed shots                                         │
+ * │                                                                         │
+ * │ • src/game/Bullet.js                                                   │
+ * │   → Bullet entity for both player and enemy projectiles                │
+ * │   → Character-specific projectile sprites                              │
+ * │   → Velocity-based movement with deltaTime scaling                     │
+ * │   → Glow effects for different bullet types                            │
+ * │   → Image caching for performance                                      │
+ * │                                                                         │
+ * └─────────────────────────────────────────────────────────────────────────┘
+ *
+ * ┌─ SPECIAL ABILITIES SYSTEM ────────────────────────────────────────────┐
+ * │                                                                         │
+ * │ • src/game/SpecialAbilities.js                                         │
+ * │   → Registry of 12 unique character special abilities                  │
+ * │   → Each ability has activate(), update(), render(), deactivate()      │
+ * │                                                                         │
+ * │   CLOAKS ABILITIES:                                                    │
+ * │   • Blood Fan Barrage (Bat) - 5-way red laser spread                   │
+ * │   • One Slice (Scythe) - Screen-wide slicing wave                      │
+ * │   • Time Bubble (Archer-Eyepatch) - Slow enemies and bullets           │
+ * │   • Steam Overclock (Cheetah) - Rapid fire + steam trails              │
+ * │   • Crema Beam (Archer-Fire) - Continuous piercing beam                │
+ * │   • Café Refill (Forest Wolf) - Heal + 2x bean points                  │
+ * │                                                                         │
+ * │   MIGOS ABILITIES:                                                     │
+ * │   • 3D Glitch (White Shag) - Hologram clones that fire                 │
+ * │   • Raid Overdrive (Pigtails) - 2x fire rate + dash speed              │
+ * │   • Chain Mines (Ginger) - 2x stats + invulnerable shield              │
+ * │   • Croc Shield (Croc) - Invincibility + contact damage                │
+ * │   • Frost Flurry (Snowman) - Triple-shot snowflake spread              │
+ * │   • Chomp Dash (Frog) - 2.5x speed + heal on kill                      │
+ * │                                                                         │
+ * └─────────────────────────────────────────────────────────────────────────┘
+ *
+ * ┌─ GAME CONFIGURATION ──────────────────────────────────────────────────┐
+ * │                                                                         │
+ * │ • src/config/constants.js                                              │
+ * │   → Canvas dimensions (360x540)                                        │
+ * │   → Player stats defaults (speed, bullet speed, lives)                 │
+ * │   → 12 character definitions (6 Cloaks, 6 Migos) with:                 │
+ * │     - Unique sprites and projectiles                                   │
+ * │     - Individual stats (speed, fire rate, bullet speed)                │
+ * │     - Special ability IDs and descriptions                             │
+ * │     - Movement perks (horizontal wrap vs full vertical)                │
+ * │   → 10 enemy types (Fried Egg, Bacon, Bagel, Cappuccino, etc.)        │
+ * │   → 5 level configurations with boss waves                             │
+ * │   → Powerup types (Bean, Heart)                                        │
+ * │   → Boss HP multipliers per level                                      │
+ * │                                                                         │
+ * └─────────────────────────────────────────────────────────────────────────┘
+ *
+ * ┌─ UTILITIES & SUPPORT SYSTEMS ─────────────────────────────────────────┐
+ * │                                                                         │
+ * │ • src/utils/input.js                                                   │
+ * │   → InputManager class for keyboard and touch controls                 │
+ * │   → Keyboard: WASD/Arrow keys, Space to fire, E for special            │
+ * │   → Virtual joystick with double-tap for special                       │
+ * │   → Auto-fire when moving (arcade-style)                               │
+ * │                                                                         │
+ * │ • src/utils/audio.js                                                   │
+ * │   → AudioManager singleton for sound effects and music                 │
+ * │   → Side-specific music tracks (cloaks1, cloaks2, migos1, migos2)      │
+ * │   → Boss battle music                                                  │
+ * │   → Sound effects: shoot, hit, powerup, explosion, game over           │
+ * │   → Mute toggle functionality                                          │
+ * │   → Audio unlock for mobile browsers                                   │
+ * │                                                                         │
+ * │ • src/utils/leaderboard.js                                             │
+ * │   → Leaderboard manager for score persistence                          │
+ * │   → Supabase integration for cloud storage                             │
+ * │   → Score submission with player name, email (optional)                │
+ * │   → Filtering by side (Cloaks/Migos/All)                               │
+ * │   → Top 100 scores display                                             │
+ * │                                                                         │
+ * │ • src/config/supabase.js                                               │
+ * │   → Supabase client initialization                                     │
+ * │   → Database connection configuration                                  │
+ * │                                                                         │
+ * │ • src/game/Powerup.js                                                  │
+ * │   → Powerup entity class (Bean, Heart)                                 │
+ * │   → Falling animation and collection                                   │
+ * │                                                                         │
+ * │ • src/game/Particle.js                                                 │
+ * │   → Particle class for explosion effects                               │
+ * │   → createExplosion() helper function                                  │
+ * │   → Used for hits, kills, trails, and special effects                  │
+ * │                                                                         │
+ * └─────────────────────────────────────────────────────────────────────────┘
+ *
+ * ═══════════════════════════════════════════════════════════════════════════
+ * 🎮 GAME FLOW
+ * ═══════════════════════════════════════════════════════════════════════════
+ *
+ * 1. HOME SCREEN (index.html #screen-home, managed by this file)
+ *    → Player enters name
+ *    → Chooses side: Cloaks or Migos
+ *    → Can view leaderboard or toggle mute
+ *
+ * 2. CHARACTER SELECT (index.html #screen-characters, managed by this file)
+ *    → Shows 6 characters for chosen side
+ *    → Displays character stats, special ability, projectile preview
+ *    → "How to Play" shown before selection
+ *    → Side-specific movement perk descriptions
+ *
+ * 3. GAMEPLAY (index.html #screen-game, managed by GameEngine.js)
+ *    → Canvas-based rendering (360x540)
+ *    → 3-second countdown before each wave
+ *    → Player fights through waves of enemies
+ *    → ONE wave per level, then boss fight
+ *    → 5 levels total, then Beeple final boss
+ *    → Special meter charges by 0.25 per frame (slow charge)
+ *    → Hearts system (5 hearts, always visible)
+ *    → HUD: Score, Hearts, Level, Horizontal Special Meter
+ *    → Virtual joystick on bottom (slimmed down)
+ *
+ * 4. END SCREEN (index.html #screen-gameover or #screen-victory)
+ *    → Character portrait on LEFT, stats on RIGHT
+ *    → Stats: Side score format ("Cloaks: 1234"), time, specials, hearts
+ *    → Record Score button triggers email modal
+ *    → Email modal: optional email input with validation
+ *    → Two buttons: "Submit & Join Leaderboard" and "Back to Main Menu"
+ *
+ * 5. LEADERBOARD (index.html #screen-leaderboard, managed by this file)
+ *    → Top 100 scores from Supabase
+ *    → Filter by All/Cloaks/Migos
+ *    → Shows rank, name, character, side, score
+ *
+ * ═══════════════════════════════════════════════════════════════════════════
+ * 🔧 KEY MECHANICS
+ * ═══════════════════════════════════════════════════════════════════════════
+ *
+ * • Movement: deltaTime-based with moveScale (0.0007) for arcade feel
+ * • Cloaks: Horizontal screen wrap, restricted vertical (bottom 220px)
+ * • Migos: Full vertical range (60px to bottom), no horizontal wrap
+ * • Auto-fire: Bullets fire automatically when moving (Space Invaders style)
+ * • Special Charge: Fills slowly over time (0.25/frame), activates at 100%
+ * • Boss Patterns: 5 deterministic movement + 5 deterministic attack patterns
+ * • Bullet Clearing: All enemy bullets cleared on wave transitions
+ * • Particle Trails: Player leaves colored particles when moving
+ * • Powerups: 30% spawn chance on kill (60% beans, 40% hearts)
+ *
+ * ═══════════════════════════════════════════════════════════════════════════
+ * 📝 IMPORTANT NOTES FOR AI ASSISTANTS
+ * ═══════════════════════════════════════════════════════════════════════════
+ *
+ * • This file (main.js) handles ALL screen transitions and UI interactions
+ * • GameEngine.js handles the actual gameplay loop and entity management
+ * • Constants.js is the single source of truth for game balance
+ * • Special abilities are modular and defined in SpecialAbilities.js
+ * • Boss patterns use smooth easing for intentional, predictable movement
+ * • All sprites and projectiles loaded from CDN URLs
+ * • Email is optional for leaderboard - can skip and still view scores
+ * • Music changes per side and alternates between tracks per level
+ *
+ * Last Updated: 2025-12-04
+ *
+ * ═══════════════════════════════════════════════════════════════════════════
+ */
+
 import { GameEngine } from './game/GameEngine.js';
 import { InputManager } from './utils/input.js';
 import { audioManager } from './utils/audio.js';

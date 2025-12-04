@@ -794,14 +794,19 @@ class BeanWarsApp {
     // Store which screen we're coming from
     this.recordScoreScreen = screen;
 
-    // Show email modal
-    const modal = document.getElementById('email-modal-overlay');
-    const emailInput = document.getElementById('email-modal-input');
-    const errorDiv = document.getElementById('email-modal-error');
+    // Get email from inline input field on game over or victory screen
+    const emailInputId = screen === 'gameover' ? 'gameover-email-input' : 'victory-email-input';
+    const emailInput = document.getElementById(emailInputId);
+    const email = emailInput?.value.trim() || '';
 
-    if (modal) modal.classList.add('active');
-    if (emailInput) emailInput.value = '';
-    if (errorDiv) errorDiv.style.display = 'none';
+    // Validate email if provided
+    if (email && !this.isValidEmail(email)) {
+      alert('Please enter a valid email address or leave blank to continue.');
+      return;
+    }
+
+    // Submit score directly with the inline email
+    await this.submitScore(email);
   }
 
   async submitScoreWithEmail() {

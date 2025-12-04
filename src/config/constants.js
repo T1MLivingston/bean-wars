@@ -82,10 +82,10 @@ export const ENEMY_TYPES = {
     name: 'Egg',
     sprite: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692abeb0a39e2ef3f227a537_egg.png',
     color: '#fff8dc',
-    health: 2,
+    health: 3, // Updated: tanky egg per breakfast spec
     speed: 1.2,
     fireRate: 7000,
-    points: 120,
+    points: 150,
     behavior: 'zigzag'
   },
   CAPPUCCINO: {
@@ -93,10 +93,10 @@ export const ENEMY_TYPES = {
     name: 'Cappuccino',
     sprite: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ab185662298ea56db3c81_capp.png',
     color: '#8b4513',
-    health: 3,
+    health: 2, // Updated: mid-tier per breakfast spec
     speed: 0.5,
     fireRate: 6000,
-    points: 200,
+    points: 180,
     behavior: 'stationary'
   },
   COOKIES: {
@@ -104,10 +104,10 @@ export const ENEMY_TYPES = {
     name: 'Cookies',
     sprite: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692abf2e3d052fbcb107c745_cookie.png',
     color: '#cd853f',
-    health: 3,
-    speed: 0.6,
-    fireRate: 6500,
-    points: 180,
+    health: 1, // Updated: tiny fodder per breakfast spec
+    speed: 0.8,
+    fireRate: 8000,
+    points: 80,
     behavior: 'bomber'
   },
   MUFFIN: {
@@ -115,7 +115,7 @@ export const ENEMY_TYPES = {
     name: 'Muffins',
     sprite: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692abeb7d31f195460f25084_muffin.png',
     color: '#a0522d',
-    health: 4,
+    health: 3, // Updated: reduced from 4 per breakfast spec
     speed: 0.4,
     fireRate: 8000,
     points: 250,
@@ -126,10 +126,10 @@ export const ENEMY_TYPES = {
     name: 'Croissants',
     sprite: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692abde4af5da766d864c00c_cur.png',
     color: '#f4a460',
-    health: 4,
+    health: 2, // Updated: mid-tier per breakfast spec
     speed: 0.7,
     fireRate: 7000,
-    points: 220,
+    points: 200,
     behavior: 'swooper'
   },
   COFFEE_POT: {
@@ -137,10 +137,10 @@ export const ENEMY_TYPES = {
     name: 'Coffee Pot',
     sprite: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692abd3b2b54d6b1e90b9a95_coffee_pot.png',
     color: '#2f4f4f',
-    health: 5,
+    health: 3, // Updated: reduced from 5 per breakfast spec
     speed: 0,
     fireRate: 5500,
-    points: 300,
+    points: 280,
     behavior: 'phaser'
   },
   PANCAKES: {
@@ -148,10 +148,10 @@ export const ENEMY_TYPES = {
     name: 'Pancakes',
     sprite: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ab8d07ab8a24c59257219_pancakes.png',
     color: '#f5deb3',
-    health: 6,
+    health: 3, // Updated: reduced from 6 per breakfast spec
     speed: 0.3,
     fireRate: 6500,
-    points: 400,
+    points: 350,
     behavior: 'splitter'
   },
   FROG: {
@@ -396,22 +396,67 @@ export function getCharactersBySide(side) {
   return side === 'cloak' ? CHARACTERS.cloaks : CHARACTERS.migos;
 }
 
-// Level configurations - ONE WAVE PER LEVEL for cleaner progression
+// Level configurations - Blackbird Breakfast Campaign (5 levels)
 export const LEVELS = [
-  { waves: 1, boss: true, enemySpeed: 1.0, enemyHealth: 1 },
-  { waves: 1, boss: true, enemySpeed: 1.2, enemyHealth: 2 },
-  { waves: 1, boss: true, enemySpeed: 1.4, enemyHealth: 2 },
-  { waves: 1, boss: true, enemySpeed: 1.6, enemyHealth: 3 },
-  { waves: 1, boss: true, enemySpeed: 2.0, enemyHealth: 3 }
+  {
+    waves: 1,
+    boss: true,
+    enemySpeed: 1.0,
+    enemyHealth: 1,
+    name: 'Early Bird Breakfast',
+    // Level 1: Only Fried Egg and Bacon (80% Egg, 20% Bacon early → 60% Egg, 40% Bacon later)
+    enemyTypes: ['basic', 'bacon'], // basic = Fried Egg
+    enemyWeights: [0.70, 0.30] // Balanced mix for the whole level
+  },
+  {
+    waves: 1,
+    boss: true,
+    enemySpeed: 1.2,
+    enemyHealth: 2,
+    name: 'Cafe Classics',
+    // Level 2: Cappuccino, Croissant, Egg(tanky) (50% Cap, 40% Croi, 10% Egg early → 35% Cap, 35% Croi, 30% Egg later)
+    enemyTypes: ['cappuccino', 'croissant', 'egg'],
+    enemyWeights: [0.40, 0.35, 0.25] // Balanced overall mix
+  },
+  {
+    waves: 1,
+    boss: true,
+    enemySpeed: 1.4,
+    enemyHealth: 2,
+    name: 'Coffee Rush Hour',
+    // Level 3: Coffee Pot (rows), Egg, Bacon, Bagel (40% Bacon, 25% Coffee Pot, 20% Egg, 15% Bagel)
+    enemyTypes: ['bacon', 'coffee_pot', 'egg', 'bagel'],
+    enemyWeights: [0.40, 0.25, 0.20, 0.15]
+  },
+  {
+    waves: 1,
+    boss: true,
+    enemySpeed: 1.6,
+    enemyHealth: 3,
+    name: 'Brunch Brigade',
+    // Level 4: Pancakes, Egg, Croissant, Coffee Pot (30% Pancakes, 25% Egg, 30% Croissant, 15% Coffee Pot)
+    enemyTypes: ['pancakes', 'egg', 'croissant', 'coffee_pot'],
+    enemyWeights: [0.30, 0.25, 0.30, 0.15]
+  },
+  {
+    waves: 1,
+    boss: true,
+    enemySpeed: 2.0,
+    enemyHealth: 3,
+    name: 'Cafe Chaos',
+    // Level 5: All breakfast enemies (20% Croi, 15% Cookie, 15% Coffee Pot, 20% Pancakes, 20% Egg, 10% Muffin)
+    enemyTypes: ['croissant', 'cookies', 'coffee_pot', 'pancakes', 'egg', 'muffin'],
+    enemyWeights: [0.20, 0.15, 0.15, 0.20, 0.20, 0.10]
+  }
 ];
 
-// Level visual styles
+// Level visual styles - Blackbird Breakfast Theme
 export const LEVEL_STYLES = [
-  { enemy: '#7fd0ff', bgTop: '#101a6a', bgBottom: '#03021b', name: 'Moonlit Roast', bulletColor: '#ff4b6a' },
-  { enemy: '#9ea9ff', bgTop: '#141c70', bgBottom: '#020225', name: 'Cold Brew Belt', bulletColor: '#ffb673' },
-  { enemy: '#7ff0c4', bgTop: '#102b45', bgBottom: '#020616', name: 'Espresso Eclipse', bulletColor: '#6df0ff' },
-  { enemy: '#ff96cf', bgTop: '#181448', bgBottom: '#020215', name: 'Cloakstorm Lane', bulletColor: '#c96dff' },
-  { enemy: '#b6ff7a', bgTop: '#102820', bgBottom: '#01050b', name: 'Bean Singularity', bulletColor: '#ffe38f' }
+  { enemy: '#ffe5b4', bgTop: '#3a2a1a', bgBottom: '#1a1410', name: 'Early Bird Breakfast', bulletColor: '#ffd700' },
+  { enemy: '#daa520', bgTop: '#2a1f15', bgBottom: '#15100a', name: 'Cafe Classics', bulletColor: '#ff8c42' },
+  { enemy: '#8b4513', bgTop: '#2f1f1f', bgBottom: '#150f0f', name: 'Coffee Rush Hour', bulletColor: '#7fd0ff' },
+  { enemy: '#f5deb3', bgTop: '#3a2f20', bgBottom: '#1a150f', name: 'Brunch Brigade', bulletColor: '#ff6b9d' },
+  { enemy: '#cd853f', bgTop: '#352015', bgBottom: '#1a100a', name: 'Cafe Chaos', bulletColor: '#b6ff7a' }
 ];
 
 // Enemy constants

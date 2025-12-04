@@ -23,6 +23,7 @@ export class Player {
     this.image.src = character.sprite;
     this.vx = 0;
     this.vy = 0;
+    this.facingRight = true; // Track sprite facing direction
   }
 
   update(deltaTime, input) {
@@ -48,6 +49,13 @@ export class Player {
     // Update position with scaled movement for smooth, slower feel
     this.x += this.vx * moveScale * deltaTime;
     this.y += this.vy * moveScale * deltaTime;
+
+    // Update facing direction based on horizontal movement
+    if (this.vx > 0) {
+      this.facingRight = true;
+    } else if (this.vx < 0) {
+      this.facingRight = false;
+    }
 
     // Generate particle trails when moving
     const isMoving = Math.abs(this.vx) > 0 || Math.abs(this.vy) > 0;
@@ -203,6 +211,13 @@ export class Player {
     if (this.specialActive) {
       ctx.shadowColor = this.character.particleColor || '#7fd0ff';
       ctx.shadowBlur = 20;
+    }
+
+    // Flip sprite horizontally when moving left
+    if (!this.facingRight) {
+      ctx.translate(this.x + this.width / 2, this.y);
+      ctx.scale(-1, 1);
+      ctx.translate(-this.x - this.width / 2, -this.y);
     }
 
     ctx.drawImage(

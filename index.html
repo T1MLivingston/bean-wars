@@ -942,6 +942,48 @@
       align-items:center;
       flex:1;
     }
+    .player-info-display{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      background:rgba(127,208,255,0.08);
+      border:1px solid rgba(127,208,255,0.25);
+      border-radius:8px;
+      padding:4px 8px;
+      flex-shrink:0;
+    }
+    .player-info-portrait{
+      width:32px;
+      height:32px;
+      border-radius:6px;
+      border:1px solid rgba(127,208,255,0.4);
+      overflow:hidden;
+      background:#d3d3d3;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .player-info-portrait img{
+      width:100%;
+      height:100%;
+      image-rendering:pixelated;
+    }
+    .player-info-text{
+      display:flex;
+      flex-direction:column;
+      gap:1px;
+    }
+    .player-info-name{
+      font-size:0.65rem;
+      color:var(--ink);
+      font-weight:600;
+      line-height:1.2;
+    }
+    .player-info-character{
+      font-size:0.55rem;
+      color:var(--muted);
+      line-height:1.2;
+    }
     .bean-counter{
       display:flex;
       flex-direction:column;
@@ -1022,6 +1064,7 @@
       pointer-events:none; /* let touches go to the base */
       background:#fff;
       display:flex; align-items:center; justify-content:center;
+      z-index:10; /* ensure logo stays above thumb */
     }
     .joystick-logo img{
       width:105%;
@@ -1548,6 +1591,16 @@
       <div id="special-hint" class="special-hint"></div>
 
       <div class="controls-row">
+        <!-- Left: Player Info -->
+        <div class="player-info-display">
+          <div class="player-info-portrait">
+            <img id="hud-player-portrait" alt="Pilot" />
+          </div>
+          <div class="player-info-text">
+            <div class="player-info-name" id="hud-player-name">Pilot</div>
+            <div class="player-info-character" id="hud-character-name">-</div>
+          </div>
+        </div>
         <!-- Center: Joystick with logo always visible -->
         <div class="joystick-wrap">
           <div id="joystick-base" class="joystick-base">

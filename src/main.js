@@ -557,6 +557,15 @@ class BeanWarsApp {
     const joystickThumb = document.getElementById('joystick-thumb');
     this.inputManager.setupJoystick(joystickBase, joystickThumb);
 
+    // Update player info HUD
+    const playerPortrait = document.getElementById('hud-player-portrait');
+    const playerName = document.getElementById('hud-player-name');
+    const characterName = document.getElementById('hud-character-name');
+
+    if (playerPortrait) playerPortrait.src = this.selectedCharacter.sprite;
+    if (playerName) playerName.textContent = this.playerName || 'Pilot';
+    if (characterName) characterName.textContent = this.selectedCharacter.displayName || this.selectedCharacter.name;
+
     // Create game engine
     this.gameEngine = new GameEngine(this.canvas, this.selectedCharacter);
 

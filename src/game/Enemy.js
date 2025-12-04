@@ -47,15 +47,47 @@ export class Enemy {
     this.phaseDelay = 4000; // For phaser
     this.zigzagDirection = 1; // For zigzag
     this.swoopeState = 'idle'; // For swooper
+    // For frog pattern
+    this.frogFanSequence = [1, 2, 3, 4, 4, 3, 2, 1]; // Number of bullets in fan spray
+    this.frogSequenceIndex = 0;
+    this.descendSpeed = 0.5; // Slow descent while moving side-to-side
   }
 
   update(deltaTime, player = null) {
     const dt = deltaTime || 16;
     this.behaviorTimer += dt;
     this.deltaTime = dt; // Store for use in update methods
+    this.phaseTimer += dt; // Increment phaseTimer for phaser behavior
 
-    // Simplified: All enemies use horizontal Space Invaders movement
-    this.updateHorizontalBounce();
+    // Use behavior-specific update methods
+    switch (this.behavior) {
+      case 'frog_pattern':
+        this.updateFrogPattern();
+        break;
+      case 'stationary':
+        this.updateStationary();
+        break;
+      case 'bomber':
+        this.updateBomber();
+        break;
+      case 'zigzag':
+        this.updateZigzag();
+        break;
+      case 'tank':
+        this.updateTank();
+        break;
+      case 'swooper':
+        this.updateSwooper(player);
+        break;
+      case 'phaser':
+        this.updatePhaser();
+        break;
+      case 'splitter':
+      case 'horizontal_bounce':
+      default:
+        this.updateHorizontalBounce();
+        break;
+    }
   }
 
   updateHorizontalBounce() {
@@ -139,6 +171,20 @@ export class Enemy {
     if (this.x <= this.width / 2 || this.x >= CANVAS_WIDTH - this.width / 2) {
       this.vx *= -1;
       this.zigzagDirection *= -1; // Change zigzag direction
+    }
+  }
+
+  updateFrogPattern() {
+    // Side-to-side movement while slowly descending
+    const moveScale = 0.0008;
+    this.x += this.vx * moveScale * this.deltaTime;
+
+    // Slow descent
+    this.y += this.descendSpeed;
+
+    // Bounce off walls
+    if (this.x <= this.width / 2 || this.x >= CANVAS_WIDTH - this.width / 2) {
+      this.vx *= -1;
     }
   }
 
@@ -241,6 +287,32 @@ export class Enemy {
 
     // Different firing patterns based on type
     switch (this.type) {
+      case 'frog':
+        // Sequential fan spray: 1, 2, 3, 4, 4, 3, 2, 1 bullets
+        const bulletCount = this.frogFanSequence[this.frogSequenceIndex];
+        this.frogSequenceIndex = (this.frogSequenceIndex + 1) % this.frogFanSequence.length;
+
+        const bullets = [];
+        const spreadAngle = Math.PI / 6; // 30-degree total spread
+
+        for (let i = 0; i < bulletCount; i++) {
+          // Calculate angle for this bullet in the fan
+          const angleOffset = bulletCount === 1
+            ? 0
+            : (i / (bulletCount - 1) - 0.5) * spreadAngle;
+
+          bullets.push({
+            x: this.x,
+            y: this.y + this.height / 2,
+            vx: Math.sin(angleOffset) * 1.5,
+            vy: Math.cos(angleOffset) * 2 + 1.5,
+            damage: 1,
+            friendly: false
+          });
+        }
+
+        return bullets;
+
       case 'bomber':
         // Drop 3 bombs in a spread
         return [

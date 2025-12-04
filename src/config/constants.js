@@ -38,8 +38,8 @@ export const SPECIAL_CHARGE_MAX = 12; // kills needed to charge
 export const SPECIAL_DURATION_DEFAULT = 5000; // ms
 export const SPECIAL_DURATION = 5000; // ms - default duration for special abilities
 
-// Enemy grid layout
-export const ENEMY_ROWS = 3;
+// Enemy grid layout (increased from 3 to 4 rows for more difficulty)
+export const ENEMY_ROWS = 4;
 export const ENEMY_COLS = 6;
 
 // Enemy type definitions with unique behaviors and sprites

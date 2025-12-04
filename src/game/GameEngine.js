@@ -504,7 +504,14 @@ export class GameEngine {
         this.player.addScore(BEAN_POINTS * beanMultiplier);
         break;
       case POWERUP_TYPES.HEART:
-        this.player.addLife();
+        // Frog passive ability: Double healing from hearts (2 hearts instead of 1)
+        const isFrog = this.player.character.displayName === 'Frog';
+        if (isFrog) {
+          this.player.addLife(); // First heart
+          this.player.addLife(); // Second heart (frog passive)
+        } else {
+          this.player.addLife(); // Normal: 1 heart
+        }
         break;
       case POWERUP_TYPES.SPECIAL:
         this.player.specialCharge = 100;

@@ -12,6 +12,7 @@ export class Player {
     this.lives = PLAYER_START_LIVES; // Start with 5 hearts
     this.score = 0;
     this.specialCharge = 0;
+    this.specialsBanked = 0; // Number of specials banked (0-3)
     this.specialActive = false;
     this.specialAbility = null; // Current active special ability instance
     this.specialStartTime = 0; // When the special was activated
@@ -57,16 +58,17 @@ export class Player {
       this.facingRight = false;
     }
 
-    // Generate particle trails when moving
+    // Generate particle trails when moving - fixed for consistent positioning
     const isMoving = Math.abs(this.vx) > 0 || Math.abs(this.vy) > 0;
     if (isMoving && this.gameEngine && this.gameEngine.particles) {
       // Create 2-3 trail particles with character-specific color
+      // Position trails consistently behind the character regardless of facing direction
       for (let i = 0; i < 3; i++) {
         const particle = {
-          x: this.x + (Math.random() - 0.5) * 10,
-          y: this.y + this.height / 2 + (Math.random() - 0.5) * 5,
-          vx: (Math.random() - 0.5) * 0.15 - this.vx * moveScale * 0.5,
-          vy: 0.15 + Math.random() * 0.1 + this.vy * moveScale * 0.5,
+          x: this.x + (Math.random() - 0.5) * 8, // Slightly tighter spread
+          y: this.y + this.height / 2 + (Math.random() - 0.5) * 4, // Behind/below character
+          vx: (Math.random() - 0.5) * 0.1, // Minimal horizontal drift
+          vy: 0.2 + Math.random() * 0.15, // Consistent downward trail
           life: 0.3 + Math.random() * 0.2,
           decay: 0.015 + Math.random() * 0.01,
           size: 2,
@@ -104,6 +106,11 @@ export class Player {
     // Charge special ability (reduced from 0.5 to 0.25 to make it harder to fill)
     if (this.specialCharge < 100 && !this.specialActive) {
       this.specialCharge += 0.25;
+      // Auto-bank when fully charged (up to 3 specials)
+      if (this.specialCharge >= 100 && this.specialsBanked < 3) {
+        this.specialsBanked++;
+        this.specialCharge = 0; // Reset and start charging next one
+      }
     }
 
     // Update active special ability
@@ -136,8 +143,9 @@ export class Player {
   }
 
   activateSpecial() {
-    if (this.specialCharge >= 100 && !this.specialActive) {
-      this.specialCharge = 0;
+    // Use banked special (must have at least 1 banked)
+    if (this.specialsBanked > 0 && !this.specialActive) {
+      this.specialsBanked--; // Use one banked special
       this.specialActive = true;
       this.specialStartTime = Date.now();
 
@@ -213,11 +221,12 @@ export class Player {
       ctx.shadowBlur = 20;
     }
 
-    // Flip sprite horizontally when moving left
+    // Flip sprite horizontally when moving left - fixed to flip around center
     if (!this.facingRight) {
-      ctx.translate(this.x + this.width / 2, this.y);
+      // Translate to sprite center, flip, then translate back
+      ctx.translate(this.x, this.y);
       ctx.scale(-1, 1);
-      ctx.translate(-this.x - this.width / 2, -this.y);
+      ctx.translate(-this.x, -this.y);
     }
 
     ctx.drawImage(

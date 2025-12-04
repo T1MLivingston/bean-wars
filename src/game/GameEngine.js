@@ -130,16 +130,17 @@ export class GameEngine {
     const startX = (CANVAS_WIDTH - (ENEMY_COLS - 1) * spacing) / 2;
     const startY = 60;
 
-    // Define enemy type pool based on level and wave
-    const enemyTypes = this.getEnemyTypesForLevel(this.level, this.wave);
+    // Use level-specific enemy types and weights if available, otherwise fallback to old system
+    const enemyTypes = levelConfig.enemyTypes || this.getEnemyTypesForLevel(this.level, this.wave);
+    const enemyWeights = levelConfig.enemyWeights;
 
     for (let row = 0; row < ENEMY_ROWS; row++) {
       for (let col = 0; col < ENEMY_COLS; col++) {
         const x = startX + col * spacing;
         const y = startY + row * spacing;
 
-        // Pick random enemy type from pool
-        const enemyType = enemyTypes[Math.floor(Math.random() * enemyTypes.length)];
+        // Pick enemy type based on weights (if provided) or random from pool
+        const enemyType = this.pickEnemyType(enemyTypes, enemyWeights);
         const enemy = new Enemy(x, y, enemyType, levelConfig.enemyHealth);
 
         // Apply level speed multiplier (only for moving enemies)
@@ -152,8 +153,27 @@ export class GameEngine {
     }
   }
 
+  pickEnemyType(types, weights) {
+    // If weights are provided, use weighted random selection
+    if (weights && weights.length === types.length) {
+      const totalWeight = weights.reduce((sum, w) => sum + w, 0);
+      let random = Math.random() * totalWeight;
+
+      for (let i = 0; i < types.length; i++) {
+        random -= weights[i];
+        if (random <= 0) {
+          return types[i];
+        }
+      }
+      return types[types.length - 1]; // Fallback to last type
+    }
+
+    // Otherwise, simple random selection
+    return types[Math.floor(Math.random() * types.length)];
+  }
+
   getEnemyTypesForLevel(level, wave) {
-    // Progressively introduce new enemy types as levels/waves increase
+    // Fallback: Progressively introduce new enemy types as levels/waves increase
     const types = ['basic', 'bacon']; // Start with fried eggs and bacon
 
     if (level >= 1 && wave >= 2) types.push('egg', 'bagel');

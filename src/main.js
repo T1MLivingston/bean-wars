@@ -566,6 +566,10 @@ class BeanWarsApp {
     if (playerName) playerName.textContent = this.playerName || 'Pilot';
     if (characterName) characterName.textContent = this.selectedCharacter.displayName || this.selectedCharacter.name;
 
+    // Update top-right character portrait (near menu button)
+    const topCharacterPortrait = document.getElementById('hud-top-character-portrait');
+    if (topCharacterPortrait) topCharacterPortrait.src = this.selectedCharacter.sprite;
+
     // Create game engine
     this.gameEngine = new GameEngine(this.canvas, this.selectedCharacter);
 
@@ -675,7 +679,7 @@ class BeanWarsApp {
 
     // Set player name from home screen
     const playerNameEl = document.getElementById('gameover-player-name');
-    if (playerNameEl) playerNameEl.textContent = this.playerName || 'Anonymous';
+    if (playerNameEl) playerNameEl.textContent = this.playerName || 'Pilot';
 
     // Set character name
     const charName = document.getElementById('gameover-character-name');
@@ -709,7 +713,7 @@ class BeanWarsApp {
 
     // Set player name from home screen
     const playerNameEl = document.getElementById('victory-player-name');
-    if (playerNameEl) playerNameEl.textContent = this.playerName || 'Anonymous';
+    if (playerNameEl) playerNameEl.textContent = this.playerName || 'Pilot';
 
     // Set character name
     const charName = document.getElementById('victory-character-name');
@@ -892,7 +896,7 @@ class BeanWarsApp {
       return `
         <tr class="${isTop ? 'leaderboard-top' : ''}">
           <td>${index + 1}</td>
-          <td>${score.player_name || 'Anonymous'}</td>
+          <td>${score.player_name || 'Pilot'}</td>
           <td>
             <div class="lb-pilot">
               <img src="${score.character_image || ''}" alt="" class="lb-avatar" onerror="this.style.display='none'">

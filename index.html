@@ -262,12 +262,32 @@
       image-rendering:pixelated;
       border-radius:8px;
       border:1px solid #0d1330;
+      flex-shrink:0;
+      transform:scale(1.1);
     }
     .marquee-top img {
       background: #d3d3d3;
     }
     .marquee-bottom img {
       background: #7fd0ff;
+    }
+
+    /* Scrolling animations - cloaks scroll left, migos scroll right */
+    #marquee-cloaks{
+      animation: scrollLeft 20s linear infinite;
+    }
+    #marquee-migos{
+      animation: scrollRight 20s linear infinite;
+    }
+
+    @keyframes scrollLeft {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    @keyframes scrollRight {
+      from { transform: translateX(-50%); }
+      to { transform: translateX(0); }
     }
 
     .view-on{
@@ -509,10 +529,12 @@
 
     .character-grid{
       display:flex;
-      flex-wrap:wrap;
+      flex-wrap:nowrap;
       justify-content:center;
-      gap:6px;
+      gap:5px;
       margin-top:6px;
+      overflow-x:auto;
+      padding:0 2px;
     }
     .char-card{
       background:rgba(9,15,42,0.96);
@@ -524,6 +546,7 @@
       align-items:center;
       cursor:pointer;
       transition:border 0.12s ease, box-shadow 0.12s ease, transform 0.08s ease;
+      flex-shrink:0;
     }
     .char-card:hover{
       box-shadow:0 0 0 1px rgba(127,208,255,0.3);
@@ -1404,34 +1427,22 @@
         <input id="home-player-name-input" type="text" maxlength="20" placeholder="Blackbird" />
       </div>
 
-      <!-- CONTROLS SECTION -->
-      <div class="home-controls">
-        <div class="home-controls-title">⌨️ Controls</div>
-        <div class="home-controls-grid">
-          <div class="home-controls-column">
-            <div class="home-controls-item">
-              <span class="home-controls-key">WASD</span>
-              <span>Move</span>
-            </div>
-            <div class="home-controls-item">
-              <span class="home-controls-key">E</span>
-              <span>Special</span>
-            </div>
+      <!-- PROMINENT CONTROLS SECTION -->
+      <div style="background:rgba(127,208,255,0.08);border:1px solid rgba(127,208,255,0.25);border-radius:12px;padding:12px 16px;margin:12px 0;text-align:center;">
+        <div style="font-size:0.78rem;font-weight:600;color:var(--accent);margin-bottom:8px;">⌨️ Controls</div>
+        <div style="display:flex;justify-content:center;gap:20px;flex-wrap:wrap;font-size:0.68rem;line-height:1.6;">
+          <div style="text-align:left;">
+            <div style="margin:3px 0;"><strong style="color:var(--gold);">Keyboard:</strong></div>
+            <div style="margin:2px 0;padding-left:8px;">Move: WASD / Arrow Keys</div>
+            <div style="margin:2px 0;padding-left:8px;">Shoot: SPACE</div>
+            <div style="margin:2px 0;padding-left:8px;">Special: E</div>
           </div>
-          <div class="home-controls-column">
-            <div class="home-controls-item">
-              <span class="home-controls-key">↑↓←→</span>
-              <span>Move</span>
-            </div>
-            <div class="home-controls-item">
-              <span class="home-controls-key">SPACE</span>
-              <span>Fire</span>
-            </div>
+          <div style="text-align:left;">
+            <div style="margin:3px 0;"><strong style="color:var(--gold);">Gamepad/Touch:</strong></div>
+            <div style="margin:2px 0;padding-left:8px;">Move: Joystick / Left Stick</div>
+            <div style="margin:2px 0;padding-left:8px;">Shoot: Auto-fires</div>
+            <div style="margin:2px 0;padding-left:8px;">Special: Double-tap Joystick</div>
           </div>
-        </div>
-        <div class="home-controls-gamepad">
-          <div class="home-controls-gamepad-title">🎮 Touch/Gamepad</div>
-          <div class="home-controls-gamepad-text">Joystick to move · Auto-fires · Double-tap for special</div>
         </div>
       </div>
 
@@ -1440,6 +1451,13 @@
 
       <div class="marquee marquee-top">
         <div class="marquee-track" id="marquee-cloaks">
+          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e3333bf67710ef8d0_c_151.png" alt="Cloak 151">
+          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ee1e3bdf8eb1d3d97_c_7130.png" alt="Cloak 7130">
+          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e962d34eb4472da90_c_11292.png" alt="Cloak 11292">
+          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e0afc9c0f75ff097c_c_16564.png" alt="Cloak 16564">
+          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24eea51a7384061698b_c_19431.png" alt="Cloak 19431">
+          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ee3a8c903c6bf3ab0_c_1887.png" alt="Cloak 1887">
+          <!-- Duplicate for seamless loop -->
           <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e3333bf67710ef8d0_c_151.png" alt="Cloak 151">
           <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ee1e3bdf8eb1d3d97_c_7130.png" alt="Cloak 7130">
           <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e962d34eb4472da90_c_11292.png" alt="Cloak 11292">
@@ -1460,6 +1478,13 @@
 
       <div class="marquee marquee-bottom">
         <div class="marquee-track" id="marquee-migos">
+          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e7e99d28670266a13_N_2818.png" alt="Migo 2818">
+          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24eafcfe74681d63ca1_n_6672.png" alt="Migo 6672">
+          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e19872724aa3ba4ad_N_9770.png" alt="Migo 9770">
+          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ee043e99baed366a1_n_17763.png" alt="Migo 17763">
+          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ec00212b1b303ce07_N_19130.png" alt="Migo 19130">
+          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24edcb42d79f6aef702_n_2869.png" alt="Migo 2869">
+          <!-- Duplicate for seamless loop -->
           <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e7e99d28670266a13_N_2818.png" alt="Migo 2818">
           <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24eafcfe74681d63ca1_n_6672.png" alt="Migo 6672">
           <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e19872724aa3ba4ad_N_9770.png" alt="Migo 9770">
@@ -1567,16 +1592,21 @@
         <div class="hud-center">
           Level <span id="hud-level">1</span>
         </div>
-        <div class="hud-right">
+        <div class="hud-right" style="display:flex;align-items:center;gap:4px;">
+          <!-- Character square near menu button -->
+          <div style="width:28px;height:28px;border-radius:6px;border:1px solid rgba(127,208,255,0.4);overflow:hidden;background:#d3d3d3;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <img id="hud-top-character-portrait" style="width:100%;height:100%;image-rendering:pixelated;" alt="Character" />
+          </div>
           <button id="btn-menu" class="hud-icon-btn" type="button">Menu</button>
           <button id="btn-mute-game" class="hud-icon-btn" type="button">🔊</button>
         </div>
       </div>
 
-      <div class="special-meter-top">
+      <!-- Pilot/Sky/Special Indicator with enhanced ready state -->
+      <div class="special-meter-top" id="special-meter-container" style="position:relative;">
         <div class="special-meter-label">
-          <span>Special</span>
-          <span class="special-meter-status" id="hud-special-status">Charging</span>
+          <span>🎯 Special</span>
+          <span class="special-meter-status" id="hud-special-status" style="transition:all 0.3s ease;">Charging</span>
         </div>
         <div class="special-meter-horizontal">
           <div class="special-meter-horizontal-fill" id="special-meter-horizontal-fill"></div>
@@ -1617,28 +1647,30 @@
         <div class="overlay-inner">
           <h3 id="pause-title">Paused</h3>
           <div id="pause-menu-panel">
-            <p>Game is paused. Adjust settings or view info, then resume.</p>
-            <div class="overlay-buttons">
-              <button id="btn-resume" type="button" style="flex:1;">Resume</button>
-              <button id="btn-menu-key" class="ghost-btn" type="button" style="flex:1;">Key / controls</button>
+            <!-- Key Controls always visible at top -->
+            <div style="background:rgba(127,208,255,0.08);border:1px solid rgba(127,208,255,0.2);border-radius:10px;padding:10px;margin-bottom:12px;">
+              <div style="font-size:0.72rem;font-weight:600;color:var(--accent);margin-bottom:6px;text-align:center;">⌨️ Controls</div>
+              <div style="font-size:0.68rem;line-height:1.5;">
+                <div style="margin:3px 0;"><strong style="color:var(--gold);">Move:</strong> WASD / Arrow Keys / Joystick</div>
+                <div style="margin:3px 0;"><strong style="color:var(--gold);">Fire:</strong> SPACE / Auto-fires</div>
+                <div style="margin:3px 0;"><strong style="color:var(--gold);">Special:</strong> E / Double-tap Joystick</div>
+                <div style="margin:6px 0 3px;font-size:0.65rem;opacity:0.8;">
+                  <span style="color:#7fd0ff;">●</span> Beans = +20 pts ·
+                  <span style="color:#ff6b9d;">♥</span> Hearts = +1 life
+                </div>
+              </div>
             </div>
-            <div class="overlay-buttons">
-              <button id="btn-menu-mute" type="button" style="flex:1;">Toggle sound</button>
-              <button id="btn-exit-to-menu" class="ghost-btn" type="button" style="flex:1;">Exit to menu</button>
-            </div>
-            <p class="pause-tipjar-note">
+
+            <!-- Large pill primary buttons -->
+            <button id="btn-resume" type="button" style="width:100%;padding:12px;margin-bottom:8px;border-radius:25px;font-size:0.85rem;font-weight:600;">Resume</button>
+            <button id="btn-exit-to-menu" class="ghost-btn" type="button" style="width:100%;padding:12px;margin-bottom:12px;border-radius:25px;font-size:0.85rem;font-weight:600;">Exit to Main Menu</button>
+
+            <!-- Smaller toggle sound control -->
+            <button id="btn-menu-mute" type="button" style="width:100%;padding:8px;font-size:0.72rem;border-radius:20px;background:rgba(127,208,255,0.1);border:1px solid rgba(127,208,255,0.3);">Toggle Sound</button>
+
+            <p class="pause-tipjar-note" style="margin-top:12px;">
               Tip jar · cloaksvmigos.eth — any tip is appreciated; tips of <strong>0.1Ξ+</strong> can unlock adding your Cloak or Migo as a playable character.
             </p>
-          </div>
-          <div id="pause-key-panel" class="hidden">
-            <h4>Power-up key</h4>
-            <div id="powerup-key">
-              <span class="key-item">Beans = +20 pts</span>
-              <span class="key-item">Heart = +1 life</span>
-            </div>
-            <div class="overlay-buttons">
-              <button id="btn-key-back" type="button" style="flex:1;">Back to menu</button>
-            </div>
           </div>
         </div>
       </div>
@@ -1768,9 +1800,9 @@
   <!-- Email Modal Overlay -->
   <div id="email-modal-overlay" class="overlay">
     <div class="overlay-inner">
-      <h3 style="margin-top:0;margin-bottom:6px;font-size:0.95rem;">Record score to leaderboard</h3>
+      <h3 style="margin-top:0;margin-bottom:6px;font-size:0.95rem;">☕ Record Score & Win Free Coffee</h3>
       <p style="font-size:0.74rem;margin-bottom:8px;color:var(--muted);">
-        Add your email to enter weekly prize drawings (optional but required for prizes).
+        Enter your email to join the leaderboard and be eligible to win free coffee at Blackbird Café!
       </p>
       <div class="go-form">
         <label for="email-modal-input" style="color:var(--gold);font-weight:600;font-size:0.72rem;">Email (optional)</label>

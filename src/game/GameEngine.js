@@ -530,9 +530,21 @@ export class GameEngine {
     );
   }
 
+  getBackgroundColor() {
+    // Subtle color tints per level for visual variety
+    const colors = [
+      '#1a0820', // Level 1: Purple tint
+      '#08201a', // Level 2: Greenish tint
+      '#0a1420', // Level 3: Blue tint
+      '#1a1408', // Level 4: Warm/amber tint
+      '#14081a', // Level 5+: Deep purple tint
+    ];
+    return colors[Math.min(this.level - 1, colors.length - 1)];
+  }
+
   render() {
-    // Clear canvas
-    this.ctx.fillStyle = '#020314';
+    // Clear canvas with level-specific background color
+    this.ctx.fillStyle = this.getBackgroundColor();
     this.ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
     // Render scrolling space background

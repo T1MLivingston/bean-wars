@@ -6,8 +6,8 @@ export class Player {
     this.character = character;
     this.x = x;
     this.y = y;
-    this.width = 35; // Increased by 10% from 32
-    this.height = 35; // Increased by 10% from 32
+    this.width = 39; // Increased by additional 10% (35 → 38.5 → 39)
+    this.height = 39; // Increased by additional 10% (35 → 38.5 → 39)
     this.speed = character.speed || PLAYER_SPEED;
     this.lives = PLAYER_START_LIVES; // Start with 5 hearts
     this.score = 0;

@@ -250,13 +250,36 @@ class BeanWarsApp {
   }
 
   setupEventListeners() {
-    // Home screen
+    // Home screen - name validation
+    const nameInput = document.getElementById('home-player-name-input');
+    const cloaksBtn = document.getElementById('btn-home-cloaks');
+    const migosBtn = document.getElementById('btn-home-migos');
+    const nameError = document.getElementById('name-error');
+
+    if (nameInput) {
+      nameInput.addEventListener('input', (e) => {
+        const name = e.target.value.trim();
+        const isValid = name.length > 0;
+
+        // Enable/disable buttons based on name validity
+        if (cloaksBtn) cloaksBtn.disabled = !isValid;
+        if (migosBtn) migosBtn.disabled = !isValid;
+
+        // Hide error message when typing
+        if (nameError) nameError.style.display = 'none';
+      });
+    }
+
     document.getElementById('btn-home-cloaks')?.addEventListener('click', () => {
-      this.selectSide('cloak');
+      if (this.validateName()) {
+        this.selectSide('cloak');
+      }
     });
 
     document.getElementById('btn-home-migos')?.addEventListener('click', () => {
-      this.selectSide('migo');
+      if (this.validateName()) {
+        this.selectSide('migo');
+      }
     });
 
     document.getElementById('btn-view-leaderboard')?.addEventListener('click', () => {
@@ -393,6 +416,19 @@ class BeanWarsApp {
 
     animateMarquee('marquee-cloaks', 0.5);
     animateMarquee('marquee-migos', 0.5);
+  }
+
+  validateName() {
+    const nameInput = document.getElementById('home-player-name-input');
+    const nameError = document.getElementById('name-error');
+    const name = nameInput?.value.trim() || '';
+
+    if (name.length === 0) {
+      if (nameError) nameError.style.display = 'block';
+      return false;
+    }
+
+    return true;
   }
 
   selectSide(side) {
@@ -649,6 +685,18 @@ class BeanWarsApp {
     if (specialBtn) {
       specialBtn.disabled = player.specialsBanked === 0 || player.specialActive;
     }
+
+    // Update special charge dots
+    for (let i = 1; i <= 3; i++) {
+      const dot = document.getElementById(`charge-dot-${i}`);
+      if (dot) {
+        if (i <= player.specialsBanked) {
+          dot.classList.add('filled');
+        } else {
+          dot.classList.remove('filled');
+        }
+      }
+    }
   }
 
   stopGameLoop() {
@@ -701,11 +749,11 @@ class BeanWarsApp {
 
     // Set player name from home screen
     const playerNameEl = document.getElementById('gameover-player-name');
-    if (playerNameEl) playerNameEl.textContent = this.playerName || 'Pilot';
+    if (playerNameEl) playerNameEl.textContent = this.playerName || 'Player';
 
-    // Set character name
+    // Set character name with "Playing as:" prefix
     const charName = document.getElementById('gameover-character-name');
-    if (charName) charName.textContent = this.selectedCharacter.displayName || this.selectedCharacter.name;
+    if (charName) charName.textContent = `Playing as: ${this.selectedCharacter.displayName || this.selectedCharacter.name}`;
 
     // Set side label (for "Cloaks: 1234" or "Migos: 1234" format)
     const sideLabel = document.getElementById('gameover-side-label');
@@ -735,11 +783,11 @@ class BeanWarsApp {
 
     // Set player name from home screen
     const playerNameEl = document.getElementById('victory-player-name');
-    if (playerNameEl) playerNameEl.textContent = this.playerName || 'Pilot';
+    if (playerNameEl) playerNameEl.textContent = this.playerName || 'Player';
 
-    // Set character name
+    // Set character name with "Playing as:" prefix
     const charName = document.getElementById('victory-character-name');
-    if (charName) charName.textContent = this.selectedCharacter.displayName || this.selectedCharacter.name;
+    if (charName) charName.textContent = `Playing as: ${this.selectedCharacter.displayName || this.selectedCharacter.name}`;
 
     // Set side label (for "Cloaks: 1234" or "Migos: 1234" format)
     const sideLabel = document.getElementById('victory-side-label');

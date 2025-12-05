@@ -712,6 +712,7 @@ export class Boss extends Enemy {
         vy: bulletSpeed,
         damage: 1,
         friendly: false,
+        isBossProjectile: true,
         sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
         color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
       },
@@ -722,6 +723,7 @@ export class Boss extends Enemy {
         vy: bulletSpeed + 1,
         damage: 1,
         friendly: false,
+        isBossProjectile: true,
         sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
         color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
       },
@@ -732,6 +734,7 @@ export class Boss extends Enemy {
         vy: bulletSpeed,
         damage: 1,
         friendly: false,
+        isBossProjectile: true,
         sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
         color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
       }
@@ -747,6 +750,7 @@ export class Boss extends Enemy {
         vy: bulletSpeed,
         damage: 1,
         friendly: false,
+        isBossProjectile: true,
         sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
         color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
       },
@@ -757,6 +761,7 @@ export class Boss extends Enemy {
         vy: bulletSpeed,
         damage: 1,
         friendly: false,
+        isBossProjectile: true,
         sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
         color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
       },
@@ -767,6 +772,7 @@ export class Boss extends Enemy {
         vy: bulletSpeed + 1,
         damage: 1,
         friendly: false,
+        isBossProjectile: true,
         sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
         color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
       },
@@ -777,6 +783,7 @@ export class Boss extends Enemy {
         vy: bulletSpeed,
         damage: 1,
         friendly: false,
+        isBossProjectile: true,
         sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
         color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
       },
@@ -787,6 +794,7 @@ export class Boss extends Enemy {
         vy: bulletSpeed,
         damage: 1,
         friendly: false,
+        isBossProjectile: true,
         sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
         color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
       }
@@ -811,6 +819,7 @@ export class Boss extends Enemy {
         vy: vy,
         damage: 1,
         friendly: false,
+        isBossProjectile: true,
         sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
         color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
       }
@@ -833,6 +842,7 @@ export class Boss extends Enemy {
         vy: Math.sin(a) * speed + bulletSpeed * 0.3,
         damage: 1,
         friendly: false,
+        isBossProjectile: true,
         sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
         color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
       });
@@ -862,6 +872,7 @@ export class Boss extends Enemy {
         vy: Math.sin(a) * speed + bulletSpeed * 0.4,
         damage: 1,
         friendly: false,
+        isBossProjectile: true,
         sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
         color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
       });
@@ -892,6 +903,7 @@ export class Boss extends Enemy {
         vy: Math.sin(angle) * speed,
         damage: 1,
         friendly: false,
+        isBossProjectile: true,
         sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
         color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
       });

@@ -784,6 +784,13 @@ class BeanWarsApp {
     const charImg = document.getElementById('gameover-character-img');
     if (charImg) charImg.setAttribute('src', this.selectedCharacter.sprite);
 
+    // Set avatar background color based on side (tint the div, not the border)
+    const portraitDiv = charImg?.parentElement;
+    if (portraitDiv) {
+      const sideColor = this.selectedCharacter.side === 'cloak' ? '#5b6170' : '#79a4f9';
+      portraitDiv.style.backgroundColor = sideColor;
+    }
+
     // Set player name from home screen
     const playerNameEl = document.getElementById('gameover-player-name');
     if (playerNameEl) playerNameEl.textContent = this.playerName || 'Player';
@@ -817,6 +824,13 @@ class BeanWarsApp {
 
     const charImg = document.getElementById('victory-character-img');
     if (charImg) charImg.setAttribute('src', this.selectedCharacter.sprite);
+
+    // Set avatar background color based on side (tint the div, not the border)
+    const portraitDiv = charImg?.parentElement;
+    if (portraitDiv) {
+      const sideColor = this.selectedCharacter.side === 'cloak' ? '#5b6170' : '#79a4f9';
+      portraitDiv.style.backgroundColor = sideColor;
+    }
 
     // Set player name from home screen
     const playerNameEl = document.getElementById('victory-player-name');
@@ -1015,8 +1029,8 @@ class BeanWarsApp {
       score.player_name && score.character_image
     );
 
-    // Limit to 9 rows, add side-colored backgrounds
-    tbody.innerHTML = validScores.slice(0, 9).map((score, index) => {
+    // Limit to 8 rows, add side-colored backgrounds
+    tbody.innerHTML = validScores.slice(0, 8).map((score, index) => {
       const isTop = index < 3;
       const sideColor = score.side === 'cloak' ? '#5b6170' : '#79a4f9';
       const runTime = leaderboardManager.formatTime(score.run_time || 0);
@@ -1031,7 +1045,6 @@ class BeanWarsApp {
             </div>
           </td>
           <td><strong>${score.player_name || 'Pilot'}</strong></td>
-          <td>${score.side === 'cloak' ? 'Cloaks' : 'Migos'}</td>
           <td>${runTime}</td>
           <td><strong>${score.score}</strong></td>
         </tr>

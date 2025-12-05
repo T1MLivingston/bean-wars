@@ -86,7 +86,7 @@ export const ENEMY_TYPES = {
     speed: 1.2,
     fireRate: 7000,
     points: 150,
-    behavior: 'zigzag'
+    behavior: 'horizontal_bounce' // Changed from zigzag to horizontal movement
   },
   CAPPUCCINO: {
     id: 'cappuccino',
@@ -138,10 +138,10 @@ export const ENEMY_TYPES = {
     sprite: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692abd3b2b54d6b1e90b9a95_coffee_pot.png',
     color: '#2f4f4f',
     health: 3, // Updated: reduced from 5 per breakfast spec
-    speed: 0,
+    speed: 1.0, // Changed from 0 to enable horizontal movement
     fireRate: 5500,
     points: 280,
-    behavior: 'phaser'
+    behavior: 'horizontal_bounce' // Changed from phaser to horizontal movement
   },
   PANCAKES: {
     id: 'pancakes',

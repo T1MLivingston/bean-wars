@@ -542,8 +542,7 @@ class BeanWarsApp {
       card.style.webkitTapHighlightColor = 'transparent';
       card.style.userSelect = 'none';
       card.style.webkitUserSelect = 'none';
-      card.style.minHeight = '100px'; // Ensure adequate tap target size
-      card.style.minWidth = '70px';
+      // Grid layout with CSS handles sizing for compact, consistent cards
 
       list.appendChild(card);
     });

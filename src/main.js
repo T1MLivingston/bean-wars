@@ -392,6 +392,10 @@ class BeanWarsApp {
       this.showScreen('home');
     });
 
+    addClickAndTouch('btn-victory-visit-cafe', () => {
+      // Opens in new tab via onclick in HTML
+    });
+
     // Leaderboard
     addClickAndTouch('btn-leaderboard-play', () => {
       this.showScreen('home');
@@ -1057,8 +1061,8 @@ class BeanWarsApp {
       score.player_name && score.character_image
     );
 
-    // Limit to 8 rows, add side-colored backgrounds
-    tbody.innerHTML = validScores.slice(0, 8).map((score, index) => {
+    // Limit to top 10 rows, add side-colored backgrounds
+    tbody.innerHTML = validScores.slice(0, 10).map((score, index) => {
       const isTop = index < 3;
       const sideColor = score.side === 'cloak' ? '#5b6170' : '#79a4f9';
       const runTime = leaderboardManager.formatTime(score.run_time || 0);

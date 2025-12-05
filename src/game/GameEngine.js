@@ -392,13 +392,20 @@ export class GameEngine {
 
       // Check if enemy reached bottom of screen
       if (enemy.y + enemy.height / 2 > CANVAS_HEIGHT - 80) {
-        this.player.takeDamage();
-        this.enemies.splice(i, 1);
-        audioManager.hit();
+        // Bosses don't die at bottom - reposition them back to top
+        if (enemy.type === 'boss') {
+          enemy.y = -enemy.height;
+          enemy.x = Math.random() * (CANVAS_WIDTH - 100) + 50;
+        } else {
+          // Regular enemies: deal damage and remove
+          this.player.takeDamage();
+          this.enemies.splice(i, 1);
+          audioManager.hit();
 
-        // Check for game over
-        if (this.player.lives <= 0) {
-          this.gameOver();
+          // Check for game over
+          if (this.player.lives <= 0) {
+            this.gameOver();
+          }
         }
       }
     }

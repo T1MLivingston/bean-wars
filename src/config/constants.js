@@ -29,7 +29,7 @@ export const POWERUP_TYPES = {
   SPECIAL: 'special' // instant special charge
 };
 
-export const POWERUP_SPAWN_CHANCE = 0.3;
+export const POWERUP_SPAWN_CHANCE = 0.24; // Reduced by ~20% from 0.3
 export const POWERUP_FALL_SPEED = 60;
 export const BEAN_POINTS = 20;
 
@@ -105,10 +105,10 @@ export const ENEMY_TYPES = {
     sprite: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692abf2e3d052fbcb107c745_cookie.png',
     color: '#cd853f',
     health: 1, // Updated: tiny fodder per breakfast spec
-    speed: 0.8,
+    speed: 1.0, // Changed to normalize movement
     fireRate: 8000,
     points: 80,
-    behavior: 'bomber'
+    behavior: 'horizontal_bounce' // Changed from bomber to Space Invaders movement
   },
   MUFFIN: {
     id: 'muffin',
@@ -116,10 +116,10 @@ export const ENEMY_TYPES = {
     sprite: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692abeb7d31f195460f25084_muffin.png',
     color: '#a0522d',
     health: 3, // Updated: reduced from 4 per breakfast spec
-    speed: 0.4,
+    speed: 1.0, // Changed to normalize movement
     fireRate: 8000,
     points: 250,
-    behavior: 'tank'
+    behavior: 'horizontal_bounce' // Changed from tank to Space Invaders movement
   },
   CROISSANT: {
     id: 'croissant',

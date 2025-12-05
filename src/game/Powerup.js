@@ -5,8 +5,17 @@ export class Powerup {
     this.x = x;
     this.y = y;
     this.type = type;
-    this.width = 24;
-    this.height = 24;
+
+    // Varying sizes for coffee beans (small to large)
+    if (type === POWERUP_TYPES.BEAN) {
+      const sizeVariation = 0.7 + Math.random() * 0.6; // 0.7 to 1.3 multiplier
+      this.width = 24 * sizeVariation;
+      this.height = 24 * sizeVariation;
+    } else {
+      this.width = 24;
+      this.height = 24;
+    }
+
     this.vy = POWERUP_FALL_SPEED;
     this.createdAt = Date.now(); // For pulsing animation
 
@@ -55,6 +64,22 @@ export class Powerup {
       // Subtle glow effect
       ctx.shadowColor = '#ff6b9d';
       ctx.shadowBlur = 8 * pulse; // Pulsing glow
+    }
+
+    // Pulsing animation for coffee beans
+    if (this.type === POWERUP_TYPES.BEAN) {
+      const time = Date.now() - this.createdAt;
+      const pulse = Math.sin(time / 300) * 0.12 + 1; // Slightly slower, oscillates between 0.88 and 1.12
+      const scale = pulse;
+
+      // Translate to center, scale, translate back
+      ctx.translate(this.x, this.y);
+      ctx.scale(scale, scale);
+      ctx.translate(-this.x, -this.y);
+
+      // Subtle golden glow effect
+      ctx.shadowColor = '#ffb84d';
+      ctx.shadowBlur = 6 * pulse; // Pulsing glow
     }
 
     // Draw sprite image with pixelated rendering

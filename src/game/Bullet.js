@@ -18,9 +18,21 @@ export class Bullet {
     this.vy = config.vy;
     this.damage = config.damage || 1;
     this.friendly = config.friendly;
-    // Bullet sizes: player bullets +5% (13→14), enemy bullets reduced (8→6) for fairness
-    this.width = config.friendly ? 14 : 6;
-    this.height = config.friendly ? 14 : 6;
+
+    // Bullet sizes: Allow custom sizes for boss projectiles
+    // Boss projectiles are larger and more visible (11px vs 6px regular enemy)
+    if (config.width && config.height) {
+      this.width = config.width;
+      this.height = config.height;
+    } else if (config.isBossProjectile) {
+      this.width = 11;
+      this.height = 11;
+    } else {
+      // Default sizes: player bullets 14px, enemy bullets 6px
+      this.width = config.friendly ? 14 : 6;
+      this.height = config.friendly ? 14 : 6;
+    }
+
     this.color = config.color || (config.friendly ? '#7fd0ff' : '#ff4b6a');
 
     // Character-specific projectile sprite (for player and boss bullets)

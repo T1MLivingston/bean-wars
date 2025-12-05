@@ -607,7 +607,7 @@ export class GameEngine {
 
   calculateBossSeparation(boss, bossIndex) {
     // Calculate repulsion force from other bosses to prevent overlapping
-    const MIN_DISTANCE = 180; // Increased minimum distance to prevent overlap
+    const MIN_DISTANCE = 220; // Increased to ensure bosses never get very close
     let separationX = 0;
     let separationY = 0;
 
@@ -622,8 +622,8 @@ export class GameEngine {
 
       // If bosses are too close, apply repulsion force
       if (distance < MIN_DISTANCE && distance > 0) {
-        // Stronger repulsion when closer - squared for more aggressive separation
-        const strength = Math.pow((MIN_DISTANCE - distance) / MIN_DISTANCE, 1.5);
+        // Very strong repulsion when closer - squared for aggressive separation
+        const strength = Math.pow((MIN_DISTANCE - distance) / MIN_DISTANCE, 2.0);
         const normalizedDx = dx / distance;
         const normalizedDy = dy / distance;
         separationX += normalizedDx * strength;

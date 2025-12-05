@@ -48,6 +48,10 @@ export class GameEngine {
     // Beeple final boss tracking
     this.beepleSpawned = false;
 
+    // Boss faction selection tracking
+    this.usedBosses = []; // Track which bosses have been used
+    this.availableBosses = []; // Pool of available bosses from opposite faction
+
     // Initialize scrolling space background
     this.stars = [];
     this.initializeStars();
@@ -189,13 +193,66 @@ export class GameEngine {
     const playerSide = this.character.side;
     const oppositeFaction = this.getOppositeFaction(playerSide);
 
-    // Select random character from opposite faction
-    const bossCharacter = oppositeFaction[Math.floor(Math.random() * oppositeFaction.length)];
+    // Initialize available bosses pool on first boss level
+    if (this.availableBosses.length === 0) {
+      this.availableBosses = [...oppositeFaction]; // Copy all 6 bosses from opposite faction
+    }
+
+    // Level 5: Spawn 2 bosses simultaneously (final dual-boss level)
+    if (this.level === 5) {
+      this.spawnDualBoss(oppositeFaction);
+      return;
+    }
+
+    // Levels 1-4: Spawn single boss
+    // Select a boss we haven't used yet
+    const bossIndex = Math.floor(Math.random() * this.availableBosses.length);
+    const bossCharacter = this.availableBosses[bossIndex];
+
+    // Remove from available pool and add to used
+    this.availableBosses.splice(bossIndex, 1);
+    this.usedBosses.push(bossCharacter);
+
+    // If we've used all bosses, refresh the pool (shouldn't happen with 5 levels and 6 bosses)
+    if (this.availableBosses.length === 0) {
+      this.availableBosses = [...oppositeFaction];
+      this.usedBosses = [];
+    }
 
     const boss = new Boss(CANVAS_WIDTH / 2, 80, this.level, bossCharacter);
     this.enemies.push(boss);
-    this.showLevelBanner(`Boss Wave!`);
+    this.showLevelBanner(`Level ${this.level} - Boss Wave!`);
     audioManager.playMusic('boss'); // Play boss music
+    audioManager.levelComplete();
+  }
+
+  spawnDualBoss(oppositeFaction) {
+    // Level 5: Spawn 2 bosses at once
+    // Select 2 different bosses from the available pool
+    const boss1Index = Math.floor(Math.random() * this.availableBosses.length);
+    const boss1Character = this.availableBosses[boss1Index];
+
+    // Remove first boss from pool
+    this.availableBosses.splice(boss1Index, 1);
+
+    // Select second boss from remaining pool
+    const boss2Index = Math.floor(Math.random() * this.availableBosses.length);
+    const boss2Character = this.availableBosses[boss2Index];
+
+    // Create two bosses positioned left and right
+    const boss1 = new Boss(CANVAS_WIDTH / 3, 80, this.level, boss1Character);
+    const boss2 = new Boss((CANVAS_WIDTH * 2) / 3, 80, this.level, boss2Character);
+
+    // Slightly reduce HP for dual boss fight to keep it challenging but fair
+    boss1.health = Math.floor(boss1.health * 0.75);
+    boss1.maxHealth = boss1.health;
+    boss2.health = Math.floor(boss2.health * 0.75);
+    boss2.maxHealth = boss2.health;
+
+    this.enemies.push(boss1);
+    this.enemies.push(boss2);
+    this.showLevelBanner(`Level ${this.level} - DUAL BOSS!`);
+    audioManager.playMusic('boss');
     audioManager.levelComplete();
   }
 

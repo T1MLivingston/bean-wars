@@ -906,9 +906,15 @@ class BeanWarsApp {
     const emailInput = document.getElementById(emailInputId);
     const email = emailInput?.value.trim() || '';
 
-    // Validate email if provided
-    if (email && !this.isValidEmail(email)) {
-      alert('Please enter a valid email address or leave blank to continue.');
+    // Email is REQUIRED to record score
+    if (!email) {
+      alert('Please enter your email address to record your score to the leaderboard.');
+      return;
+    }
+
+    // Validate email format
+    if (!this.isValidEmail(email)) {
+      alert('Please enter a valid email address.');
       return;
     }
 
@@ -1009,8 +1015,8 @@ class BeanWarsApp {
       score.player_name && score.character_image
     );
 
-    // Limit to 10 rows, add side-colored backgrounds
-    tbody.innerHTML = validScores.slice(0, 10).map((score, index) => {
+    // Limit to 9 rows, add side-colored backgrounds
+    tbody.innerHTML = validScores.slice(0, 9).map((score, index) => {
       const isTop = index < 3;
       const sideColor = score.side === 'cloak' ? '#5b6170' : '#79a4f9';
       const runTime = leaderboardManager.formatTime(score.run_time || 0);

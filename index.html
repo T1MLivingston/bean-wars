@@ -341,8 +341,8 @@
     }
 
     @keyframes scrollRight {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(50%); }
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0); }
     }
 
     .view-on{
@@ -1900,7 +1900,7 @@
             </div>
 
             <!-- Smaller toggle sound control -->
-            <button id="btn-menu-mute" type="button" style="width:100%;padding:8px;font-size:0.72rem;border-radius:20px;background:rgba(127,208,255,0.1);border:1px solid rgba(127,208,255,0.3);">Toggle Sound</button>
+            <button id="btn-menu-mute" type="button" style="width:100%;padding:8px;font-size:0.72rem;border-radius:20px;background:rgba(127,208,255,0.1);border:1px solid rgba(127,208,255,0.3);color:#ffffff;">Toggle Sound</button>
 
             <p class="pause-tipjar-note" style="margin-top:12px;">
               Tip jar · cloaksvmigos.eth — Any tip is appreciated.
@@ -1944,8 +1944,8 @@
 
       <!-- Email input for prize eligibility -->
       <div style="margin-bottom:12px;">
-        <label for="gameover-email-input" style="font-size:0.7rem;color:var(--gold);font-weight:600;display:block;margin-bottom:4px;">Email (optional)</label>
-        <input id="gameover-email-input" type="email" placeholder="your.email@example.com" style="width:100%;padding:8px 12px;font-size:0.75rem;border-radius:8px;border:1px solid rgba(127,208,255,0.3);background:rgba(127,208,255,0.05);color:var(--ink);font-family:inherit;" />
+        <label for="gameover-email-input" style="font-size:0.7rem;color:var(--gold);font-weight:600;display:block;margin-bottom:4px;">Enter email to record score</label>
+        <input id="gameover-email-input" type="email" placeholder="your.email@example.com" required style="width:100%;padding:8px 12px;font-size:0.75rem;border-radius:8px;border:1px solid rgba(127,208,255,0.3);background:rgba(127,208,255,0.05);color:var(--ink);font-family:inherit;" />
       </div>
 
       <div class="go-tipjar">
@@ -1993,8 +1993,8 @@
 
         <!-- Email input for prize eligibility -->
         <div style="margin-bottom:12px;">
-          <label for="victory-email-input" style="font-size:0.7rem;color:var(--gold);font-weight:600;display:block;margin-bottom:4px;">Email (optional)</label>
-          <input id="victory-email-input" type="email" placeholder="your.email@example.com" style="width:100%;padding:8px 12px;font-size:0.75rem;border-radius:8px;border:1px solid rgba(127,208,255,0.3);background:rgba(127,208,255,0.05);color:var(--ink);font-family:inherit;" />
+          <label for="victory-email-input" style="font-size:0.7rem;color:var(--gold);font-weight:600;display:block;margin-bottom:4px;">Enter email to record score</label>
+          <input id="victory-email-input" type="email" placeholder="your.email@example.com" required style="width:100%;padding:8px 12px;font-size:0.75rem;border-radius:8px;border:1px solid rgba(127,208,255,0.3);background:rgba(127,208,255,0.05);color:var(--ink);font-family:inherit;" />
         </div>
 
         <div class="go-tipjar">
@@ -2037,7 +2037,7 @@
           <tbody id="leaderboard-table-body"></tbody>
         </table>
       </div>
-      <div class="game-footer-row" style="margin-top:10px;">
+      <div class="game-footer-row" style="margin-top:24px;">
         <button id="btn-leaderboard-play" class="btn-yellow" type="button" style="flex:1;">Play again</button>
         <button id="btn-leaderboard-menu" class="ghost-btn" type="button" style="flex:1;">Main menu</button>
       </div>

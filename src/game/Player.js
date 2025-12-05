@@ -106,12 +106,14 @@ export class Player {
     }
 
     // Charge special ability (reduced from 0.5 to 0.25 to make it harder to fill)
-    if (this.specialCharge < 100 && !this.specialActive) {
+    if (!this.specialActive) {
       this.specialCharge += 0.25;
       // Auto-bank when fully charged (up to 3 specials)
-      if (this.specialCharge >= 100 && this.specialsBanked < 3) {
-        this.specialsBanked++;
-        this.specialCharge = 0; // Reset and start charging next one
+      if (this.specialCharge >= 100) {
+        if (this.specialsBanked < 3) {
+          this.specialsBanked++;
+        }
+        this.specialCharge = 0; // Reset and continue charging (always gaining)
       }
     }
 

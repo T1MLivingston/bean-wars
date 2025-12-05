@@ -24,6 +24,17 @@ class AudioManager {
     audio.loop = true;
     audio.baseVolume = volume;
     audio.volume = volume;
+
+    // Fallback: manually restart if loop fails
+    audio.addEventListener('ended', () => {
+      if (this.currentMusic === audio && !this.muted) {
+        audio.currentTime = 0;
+        audio.play().catch(err => {
+          console.warn('Music loop restart failed:', err);
+        });
+      }
+    });
+
     return audio;
   }
 
@@ -45,14 +56,31 @@ class AudioManager {
     const nextTrack = this.music[trackName];
     if (!nextTrack) return;
 
+    // If switching tracks, stop current music
     if (this.currentMusic && this.currentMusic !== nextTrack) {
       this.currentMusic.pause();
       this.currentMusic.currentTime = 0;
     }
 
     this.currentMusic = nextTrack;
+
+    // Always ensure correct volume is set
     this.currentMusic.volume = this.muted ? 0 : this.currentMusic.baseVolume;
-    this.currentMusic.play().catch(() => {});
+
+    // Ensure loop is enabled
+    this.currentMusic.loop = true;
+
+    // Resume audio context if suspended (mobile browser requirement)
+    if (this.context && this.context.state === 'suspended') {
+      this.context.resume().catch(() => {});
+    }
+
+    // Play or resume the track
+    if (this.currentMusic.paused) {
+      this.currentMusic.play().catch(err => {
+        console.warn('Music playback failed:', err);
+      });
+    }
   }
 
   stopMusic() {
@@ -68,9 +96,25 @@ class AudioManager {
     } catch (e) {
       console.warn('Web Audio API not supported');
     }
+
     // Set title music to be played after user interaction
     this.currentMusic = this.music.title;
     this.currentMusic.volume = this.muted ? 0 : this.currentMusic.baseVolume;
+
+    // Handle page visibility changes (tab switching, screen lock, etc.)
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !this.muted && this.currentMusic) {
+        // Resume audio context if suspended
+        if (this.context && this.context.state === 'suspended') {
+          this.context.resume().catch(() => {});
+        }
+        // Resume music playback if paused
+        if (this.currentMusic.paused) {
+          this.currentMusic.play().catch(() => {});
+        }
+      }
+    });
+
     // Music will play automatically when user clicks/taps due to setupAudioUnlock()
   }
 
@@ -127,10 +171,30 @@ class AudioManager {
 
   toggleMute() {
     this.muted = !this.muted;
-    // Update music volume
+
+    // Update all music track volumes
     Object.values(this.music).forEach(track => {
       track.volume = this.muted ? 0 : track.baseVolume;
     });
+
+    // If unmuting and there's a current track, ensure it's playing
+    if (!this.muted && this.currentMusic) {
+      // Ensure loop is enabled
+      this.currentMusic.loop = true;
+
+      // Resume audio context if suspended
+      if (this.context && this.context.state === 'suspended') {
+        this.context.resume().catch(() => {});
+      }
+
+      // Resume playback if paused
+      if (this.currentMusic.paused) {
+        this.currentMusic.play().catch(err => {
+          console.warn('Music resume failed:', err);
+        });
+      }
+    }
+
     return this.muted;
   }
 

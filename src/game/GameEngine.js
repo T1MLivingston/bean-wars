@@ -257,13 +257,20 @@ export class GameEngine {
   }
 
   spawnBeeple() {
+    // Collect all projectiles from all Migos and Cloaks
+    const allProjectiles = [
+      ...CHARACTERS.cloaks.map(c => c.projectile),
+      ...CHARACTERS.migos.map(c => c.projectile)
+    ];
+
     // Create Beeple character data
     const beepleCharacter = {
       id: 'beeple',
       name: 'Beeple',
       displayName: 'Beeple',
       sprite: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ec5610c54e8b9bce1451f_beeple.png',
-      projectile: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692aad39bc5e04cdf4e60d1b_3d_bit.png', // Use a cool projectile
+      projectile: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692aad39bc5e04cdf4e60d1b_3d_bit.png', // Default projectile
+      allProjectiles: allProjectiles, // Array of all projectiles to cycle through
       fireRate: 4.5, // Fast fire rate
       bulletSpeed: 320,
       particleColor: 'gold'
@@ -569,10 +576,10 @@ export class GameEngine {
 
     const rand = Math.random();
     let type;
-    if (rand < 0.6) {
+    if (rand < 0.68) {
       type = POWERUP_TYPES.BEAN;
     } else {
-      // Increased heart drops - removed special powerups
+      // 32% heart drops (reduced by 20% from 40%)
       type = POWERUP_TYPES.HEART;
     }
 
@@ -607,7 +614,7 @@ export class GameEngine {
 
   calculateBossSeparation(boss, bossIndex) {
     // Calculate repulsion force from other bosses to prevent overlapping
-    const MIN_DISTANCE = 220; // Increased to ensure bosses never get very close
+    const MIN_DISTANCE = 280; // Strong separation - bosses stay far apart
     let separationX = 0;
     let separationY = 0;
 
@@ -622,8 +629,8 @@ export class GameEngine {
 
       // If bosses are too close, apply repulsion force
       if (distance < MIN_DISTANCE && distance > 0) {
-        // Very strong repulsion when closer - squared for aggressive separation
-        const strength = Math.pow((MIN_DISTANCE - distance) / MIN_DISTANCE, 2.0);
+        // Very strong repulsion when closer - cubed for very aggressive separation
+        const strength = Math.pow((MIN_DISTANCE - distance) / MIN_DISTANCE, 2.5);
         const normalizedDx = dx / distance;
         const normalizedDy = dy / distance;
         separationX += normalizedDx * strength;

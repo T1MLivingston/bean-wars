@@ -519,6 +519,16 @@ export class Boss extends Enemy {
     }
   }
 
+  // Get a random projectile from allProjectiles array (for Beeple boss)
+  getRandomProjectile() {
+    if (this.bossCharacter && this.bossCharacter.allProjectiles && this.bossCharacter.allProjectiles.length > 0) {
+      const randomIndex = Math.floor(Math.random() * this.bossCharacter.allProjectiles.length);
+      return this.bossCharacter.allProjectiles[randomIndex];
+    }
+    // Fallback to default projectile
+    return this.bossCharacter ? this.bossCharacter.projectile : null;
+  }
+
   update(deltaTime, player, separationForce = null) {
     this.deltaTime = deltaTime || 16;
     this.movementTimer += deltaTime;
@@ -553,7 +563,7 @@ export class Boss extends Enemy {
 
     // Apply separation force to prevent overlapping with other bosses
     if (separationForce) {
-      const separationStrength = 5.0; // Very strong separation to ensure bosses never get close
+      const separationStrength = 7.0; // Extremely strong separation - bosses stay far apart
       this.x += separationForce.x * separationStrength;
       this.y += separationForce.y * separationStrength;
 
@@ -765,7 +775,7 @@ export class Boss extends Enemy {
         damage: 1,
         friendly: false,
         isBossProjectile: true,
-        sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
+        sprite: this.getRandomProjectile(),
         color: '#ff4b6a' // Red for straight shots
       },
       {
@@ -776,7 +786,7 @@ export class Boss extends Enemy {
         damage: 1,
         friendly: false,
         isBossProjectile: true,
-        sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
+        sprite: this.getRandomProjectile(),
         color: '#ff4b6a' // Red for straight shots
       },
       {
@@ -787,7 +797,7 @@ export class Boss extends Enemy {
         damage: 1,
         friendly: false,
         isBossProjectile: true,
-        sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
+        sprite: this.getRandomProjectile(),
         color: '#ff4b6a' // Red for straight shots
       }
     ];
@@ -803,7 +813,7 @@ export class Boss extends Enemy {
         damage: 1,
         friendly: false,
         isBossProjectile: true,
-        sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
+        sprite: this.getRandomProjectile(),
         color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
       },
       {
@@ -814,7 +824,7 @@ export class Boss extends Enemy {
         damage: 1,
         friendly: false,
         isBossProjectile: true,
-        sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
+        sprite: this.getRandomProjectile(),
         color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
       },
       {
@@ -825,7 +835,7 @@ export class Boss extends Enemy {
         damage: 1,
         friendly: false,
         isBossProjectile: true,
-        sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
+        sprite: this.getRandomProjectile(),
         color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
       },
       {
@@ -836,7 +846,7 @@ export class Boss extends Enemy {
         damage: 1,
         friendly: false,
         isBossProjectile: true,
-        sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
+        sprite: this.getRandomProjectile(),
         color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
       },
       {
@@ -847,7 +857,7 @@ export class Boss extends Enemy {
         damage: 1,
         friendly: false,
         isBossProjectile: true,
-        sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
+        sprite: this.getRandomProjectile(),
         color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
       }
     ];
@@ -872,7 +882,7 @@ export class Boss extends Enemy {
         damage: 1,
         friendly: false,
         isBossProjectile: true,
-        sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
+        sprite: this.getRandomProjectile(),
         color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
       }
     ];
@@ -896,7 +906,7 @@ export class Boss extends Enemy {
         damage: 1,
         friendly: false,
         isBossProjectile: true,
-        sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
+        sprite: this.getRandomProjectile(),
         color: '#b877ff' // Purple for spiral/circular shots
       });
     }
@@ -927,7 +937,7 @@ export class Boss extends Enemy {
         damage: 1,
         friendly: false,
         isBossProjectile: true,
-        sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
+        sprite: this.getRandomProjectile(),
         color: '#44ddff' // Cyan for orbiting/spinning shots
       });
     }
@@ -959,7 +969,7 @@ export class Boss extends Enemy {
         damage: 1,
         friendly: false,
         isBossProjectile: true,
-        sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
+        sprite: this.getRandomProjectile(),
         color: '#ff9944' // Orange for fan/spread shots
       });
     }

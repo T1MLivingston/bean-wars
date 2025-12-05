@@ -19,6 +19,11 @@ export class Powerup {
     this.vy = POWERUP_FALL_SPEED;
     this.createdAt = Date.now(); // For pulsing animation
 
+    // Rotation and drift for animations
+    this.rotation = 0; // For swirling beans
+    this.driftX = 0; // For zig-zagging hearts
+    this.driftPhase = Math.random() * Math.PI * 2; // Random starting phase for variety
+
     // Load sprite image
     this.image = new Image();
     this.image.src = this.getImageUrl();
@@ -41,6 +46,20 @@ export class Powerup {
     // Powerups fall at a constant speed, using moveScale similar to player
     const moveScale = 0.0015;
     this.y += this.vy * moveScale * deltaTime;
+
+    // Coffee beans: swirl/spin as they fall
+    if (this.type === POWERUP_TYPES.BEAN) {
+      this.rotation += 0.08 * (deltaTime / 16.67); // Spin rotation
+      // Slight horizontal wobble
+      this.driftPhase += 0.05 * (deltaTime / 16.67);
+      this.driftX = Math.sin(this.driftPhase) * 15;
+    }
+
+    // Hearts: zig-zag drift as they fall
+    if (this.type === POWERUP_TYPES.HEART) {
+      this.driftPhase += 0.04 * (deltaTime / 16.67); // Slower phase for gentler drift
+      this.driftX = Math.sin(this.driftPhase) * 20; // Wider zig-zag amplitude
+    }
   }
 
   isOffScreen(canvasHeight) {
@@ -50,6 +69,9 @@ export class Powerup {
   render(ctx) {
     ctx.save();
 
+    // Apply horizontal drift for both beans and hearts
+    const renderX = this.x + this.driftX;
+
     // Pulsing animation for hearts
     if (this.type === POWERUP_TYPES.HEART) {
       const time = Date.now() - this.createdAt;
@@ -57,25 +79,26 @@ export class Powerup {
       const scale = pulse;
 
       // Translate to center, scale, translate back
-      ctx.translate(this.x, this.y);
+      ctx.translate(renderX, this.y);
       ctx.scale(scale, scale);
-      ctx.translate(-this.x, -this.y);
+      ctx.translate(-renderX, -this.y);
 
       // Subtle glow effect
       ctx.shadowColor = '#ff6b9d';
       ctx.shadowBlur = 8 * pulse; // Pulsing glow
     }
 
-    // Pulsing animation for coffee beans
+    // Pulsing animation and rotation for coffee beans
     if (this.type === POWERUP_TYPES.BEAN) {
       const time = Date.now() - this.createdAt;
       const pulse = Math.sin(time / 300) * 0.12 + 1; // Slightly slower, oscillates between 0.88 and 1.12
       const scale = pulse;
 
-      // Translate to center, scale, translate back
-      ctx.translate(this.x, this.y);
+      // Translate to center, rotate, scale, translate back
+      ctx.translate(renderX, this.y);
+      ctx.rotate(this.rotation);
       ctx.scale(scale, scale);
-      ctx.translate(-this.x, -this.y);
+      ctx.translate(-renderX, -this.y);
 
       // Subtle golden glow effect
       ctx.shadowColor = '#ffb84d';
@@ -87,7 +110,7 @@ export class Powerup {
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(
         this.image,
-        this.x - this.width / 2,
+        renderX - this.width / 2,
         this.y - this.height / 2,
         this.width,
         this.height

@@ -8,6 +8,7 @@ export class Powerup {
     this.width = 24;
     this.height = 24;
     this.vy = POWERUP_FALL_SPEED;
+    this.createdAt = Date.now(); // For pulsing animation
 
     // Load sprite image
     this.image = new Image();
@@ -39,6 +40,22 @@ export class Powerup {
 
   render(ctx) {
     ctx.save();
+
+    // Pulsing animation for hearts
+    if (this.type === POWERUP_TYPES.HEART) {
+      const time = Date.now() - this.createdAt;
+      const pulse = Math.sin(time / 200) * 0.15 + 1; // Oscillates between 0.85 and 1.15
+      const scale = pulse;
+
+      // Translate to center, scale, translate back
+      ctx.translate(this.x, this.y);
+      ctx.scale(scale, scale);
+      ctx.translate(-this.x, -this.y);
+
+      // Subtle glow effect
+      ctx.shadowColor = '#ff6b9d';
+      ctx.shadowBlur = 8 * pulse; // Pulsing glow
+    }
 
     // Draw sprite image with pixelated rendering
     if (this.image.complete) {

@@ -355,11 +355,18 @@ export class GameEngine {
               this.spawnPowerup(enemy.x, enemy.y);
               this.particles.push(...createExplosion(enemy.x, enemy.y, 15, '#ff6b9d'));
 
-              // Handle splitting enemies
+              // Handle splitting enemies (including Beeple boss split)
               const splitEnemies = enemy.onDeath();
               if (splitEnemies.length > 0) {
                 splitEnemies.forEach(data => {
-                  const newEnemy = new Enemy(data.x, data.y, data.type, 1);
+                  let newEnemy;
+                  if (data.type === 'beeple_mini' || data.isMini) {
+                    // Create mini Boss for Beeple split
+                    newEnemy = new Boss(data.x, data.y, data.level, data.bossCharacter, true);
+                  } else {
+                    // Regular enemy split
+                    newEnemy = new Enemy(data.x, data.y, data.type, 1);
+                  }
                   this.enemies.push(newEnemy);
                 });
               }
@@ -530,9 +537,21 @@ export class GameEngine {
     );
   }
 
+  getBackgroundColor() {
+    // Subtle color tints per level for visual variety
+    const colors = [
+      '#1a0820', // Level 1: Purple tint
+      '#08201a', // Level 2: Greenish tint
+      '#0a1420', // Level 3: Blue tint
+      '#1a1408', // Level 4: Warm/amber tint
+      '#14081a', // Level 5+: Deep purple tint
+    ];
+    return colors[Math.min(this.level - 1, colors.length - 1)];
+  }
+
   render() {
-    // Clear canvas
-    this.ctx.fillStyle = '#020314';
+    // Clear canvas with level-specific background color
+    this.ctx.fillStyle = this.getBackgroundColor();
     this.ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
     // Render scrolling space background

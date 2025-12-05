@@ -246,6 +246,7 @@ class BeanWarsApp {
     audioManager.init();
     this.setupEventListeners();
     this.setupMarquees();
+    this.loadTheme(); // Load saved theme
     this.showScreen('home');
   }
 
@@ -342,6 +343,14 @@ class BeanWarsApp {
 
     document.getElementById('btn-exit-to-menu')?.addEventListener('click', () => {
       this.exitToMenu();
+    });
+
+    // Theme buttons
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const theme = e.target.dataset.theme;
+        this.setTheme(theme);
+      });
     });
 
     // Game over
@@ -1005,9 +1014,11 @@ class BeanWarsApp {
       const isTop = index < 3;
       const sideColor = score.side === 'cloak' ? '#5b6170' : '#79a4f9';
       const runTime = leaderboardManager.formatTime(score.run_time || 0);
+      const rank = index + 1;
 
       return `
         <tr class="${isTop ? 'leaderboard-top' : ''}" style="background: linear-gradient(to right, ${sideColor}33 0%, transparent 100%);">
+          <td><strong>${rank}</strong></td>
           <td>
             <div class="lb-character" style="background-color: ${sideColor}; padding: 4px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;">
               <img src="${score.character_image || ''}" alt="" class="lb-avatar" onerror="this.style.display='none'">
@@ -1039,6 +1050,37 @@ class BeanWarsApp {
 
     const menuBtn = document.getElementById('btn-menu-mute');
     if (menuBtn) menuBtn.textContent = text;
+  }
+
+  setTheme(theme) {
+    // Remove all theme classes
+    document.body.classList.remove('theme-cloaks', 'theme-migos');
+
+    // Add new theme class (if not default)
+    if (theme === 'cloaks') {
+      document.body.classList.add('theme-cloaks');
+    } else if (theme === 'migos') {
+      document.body.classList.add('theme-migos');
+    }
+
+    // Save to localStorage
+    localStorage.setItem('beanwars-theme', theme);
+
+    // Update theme button active states
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      if (btn.dataset.theme === theme) {
+        btn.style.opacity = '1';
+        btn.style.fontWeight = '700';
+      } else {
+        btn.style.opacity = '0.6';
+        btn.style.fontWeight = '400';
+      }
+    });
+  }
+
+  loadTheme() {
+    const savedTheme = localStorage.getItem('beanwars-theme') || 'default';
+    this.setTheme(savedTheme);
   }
 
   showScreen(screenId) {

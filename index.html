@@ -25,10 +25,33 @@
       display:flex;
       align-items:center;
       justify-content:center;
-      background:radial-gradient(circle at top,#141d7f,#050827 55%,#000013 100%);
+      background:radial-gradient(circle at top,#1a1d2e,#0f1118 55%,#000000 100%);
       color:var(--ink);
       font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
       transition:background 0.5s ease;
+    }
+
+    /* Theme variations - affect background and controllers */
+    body.theme-cloaks{
+      background:radial-gradient(circle at top,#2a2d3e,#1a1d2e 55%,#0a0a0a 100%);
+    }
+    body.theme-cloaks .joystick-base-clean{
+      background:radial-gradient(circle at 35% 25%, #d3d3d3, #b0b0b0 55%, #8a8a8a 75%, #5b6170 100%);
+      border-color:#b0b0b0;
+    }
+    body.theme-cloaks .joystick-thumb{
+      background:radial-gradient(circle at 35% 30%, #f0f0f0, #d8d8d8 65%, #c0c0c0 100%);
+    }
+
+    body.theme-migos{
+      background:radial-gradient(circle at top,#141d7f,#050827 55%,#000013 100%);
+    }
+    body.theme-migos .joystick-base-clean{
+      background:radial-gradient(circle at 35% 25%, #79a4f9, #5b88dd 55%, #3d6cc1 75%, #1f50a5 100%);
+      border-color:#79a4f9;
+    }
+    body.theme-migos .joystick-thumb{
+      background:radial-gradient(circle at 35% 30%, #a8c8ff, #8eb4ff 65%, #74a0ff 100%);
     }
 
     #app{
@@ -1158,13 +1181,13 @@
         inset 0 0 18px rgba(255,255,255,0.35);
     }
 
-    /* SPECIAL CONTROL (bottom left) - new layout with logo and lights */
+    /* SPECIAL CONTROL (bottom right) - new layout with logo and lights */
     .special-control{
       display:flex;
       flex-direction:column;
       align-items:center;
       gap:4px;
-      min-width:70px;
+      min-width:56px;
     }
     .special-label{
       font-size:0.58rem;
@@ -1175,8 +1198,8 @@
       margin-bottom:2px;
     }
     .special-logo-btn{
-      width:70px;
-      height:70px;
+      width:56px;
+      height:56px;
       border-radius:999px;
       background:radial-gradient(circle at 35% 25%, #5a5a5a, #3a3a3a 75%);
       border:3px solid #606060;
@@ -1816,7 +1839,20 @@
       </div>
 
       <div class="controls-row" style="justify-content:space-between;align-items:center;">
-        <!-- Left: Special control with Blackbird logo -->
+        <!-- Left: Hearts display -->
+        <div class="hearts-display">
+          <div class="hearts-label">❤️</div>
+          <div class="hearts-count" id="hud-hearts-bottom">5</div>
+        </div>
+
+        <!-- Center: Joystick (no logo) -->
+        <div class="joystick-wrap">
+          <div id="joystick-base" class="joystick-base-clean">
+            <div id="joystick-thumb" class="joystick-thumb"></div>
+          </div>
+        </div>
+
+        <!-- Right: Special control with Blackbird logo -->
         <div class="special-control">
           <div class="special-label">SPECIAL</div>
           <button id="btn-special" class="special-logo-btn" type="button" disabled>
@@ -1827,19 +1863,6 @@
             <div class="special-light" id="light-2"></div>
             <div class="special-light" id="light-3"></div>
           </div>
-        </div>
-
-        <!-- Center: Joystick (no logo) -->
-        <div class="joystick-wrap">
-          <div id="joystick-base" class="joystick-base-clean">
-            <div id="joystick-thumb" class="joystick-thumb"></div>
-          </div>
-        </div>
-
-        <!-- Right: Hearts display -->
-        <div class="hearts-display">
-          <div class="hearts-label">❤️</div>
-          <div class="hearts-count" id="hud-hearts-bottom">5</div>
         </div>
       </div>
 
@@ -1865,6 +1888,16 @@
             <!-- Large pill primary buttons -->
             <button id="btn-resume" type="button" style="width:100%;padding:12px;margin-bottom:8px;border-radius:25px;font-size:0.85rem;font-weight:600;">Resume</button>
             <button id="btn-exit-to-menu" class="ghost-btn" type="button" style="width:100%;padding:12px;margin-bottom:12px;border-radius:25px;font-size:0.85rem;font-weight:600;">Exit to Main Menu</button>
+
+            <!-- Theme selector -->
+            <div style="margin-bottom:8px;">
+              <div style="font-size:0.68rem;color:var(--muted);margin-bottom:4px;text-align:center;">Color Theme</div>
+              <div style="display:flex;gap:4px;">
+                <button class="theme-btn" data-theme="default" type="button" style="flex:1;padding:6px;font-size:0.68rem;border-radius:12px;background:rgba(127,127,127,0.2);border:1px solid rgba(127,127,127,0.4);color:var(--ink);">Neutral</button>
+                <button class="theme-btn" data-theme="cloaks" type="button" style="flex:1;padding:6px;font-size:0.68rem;border-radius:12px;background:rgba(91,97,112,0.3);border:1px solid #5b6170;color:var(--ink);">Cloaks</button>
+                <button class="theme-btn" data-theme="migos" type="button" style="flex:1;padding:6px;font-size:0.68rem;border-radius:12px;background:rgba(127,208,255,0.2);border:1px solid #7fd0ff;color:var(--ink);">Migos</button>
+              </div>
+            </div>
 
             <!-- Smaller toggle sound control -->
             <button id="btn-menu-mute" type="button" style="width:100%;padding:8px;font-size:0.72rem;border-radius:20px;background:rgba(127,208,255,0.1);border:1px solid rgba(127,208,255,0.3);">Toggle Sound</button>
@@ -1993,7 +2026,8 @@
         <table class="leaderboard-table">
           <thead>
           <tr>
-            <th>Character</th>
+            <th>#</th>
+            <th>Pilot</th>
             <th>Player</th>
             <th>Side</th>
             <th>Run Time</th>

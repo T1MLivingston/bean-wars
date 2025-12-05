@@ -704,6 +704,7 @@ export class Boss extends Enemy {
 
   fireTripleSpread(bulletSpeed) {
     // Wider spacing for dodgeability
+    // Red bullets - straight down shots
     return [
       {
         x: this.x - 20,
@@ -714,7 +715,7 @@ export class Boss extends Enemy {
         friendly: false,
         isBossProjectile: true,
         sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
-        color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
+        color: '#ff4b6a' // Red for straight shots
       },
       {
         x: this.x,
@@ -725,7 +726,7 @@ export class Boss extends Enemy {
         friendly: false,
         isBossProjectile: true,
         sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
-        color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
+        color: '#ff4b6a' // Red for straight shots
       },
       {
         x: this.x + 20,
@@ -736,7 +737,7 @@ export class Boss extends Enemy {
         friendly: false,
         isBossProjectile: true,
         sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
-        color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
+        color: '#ff4b6a' // Red for straight shots
       }
     ];
   }
@@ -828,6 +829,7 @@ export class Boss extends Enemy {
 
   fireSpiralPattern(bulletSpeed) {
     // Continuously rotating spiral pattern (3-4 arms)
+    // Purple bullets - circular/spiral pattern
     const angle = (this.movementTimer / 80) % (Math.PI * 2);
     const count = 4;
     const bullets = [];
@@ -844,7 +846,7 @@ export class Boss extends Enemy {
         friendly: false,
         isBossProjectile: true,
         sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
-        color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
+        color: '#b877ff' // Purple for spiral/circular shots
       });
     }
 
@@ -853,6 +855,7 @@ export class Boss extends Enemy {
 
   fireSpinningProjectiles(bulletSpeed) {
     // Spinning/orbiting projectiles that orbit briefly then release outward
+    // Cyan bullets - orbiting/spinning pattern
     const angle = (this.movementTimer / 120) % (Math.PI * 2);
     const count = 6;
     const bullets = [];
@@ -874,7 +877,7 @@ export class Boss extends Enemy {
         friendly: false,
         isBossProjectile: true,
         sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
-        color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
+        color: '#44ddff' // Cyan for orbiting/spinning shots
       });
     }
 
@@ -883,6 +886,7 @@ export class Boss extends Enemy {
 
   fireBurstSpread(bulletSpeed, player) {
     // Fan/cone pattern toward player (burst/spread) - dodgeable with clear lanes
+    // Orange bullets - fan/spread pattern
     if (!player) return this.fireTripleSpread(bulletSpeed);
 
     const dx = player.x - this.x;
@@ -905,7 +909,7 @@ export class Boss extends Enemy {
         friendly: false,
         isBossProjectile: true,
         sprite: this.bossCharacter ? this.bossCharacter.projectile : null,
-        color: this.bossCharacter ? this.bossCharacter.particleColor : '#ff4b6a'
+        color: '#ff9944' // Orange for fan/spread shots
       });
     }
 

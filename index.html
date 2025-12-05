@@ -306,6 +306,31 @@
       box-shadow:0 6px 18px rgba(0,0,0,0.7) !important;
     }
 
+    /* Blue button with yellow hover (for Main Menu, Visit Café) */
+    .btn-blue-hover-yellow{
+      background:linear-gradient(90deg,#63b5ff,#8ed3ff) !important;
+      color:#02061a !important;
+      border:none !important;
+      border-radius:999px !important;
+      padding:10px 20px !important;
+      font-size:0.82rem !important;
+      font-weight:600 !important;
+      letter-spacing:0.06em !important;
+      text-transform:uppercase !important;
+      cursor:pointer !important;
+      box-shadow:0 8px 24px rgba(0,0,0,0.7) !important;
+      transition: background 0.2s, box-shadow 0.2s, transform 0.2s !important;
+    }
+    .btn-blue-hover-yellow:hover{
+      background:linear-gradient(90deg,#ffb673,#ffc24b) !important;
+      transform:translateY(-1px) !important;
+      box-shadow:0 11px 26px rgba(255,182,115,0.5), 0 8px 24px rgba(0,0,0,0.7) !important;
+    }
+    .btn-blue-hover-yellow:active{
+      transform:translateY(0) !important;
+      box-shadow:0 6px 18px rgba(0,0,0,0.7) !important;
+    }
+
     .home-main-title.highlight {
       text-shadow: 0 0 8px var(--accent);
     }
@@ -1231,6 +1256,7 @@
       align-items:center;
       gap:4px;
       min-width:56px;
+      margin-right:12px; /* Move left from right edge for more breathing room */
     }
     .special-label{
       font-size:0.58rem;
@@ -1364,13 +1390,14 @@
       align-items:center;
       gap:4px;
       min-width:50px;
+      margin-left:12px; /* Move right from left edge for more breathing room */
     }
     .hearts-label{
-      font-size:1.12rem;  /* 20% smaller: 1.4 * 0.8 = 1.12 */
+      font-size:1.4rem;  /* Increased size for better readability */
       line-height:1;
     }
     .hearts-count{
-      font-size:0.68rem;  /* 20% smaller: 0.85 * 0.8 = 0.68 */
+      font-size:0.85rem;  /* Increased size for better readability */
       font-weight:700;
       color:var(--ink);
       /* Removed background and border for cleaner look */
@@ -1856,11 +1883,11 @@
           Level <span id="hud-level">1</span>
         </div>
         <div class="hud-right" style="display:flex;align-items:center;gap:4px;">
-          <!-- Character square near menu button -->
+          <!-- Character square and name -->
           <div style="width:28px;height:28px;border-radius:6px;border:1px solid rgba(127,208,255,0.4);overflow:hidden;background:#d3d3d3;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
             <img id="hud-top-character-portrait" style="width:100%;height:100%;image-rendering:pixelated;" alt="Character" />
           </div>
-          <button id="btn-menu" class="hud-icon-btn" type="button">Menu</button>
+          <span id="hud-character-name" style="font-size:0.7rem;font-weight:600;color:var(--ink);"></span>
           <button id="btn-mute-game" class="hud-icon-btn" type="button">🔊</button>
         </div>
       </div>
@@ -1882,10 +1909,13 @@
       </div>
 
       <div class="controls-row" style="justify-content:space-between;align-items:center;">
-        <!-- Left: Hearts display -->
-        <div class="hearts-display">
-          <div class="hearts-label">❤️</div>
-          <div class="hearts-count" id="hud-hearts-bottom">5</div>
+        <!-- Left: Hearts display with Pause/Menu underneath -->
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div class="hearts-display">
+            <div class="hearts-label">❤️</div>
+            <div class="hearts-count" id="hud-hearts-bottom">5</div>
+          </div>
+          <button id="btn-menu" class="hud-icon-btn" type="button" style="font-size:0.65rem;padding:4px 10px;white-space:nowrap;">Pause / Menu</button>
         </div>
 
         <!-- Center: Joystick (no logo) -->
@@ -1957,11 +1987,9 @@
   <!-- GAME OVER -->
   <section id="screen-gameover" class="screen">
     <div class="card center-text">
-      <!-- Coffee bean icon at top -->
-      <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px;">
-        <img src="https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ab185728dea0662ee768a_bean_mid.png" style="width:28px;height:28px;image-rendering:pixelated;" alt="Bean">
-        <h2 style="margin:0;">Game Over</h2>
-        <img src="https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ab185728dea0662ee768a_bean_mid.png" style="width:28px;height:28px;image-rendering:pixelated;" alt="Bean">
+      <!-- Title without bean icons -->
+      <div class="go-header">
+        <h2>Game Over</h2>
       </div>
 
       <div class="go-portrait">
@@ -1990,18 +2018,16 @@
         <div style="font-size:0.64rem;color:var(--muted);margin-top:4px;line-height:1.4;">Tip jar · cloaksvmigos.eth — Any tip is appreciated.</div>
       </div>
 
-      <!-- Email input with pulsing icon -->
-      <div style="margin-bottom:12px;position:relative;">
+      <!-- Email input without icon -->
+      <div style="margin-bottom:12px;">
         <label for="gameover-email-input" style="font-size:0.7rem;color:var(--gold);font-weight:600;display:block;margin-bottom:4px;">Enter email to record score</label>
-        <div style="position:relative;">
-          <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:1.2rem;animation:emailPulse 2s ease-in-out infinite;">📧</span>
-          <input id="gameover-email-input" type="email" placeholder="your.email@example.com" required style="width:100%;padding:8px 12px 8px 36px;font-size:0.75rem;border-radius:8px;border:1px solid rgba(127,208,255,0.3);background:rgba(127,208,255,0.05);color:var(--ink);font-family:inherit;" />
-        </div>
+        <input id="gameover-email-input" type="email" placeholder="your.email@example.com" required autocomplete="email" autocapitalize="off" autocorrect="off" inputmode="email" style="width:100%;padding:8px 12px;font-size:0.75rem;border-radius:8px;border:1px solid rgba(127,208,255,0.3);background:rgba(127,208,255,0.05);color:var(--ink);font-family:inherit;touch-action:manipulation;-webkit-user-select:text;user-select:text;" />
       </div>
 
+      <!-- Buttons: Record Score (yellow), Main Menu (blue->yellow hover), Visit Café (blue->yellow hover) -->
       <button id="btn-gameover-record" class="btn-primary btn-yellow" type="button">Record score to leaderboard</button>
-      <button id="btn-gameover-visit-cafe" class="btn-primary btn-yellow" type="button" onclick="window.open('https://www.blackbirdcafe.xyz/', '_blank')">Visit Blackbird Cafe</button>
-      <button id="btn-gameover-skip" class="btn-primary btn-yellow" type="button">Main menu</button>
+      <button id="btn-gameover-skip" class="btn-primary btn-blue-hover-yellow" type="button">Main menu</button>
+      <button id="btn-gameover-visit-cafe" class="btn-primary btn-blue-hover-yellow" type="button" onclick="window.open('https://www.blackbirdcafe.xyz/', '_blank')">Visit Blackbird Cafe</button>
     </div>
   </section>
 

@@ -652,13 +652,23 @@
     }
 
     .character-grid{
-      display:flex;
-      flex-wrap:nowrap; /* Keep characters in one line */
-      justify-content:center;
-      gap:5px;
+      display:grid;
+      grid-template-columns:repeat(6, minmax(0, 1fr)); /* 6 equal-width columns */
+      gap:6px;
       margin-top:6px;
-      overflow-x:auto; /* Allow horizontal scroll if needed */
-      padding:0 2px;
+      padding:0 4px;
+      width:100%;
+      max-width:500px; /* Keep it compact and centered */
+      margin-left:auto;
+      margin-right:auto;
+    }
+
+    /* Mobile: stack in 3 columns for smaller screens */
+    @media (max-width: 480px) {
+      .character-grid{
+        grid-template-columns:repeat(3, minmax(0, 1fr));
+        max-width:100%;
+      }
     }
 
     #character-detail-container{
@@ -668,15 +678,18 @@
     }
     .char-card{
       background:rgba(9,15,42,0.96);
-      border-radius:10px;
-      padding:3px;
+      border-radius:8px;
+      padding:6px 4px 6px 4px; /* Tight padding: top, right, bottom, left */
       border:1px solid rgba(52,70,110,0.9);
       display:flex;
       flex-direction:column;
       align-items:center;
+      justify-content:flex-start; /* Anchor content to top */
       cursor:pointer;
       transition:border 0.12s ease, box-shadow 0.12s ease, transform 0.08s ease;
-      flex-shrink:0;
+      min-height:60px; /* Compact height */
+      max-height:60px; /* Fixed height for consistency */
+      overflow:hidden;
       animation:slideInFromRight 0.3s ease-out;
     }
     .char-card:hover{
@@ -708,14 +721,15 @@
       }
     }
     .char-portrait{
-      width:42px;  /* Reduced by 5% from 44px */
-      height:42px; /* Reduced by 5% from 44px */
-      border-radius:8px;
+      width:46px;  /* Compact size that fits well in the card */
+      height:46px;
+      border-radius:6px;
       border:1px solid var(--border);
       display:flex;
       align-items:center;
       justify-content:center;
       overflow:hidden;
+      flex-shrink:0; /* Prevent shrinking */
     }
     .char-portrait img{
       width:100%;

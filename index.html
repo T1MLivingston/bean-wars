@@ -649,11 +649,11 @@
 
     .character-grid{
       display:flex;
-      flex-wrap:wrap;
+      flex-wrap:nowrap; /* Keep characters in one line */
       justify-content:center;
       gap:5px;
       margin-top:6px;
-      overflow-x:auto;
+      overflow-x:auto; /* Allow horizontal scroll if needed */
       padding:0 2px;
     }
     .char-card{
@@ -1839,6 +1839,9 @@
       <h2 id="character-select-heading" style="font-size:0.95rem;margin:10px 0 8px;text-align:center;color:var(--accent);font-weight:600;letter-spacing:0.05em;">Select your character</h2>
 
       <div id="character-list" class="character-grid"></div>
+
+      <!-- Detail card container (outside the grid) -->
+      <div id="character-detail-container"></div>
 
       <div id="character-how-to-play" class="char-howto-section">
         <h3 style="font-size:0.85rem;margin:6px 0 4px;color:var(--gold);font-weight:600;">How to Play</h3>

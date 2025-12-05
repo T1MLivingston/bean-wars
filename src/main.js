@@ -567,8 +567,11 @@ class BeanWarsApp {
       continueBtn.textContent = 'Start Game';
     }
 
-    // Remove existing detail card
-    document.querySelector('.char-detail-card')?.remove();
+    // Clear previous detail card from container
+    const detailContainer = document.getElementById('character-detail-container');
+    if (detailContainer) {
+      detailContainer.innerHTML = '';
+    }
 
     // Helper function to create stat meter
     const createStatMeter = (label, value, maxValue, color) => {
@@ -616,7 +619,11 @@ class BeanWarsApp {
       </div>
     `;
 
-    document.getElementById('character-list')?.appendChild(detailCard);
+    // Append to dedicated detail container, not the character grid
+    const detailContainer = document.getElementById('character-detail-container');
+    if (detailContainer) {
+      detailContainer.appendChild(detailCard);
+    }
   }
 
   startGame() {

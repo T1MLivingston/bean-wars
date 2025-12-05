@@ -1113,6 +1113,93 @@
       box-shadow:0 0 14px rgba(0,0,0,0.7);
       transition:transform 0.04s linear;
     }
+    /* Clean joystick without logo overlay */
+    .joystick-base-clean{
+      position:relative;
+      width:90px;
+      height:90px;
+      border-radius:999px;
+      background:
+        radial-gradient(circle at 35% 25%, #ffffff, #cfe1ff 55%, #7fa7ff 75%, #273657 100%);
+      border:3px solid #c8d4ff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      touch-action:none;
+      box-shadow:
+        0 6px 14px rgba(0,0,0,0.55),
+        inset 0 0 18px rgba(255,255,255,0.35);
+    }
+
+    /* SPECIAL CONTROL (bottom left) - new layout with logo and lights */
+    .special-control{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:4px;
+      min-width:70px;
+    }
+    .special-label{
+      font-size:0.58rem;
+      font-weight:700;
+      color:var(--gold);
+      text-transform:uppercase;
+      letter-spacing:0.08em;
+      margin-bottom:2px;
+    }
+    .special-logo-btn{
+      width:70px;
+      height:70px;
+      border-radius:999px;
+      background:radial-gradient(circle at 35% 25%, #5a5a5a, #3a3a3a 75%);
+      border:3px solid #606060;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow:0 4px 12px rgba(0,0,0,0.6);
+      cursor:pointer;
+      transition:all 0.2s;
+      padding:0;
+      overflow:hidden;
+    }
+    .special-logo-btn:not(:disabled){
+      background:radial-gradient(circle at 35% 25%, #ffe38f, #ffb84d 75%);
+      border-color:#ffd700;
+      box-shadow:0 0 20px rgba(255,227,143,0.8), 0 4px 12px rgba(0,0,0,0.6);
+      animation:specialPulse 1.5s infinite;
+    }
+    .special-logo-btn:not(:disabled):active{
+      transform:scale(0.95);
+    }
+    .blackbird-logo{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      opacity:0.4;
+      transition:opacity 0.2s;
+    }
+    .special-logo-btn:not(:disabled) .blackbird-logo{
+      opacity:1;
+    }
+    .special-lights{
+      display:flex;
+      gap:6px;
+      align-items:center;
+      margin-top:2px;
+    }
+    .special-light{
+      width:10px;
+      height:10px;
+      border-radius:999px;
+      background:rgba(127,127,127,0.3);
+      border:1px solid rgba(127,127,127,0.4);
+      transition:all 0.3s;
+    }
+    .special-light.active{
+      background:#ffe38f;
+      border-color:#ffd700;
+      box-shadow:0 0 8px rgba(255,227,143,0.8);
+    }
 
     /* SPECIAL BUTTON (bottom left) */
     .special-container{
@@ -1692,24 +1779,22 @@
       </div>
 
       <div class="controls-row" style="justify-content:space-between;align-items:center;">
-        <!-- Left: Special button with charge indicators -->
-        <div class="special-container">
-          <button id="btn-special" class="special-button" type="button" disabled>
-            <div class="special-button-label">Special</div>
+        <!-- Left: Special control with Blackbird logo -->
+        <div class="special-control">
+          <div class="special-label">SPECIAL</div>
+          <button id="btn-special" class="special-logo-btn" type="button" disabled>
+            <img src="https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/69223d4039c1d4d4da41d036_qt%3Dq_95.webp" alt="Special" class="blackbird-logo" />
           </button>
-          <div class="special-charges">
-            <div class="special-charge-dot" id="charge-dot-1"></div>
-            <div class="special-charge-dot" id="charge-dot-2"></div>
-            <div class="special-charge-dot" id="charge-dot-3"></div>
+          <div class="special-lights">
+            <div class="special-light" id="light-1"></div>
+            <div class="special-light" id="light-2"></div>
+            <div class="special-light" id="light-3"></div>
           </div>
         </div>
 
-        <!-- Center: Joystick with Blackbird logo -->
+        <!-- Center: Joystick (no logo) -->
         <div class="joystick-wrap">
-          <div id="joystick-base" class="joystick-base">
-            <div class="joystick-logo">
-              <img src="https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/69223d4039c1d4d4da41d036_qt%3Dq_95.webp" alt="Logo">
-            </div>
+          <div id="joystick-base" class="joystick-base-clean">
             <div id="joystick-thumb" class="joystick-thumb"></div>
           </div>
         </div>

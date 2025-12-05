@@ -295,19 +295,25 @@ export class GameEngine {
       const enemy = this.enemies[i];
       enemy.update(deltaTime, this.player); // Pass player for behaviors
 
-      // Check for enemy-player collision (contact damage for charging/flying enemies)
-      if (this.checkCollision(enemy, this.player)) {
+      // Check for enemy-player collision
+      // Player takes damage but enemy is NOT destroyed (no ramming)
+      if (this.checkCollision(enemy, this.player) && !this.player.invincible) {
         this.player.takeDamage();
-        this.enemies.splice(i, 1);
-        this.particles.push(...createExplosion(enemy.x, enemy.y, 10, '#ff4b6a'));
+        this.particles.push(...createExplosion(this.player.x, this.player.y, 8, '#ff4b6a'));
         audioManager.hit();
+
+        // Make player temporarily invincible to prevent multiple hits from same enemy
+        this.player.invincible = true;
+        setTimeout(() => {
+          if (this.player) this.player.invincible = false;
+        }, 1000); // 1 second invincibility after contact
 
         // Check for game over
         if (this.player.lives <= 0) {
           this.gameOver();
         }
 
-        continue; // Skip further checks for this removed enemy
+        // Enemy stays alive - no ramming
       }
 
       // Enemy firing

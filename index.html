@@ -731,6 +731,20 @@
       margin-top:8px;
       color:#02061a;
     }
+    /* Fly-in animation for detail cards */
+    .char-detail-card-enter{
+      animation: cardFlyIn 0.3s ease-out;
+    }
+    @keyframes cardFlyIn {
+      0% {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
     .char-detail-header{
       display:flex;
       flex-direction:row;
@@ -1411,11 +1425,11 @@
       margin-left:12px; /* Move right from left edge for more breathing room */
     }
     .hearts-label{
-      font-size:1.1rem;  /* Reduced to save horizontal space */
+      font-size:1.15rem;  /* Increased by ~5% for better visibility */
       line-height:1;
     }
     .hearts-count{
-      font-size:0.7rem;  /* Reduced to save horizontal space */
+      font-size:0.74rem;  /* Increased by ~5% for better visibility */
       font-weight:700;
       color:var(--ink);
       /* Removed background and border for cleaner look */
@@ -1749,7 +1763,7 @@
 
       <div class="home-name-input">
         <label for="home-player-name-input">Your Name</label>
-        <input id="home-player-name-input" type="text" maxlength="20" placeholder="Enter your name..." required />
+        <input id="home-player-name-input" type="text" maxlength="20" placeholder="Enter your name..." required autocomplete="name" autocapitalize="words" style="touch-action:manipulation;-webkit-user-select:text;user-select:text;" />
         <div id="name-error" style="font-size:0.65rem;color:#ff6b9d;margin-top:3px;display:none;">Please enter your name to continue</div>
       </div>
 
@@ -1822,9 +1836,7 @@
         <button id="btn-howto-open" class="char-howto-btn" type="button">How to play</button>
       </div>
 
-      <p style="font-size:0.74rem;margin-bottom:4px;margin-top:4px;">You're playing on the <strong><span id="chosen-side-span"></span></strong> side. <span id="side-movement-perk"></span></p>
-
-      <h2 style="font-size:0.95rem;margin:10px 0 8px;text-align:center;color:var(--accent);font-weight:600;letter-spacing:0.05em;">Select your character</h2>
+      <h2 id="character-select-heading" style="font-size:0.95rem;margin:10px 0 8px;text-align:center;color:var(--accent);font-weight:600;letter-spacing:0.05em;">Select your character</h2>
 
       <div id="character-list" class="character-grid"></div>
 

@@ -483,26 +483,20 @@ class BeanWarsApp {
 
   renderCharacterSelect() {
     const list = document.getElementById('character-list');
-    const sideSpan = document.getElementById('chosen-side-span');
-    const sidePerkSpan = document.getElementById('side-movement-perk');
+    const heading = document.getElementById('character-select-heading');
     const screen = document.getElementById('screen-characters');
     const howToSection = document.getElementById('character-how-to-play');
     const continueBtn = document.getElementById('btn-characters-continue');
 
-    if (!list || !sideSpan || !screen) return;
+    if (!list || !screen) return;
 
     // Reset selection state
     this.selectedCharacter = null;
     list.innerHTML = '';
-    sideSpan.textContent = this.selectedSide === 'cloak' ? 'Cloaks' : 'Migos';
 
-    // Set side-specific movement description
-    if (sidePerkSpan) {
-      if (this.selectedSide === 'cloak') {
-        sidePerkSpan.textContent = 'Horizontal wrap (Pac-Man style).';
-      } else {
-        sidePerkSpan.textContent = 'They can move full vertical range.';
-      }
+    // Set heading based on side: "Select your Cloak" or "Select your Migo"
+    if (heading) {
+      heading.textContent = this.selectedSide === 'cloak' ? 'Select your Cloak' : 'Select your Migo';
     }
 
     // Set mode class for styling
@@ -533,9 +527,23 @@ class BeanWarsApp {
         <div class="char-side-label">${char.side.toUpperCase()}</div>
       `;
 
-      card.addEventListener('click', (e) => {
+      // Add both click and touch handlers for reliable mobile interaction
+      const selectHandler = (e) => {
+        e.preventDefault(); // Prevent double-firing on mobile
         this.selectCharacter(char, card);
-      });
+      };
+
+      card.addEventListener('click', selectHandler);
+      card.addEventListener('touchend', selectHandler);
+
+      // Make entire card area tappable with proper touch feedback
+      card.style.cursor = 'pointer';
+      card.style.touchAction = 'manipulation';
+      card.style.webkitTapHighlightColor = 'transparent';
+      card.style.userSelect = 'none';
+      card.style.webkitUserSelect = 'none';
+      card.style.minHeight = '100px'; // Ensure adequate tap target size
+      card.style.minWidth = '70px';
 
       list.appendChild(card);
     });
@@ -578,7 +586,7 @@ class BeanWarsApp {
 
     // Add detail card with stats - side-by-side layout (81px portrait on left, info on right)
     const detailCard = document.createElement('div');
-    detailCard.className = 'char-detail-card';
+    detailCard.className = 'char-detail-card char-detail-card-enter';
     detailCard.innerHTML = `
       <div class="char-detail-header">
         <div class="char-detail-portrait">

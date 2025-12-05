@@ -553,7 +553,7 @@ export class Boss extends Enemy {
 
     // Apply separation force to prevent overlapping with other bosses
     if (separationForce) {
-      const separationStrength = 4.0; // Increased strength for stronger separation
+      const separationStrength = 5.0; // Very strong separation to ensure bosses never get close
       this.x += separationForce.x * separationStrength;
       this.y += separationForce.y * separationStrength;
 

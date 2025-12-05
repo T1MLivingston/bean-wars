@@ -508,6 +508,12 @@ class BeanWarsApp {
     // Show How to Play section initially
     if (howToSection) howToSection.style.display = 'block';
 
+    // Clear detail card container when showing characters
+    const detailContainer = document.getElementById('character-detail-container');
+    if (detailContainer) {
+      detailContainer.innerHTML = '';
+    }
+
     // Disable Start Game button initially
     if (continueBtn) {
       continueBtn.disabled = true;
@@ -596,7 +602,6 @@ class BeanWarsApp {
         </div>
         <div class="char-detail-info">
           <div class="char-detail-name">${character.displayName || character.name}</div>
-          <div class="char-detail-body" style="font-size:0.7rem;color:#555;margin-bottom:4px;">${character.name}</div>
           <div class="char-detail-projectile">
             <span class="projectile-label">Projectile:</span>
             <img src="${character.projectile}" alt="Projectile" class="projectile-preview">

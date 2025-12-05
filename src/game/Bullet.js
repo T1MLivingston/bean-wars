@@ -33,6 +33,21 @@ export class Bullet {
       this.height = config.friendly ? 14 : 6;
     }
 
+    // Render sizes: Visual display sizes (larger than hitboxes)
+    // Player projectiles: +20% visual size (14 → 17)
+    // Boss projectiles: +25% visual size (11 → 14)
+    // Enemy regular projectiles: no scaling
+    if (config.friendly) {
+      this.renderWidth = Math.round(this.width * 1.2); // +20% for player
+      this.renderHeight = Math.round(this.height * 1.2);
+    } else if (config.isBossProjectile) {
+      this.renderWidth = Math.round(this.width * 1.25); // +25% for boss
+      this.renderHeight = Math.round(this.height * 1.25);
+    } else {
+      this.renderWidth = this.width; // No scaling for regular enemies
+      this.renderHeight = this.height;
+    }
+
     this.color = config.color || (config.friendly ? '#7fd0ff' : '#ff4b6a');
 
     // Character-specific projectile sprite (for player and boss bullets)
@@ -67,18 +82,18 @@ export class Bullet {
       const imgWidth = this.projectileImage.naturalWidth || this.projectileImage.width;
       const imgHeight = this.projectileImage.naturalHeight || this.projectileImage.height;
 
-      let renderWidth = this.width;
-      let renderHeight = this.height;
+      let renderWidth = this.renderWidth;
+      let renderHeight = this.renderHeight;
 
       if (imgWidth > 0 && imgHeight > 0) {
         const aspectRatio = imgWidth / imgHeight;
 
         if (aspectRatio > 1) {
           // Wider than tall - fit to width
-          renderHeight = this.width / aspectRatio;
+          renderHeight = this.renderWidth / aspectRatio;
         } else if (aspectRatio < 1) {
           // Taller than wide - fit to height
-          renderWidth = this.height * aspectRatio;
+          renderWidth = this.renderHeight * aspectRatio;
         }
         // If aspectRatio === 1, keep square dimensions
       }
@@ -95,7 +110,7 @@ export class Bullet {
       );
       ctx.shadowBlur = 0;
     } else {
-      // Fallback: Render colored rectangle
+      // Fallback: Render colored rectangle using render sizes
       ctx.fillStyle = this.color;
 
       if (this.friendly) {
@@ -107,10 +122,10 @@ export class Bullet {
       }
 
       ctx.fillRect(
-        this.x - this.width / 2,
-        this.y - this.height / 2,
-        this.width,
-        this.height
+        this.x - this.renderWidth / 2,
+        this.y - this.renderHeight / 2,
+        this.renderWidth,
+        this.renderHeight
       );
 
       ctx.shadowBlur = 0;

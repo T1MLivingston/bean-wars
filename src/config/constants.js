@@ -94,10 +94,10 @@ export const ENEMY_TYPES = {
     sprite: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ab185662298ea56db3c81_capp.png',
     color: '#8b4513',
     health: 2, // Updated: mid-tier per breakfast spec
-    speed: 0.5,
+    speed: 1.0, // Changed from 0.5 to enable horizontal movement
     fireRate: 6000,
     points: 180,
-    behavior: 'stationary'
+    behavior: 'horizontal_bounce' // Changed from stationary to Space Invaders movement
   },
   COOKIES: {
     id: 'cookies',
@@ -127,10 +127,10 @@ export const ENEMY_TYPES = {
     sprite: 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692abde4af5da766d864c00c_cur.png',
     color: '#f4a460',
     health: 2, // Updated: mid-tier per breakfast spec
-    speed: 0.7,
+    speed: 1.0, // Changed from 0.7 to normalize movement
     fireRate: 7000,
     points: 200,
-    behavior: 'swooper'
+    behavior: 'horizontal_bounce' // Changed from swooper to Space Invaders movement
   },
   COFFEE_POT: {
     id: 'coffee_pot',

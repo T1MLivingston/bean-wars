@@ -620,7 +620,6 @@ class BeanWarsApp {
     `;
 
     // Append to dedicated detail container, not the character grid
-    const detailContainer = document.getElementById('character-detail-container');
     if (detailContainer) {
       detailContainer.appendChild(detailCard);
     }

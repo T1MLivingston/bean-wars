@@ -1393,11 +1393,11 @@
       margin-left:12px; /* Move right from left edge for more breathing room */
     }
     .hearts-label{
-      font-size:1.4rem;  /* Increased size for better readability */
+      font-size:1.1rem;  /* Reduced to save horizontal space */
       line-height:1;
     }
     .hearts-count{
-      font-size:0.85rem;  /* Increased size for better readability */
+      font-size:0.7rem;  /* Reduced to save horizontal space */
       font-weight:700;
       color:var(--ink);
       /* Removed background and border for cleaner look */
@@ -1736,7 +1736,7 @@
       </div>
 
       <button id="btn-home-cloaks" class="home-main-btn secondary" type="button" disabled>Play as Cloaks</button>
-      <p style="font-size:0.64rem;color:var(--muted);margin-top:2px;margin-bottom:6px;text-align:center;font-style:italic;">Horizontal wrap (Pac-Man style).</p>
+      <p style="font-size:0.64rem;color:var(--muted);margin-top:2px;margin-bottom:6px;text-align:center;font-style:italic;">Unrestricted horizontal movement.</p>
 
       <div class="marquee marquee-top">
         <div class="marquee-track" id="marquee-cloaks">
@@ -1915,7 +1915,7 @@
             <div class="hearts-label">❤️</div>
             <div class="hearts-count" id="hud-hearts-bottom">5</div>
           </div>
-          <button id="btn-menu" class="hud-icon-btn" type="button" style="font-size:0.65rem;padding:4px 10px;white-space:nowrap;">Pause / Menu</button>
+          <button id="btn-menu" class="hud-icon-btn" type="button" style="font-size:0.65rem;padding:4px 10px;white-space:nowrap;">Pause</button>
         </div>
 
         <!-- Center: Joystick (no logo) -->
@@ -2067,7 +2067,7 @@
         <!-- Email input for prize eligibility -->
         <div style="margin-bottom:12px;">
           <label for="victory-email-input" style="font-size:0.7rem;color:var(--gold);font-weight:600;display:block;margin-bottom:4px;">Enter email to record score</label>
-          <input id="victory-email-input" type="email" placeholder="your.email@example.com" required style="width:100%;padding:8px 12px;font-size:0.75rem;border-radius:8px;border:1px solid rgba(127,208,255,0.3);background:rgba(127,208,255,0.05);color:var(--ink);font-family:inherit;" />
+          <input id="victory-email-input" type="email" placeholder="your.email@example.com" required autocomplete="email" autocapitalize="off" autocorrect="off" inputmode="email" style="width:100%;padding:8px 12px;font-size:0.75rem;border-radius:8px;border:1px solid rgba(127,208,255,0.3);background:rgba(127,208,255,0.05);color:var(--ink);font-family:inherit;touch-action:manipulation;-webkit-user-select:text;user-select:text;" />
         </div>
 
         <div class="go-tipjar">
@@ -2075,8 +2075,10 @@
           <div>Any tip is appreciated.</div>
         </div>
 
+        <!-- Buttons: Record Score (yellow), Main Menu (blue→yellow hover), Visit Café (blue→yellow hover) -->
         <button id="btn-victory-record" class="btn-primary btn-yellow" type="button">Record score to leaderboard</button>
-        <button id="btn-victory-skip" class="btn-primary btn-yellow" type="button">Main menu</button>
+        <button id="btn-victory-skip" class="btn-primary btn-blue-hover-yellow" type="button">Main menu</button>
+        <button id="btn-victory-visit-cafe" class="btn-primary btn-blue-hover-yellow" type="button" onclick="window.open('https://myblackbirdcafe.com', '_blank')">Visit Blackbird Cafe</button>
       </div>
     </div>
   </section>

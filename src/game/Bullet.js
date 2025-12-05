@@ -77,6 +77,14 @@ export class Bullet {
   render(ctx) {
     ctx.save();
 
+    // Calculate rotation angle based on velocity direction
+    // For boss projectiles, rotate so the tip leads in the direction of travel
+    const angle = Math.atan2(this.vy, this.vx);
+
+    // Translate to projectile position and rotate
+    ctx.translate(this.x, this.y);
+    ctx.rotate(angle + Math.PI / 2); // +90° so sprite points in direction of travel
+
     if (this.hasSprite && this.projectileImage && this.projectileImage.complete) {
       // Preserve aspect ratio for projectile sprites
       const imgWidth = this.projectileImage.naturalWidth || this.projectileImage.width;
@@ -99,12 +107,13 @@ export class Bullet {
       }
 
       // Render character-specific projectile sprite (friendly or enemy)
+      // Now centered at (0, 0) due to translate, rotated in direction of travel
       ctx.shadowColor = this.friendly ? '#7fd0ff' : this.color;
       ctx.shadowBlur = 8;
       ctx.drawImage(
         this.projectileImage,
-        this.x - renderWidth / 2,
-        this.y - renderHeight / 2,
+        -renderWidth / 2,
+        -renderHeight / 2,
         renderWidth,
         renderHeight
       );
@@ -122,8 +131,8 @@ export class Bullet {
       }
 
       ctx.fillRect(
-        this.x - this.renderWidth / 2,
-        this.y - this.renderHeight / 2,
+        -this.renderWidth / 2,
+        -this.renderHeight / 2,
         this.renderWidth,
         this.renderHeight
       );

@@ -19,6 +19,16 @@
 
     *{box-sizing:border-box;}
 
+    /* Ensure all interactive elements are touchable on mobile */
+    button, input, select, textarea, a {
+      touch-action:manipulation;
+      -webkit-tap-highlight-color:transparent;
+    }
+    input, textarea {
+      -webkit-user-select:text;
+      user-select:text;
+    }
+
     body{
       margin:0;
       min-height:100vh;
@@ -296,6 +306,10 @@
       cursor:pointer !important;
       box-shadow:0 8px 24px rgba(0,0,0,0.7) !important;
       transition: box-shadow 0.2s, transform 0.2s !important;
+      touch-action:manipulation !important;
+      -webkit-tap-highlight-color:transparent !important;
+      user-select:none !important;
+      -webkit-user-select:none !important;
     }
     .btn-yellow:hover{
       transform:translateY(-1px) !important;
@@ -320,6 +334,10 @@
       cursor:pointer !important;
       box-shadow:0 8px 24px rgba(0,0,0,0.7) !important;
       transition: background 0.2s, box-shadow 0.2s, transform 0.2s !important;
+      touch-action:manipulation !important;
+      -webkit-tap-highlight-color:transparent !important;
+      user-select:none !important;
+      -webkit-user-select:none !important;
     }
     .btn-blue-hover-yellow:hover{
       background:linear-gradient(90deg,#ffb673,#ffc24b) !important;
@@ -1908,14 +1926,14 @@
         <div id="level-banner"></div>
       </div>
 
-      <div class="controls-row" style="justify-content:space-between;align-items:center;">
-        <!-- Left: Hearts display with Pause/Menu underneath -->
-        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
-          <div class="hearts-display">
+      <div class="controls-row" style="justify-content:space-between;align-items:flex-end;">
+        <!-- Left: Hearts display with centered Pause button underneath -->
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;min-width:80px;">
+          <div class="hearts-display" style="margin-left:0;">
             <div class="hearts-label">❤️</div>
             <div class="hearts-count" id="hud-hearts-bottom">5</div>
           </div>
-          <button id="btn-menu" class="hud-icon-btn" type="button" style="font-size:0.65rem;padding:4px 10px;white-space:nowrap;">Pause</button>
+          <button id="btn-menu" class="hud-icon-btn" type="button" style="font-size:0.65rem;padding:4px 10px;white-space:nowrap;margin:0 auto;">Pause</button>
         </div>
 
         <!-- Center: Joystick (no logo) -->

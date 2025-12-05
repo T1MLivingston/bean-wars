@@ -686,7 +686,13 @@ class BeanWarsApp {
       specialBtn.disabled = player.specialsBanked === 0 || player.specialActive;
     }
 
-    // Update special charge dots
+    // Update special logo button (new HUD)
+    const specialLogoBtn = document.getElementById('btn-special');
+    if (specialLogoBtn) {
+      specialLogoBtn.disabled = player.specialsBanked === 0 || player.specialActive;
+    }
+
+    // Update special charge dots (old UI elements)
     for (let i = 1; i <= 3; i++) {
       const dot = document.getElementById(`charge-dot-${i}`);
       if (dot) {
@@ -694,6 +700,18 @@ class BeanWarsApp {
           dot.classList.add('filled');
         } else {
           dot.classList.remove('filled');
+        }
+      }
+    }
+
+    // Update special lights (new HUD)
+    for (let i = 1; i <= 3; i++) {
+      const light = document.getElementById(`light-${i}`);
+      if (light) {
+        if (i <= player.specialsBanked) {
+          light.classList.add('active');
+        } else {
+          light.classList.remove('active');
         }
       }
     }

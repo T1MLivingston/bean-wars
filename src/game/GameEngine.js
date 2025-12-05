@@ -355,11 +355,18 @@ export class GameEngine {
               this.spawnPowerup(enemy.x, enemy.y);
               this.particles.push(...createExplosion(enemy.x, enemy.y, 15, '#ff6b9d'));
 
-              // Handle splitting enemies
+              // Handle splitting enemies (including Beeple boss split)
               const splitEnemies = enemy.onDeath();
               if (splitEnemies.length > 0) {
                 splitEnemies.forEach(data => {
-                  const newEnemy = new Enemy(data.x, data.y, data.type, 1);
+                  let newEnemy;
+                  if (data.type === 'beeple_mini' || data.isMini) {
+                    // Create mini Boss for Beeple split
+                    newEnemy = new Boss(data.x, data.y, data.level, data.bossCharacter, true);
+                  } else {
+                    // Regular enemy split
+                    newEnemy = new Enemy(data.x, data.y, data.type, 1);
+                  }
                   this.enemies.push(newEnemy);
                 });
               }

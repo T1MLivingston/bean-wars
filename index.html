@@ -84,13 +84,17 @@
 
     /* static screens share similar height so they don't "jump" */
     #screen-home .card,
-    #screen-characters .card,
     #screen-leaderboard .card,
     #screen-gameover .card,
     #screen-victory .card{
       min-height:594px;
       max-height:594px;
       overflow:hidden;
+    }
+
+    /* Character select screen: compact layout that fits content naturally */
+    #screen-characters .card{
+      overflow-y:auto; /* Allow scrolling if needed on small screens */
     }
 
     .card-game{
@@ -656,6 +660,12 @@
       overflow-x:auto; /* Allow horizontal scroll if needed */
       padding:0 2px;
     }
+
+    #character-detail-container{
+      display:flex;
+      justify-content:center;
+      width:100%;
+    }
     .char-card{
       background:rgba(9,15,42,0.96);
       border-radius:10px;
@@ -722,7 +732,7 @@
 
     .char-detail-card{
       width:100%;
-      flex-basis:100%;
+      max-width:480px; /* Comfortable width for detail card */
       background:#d0d0d0;
       border-radius:14px;
       border:1px solid #a0a0a0;

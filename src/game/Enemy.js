@@ -21,7 +21,9 @@ export class Enemy {
     this.vy = 0;
 
     // Staggered firing: randomize initial fire time to prevent synchronized shooting
-    this.lastFireTime = -Math.random() * this.typeConfig.fireRate;
+    // Add extra initial delay (500-1500ms) to prevent instant wall of bullets at level start
+    const initialDelay = 500 + Math.random() * 1000;
+    this.lastFireTime = -Math.random() * this.typeConfig.fireRate - initialDelay;
     this.fireRate = this.typeConfig.fireRate;
     this.points = this.typeConfig.points;
     this.behavior = this.typeConfig.behavior;

@@ -25,9 +25,27 @@
       display:flex;
       align-items:center;
       justify-content:center;
-      background:radial-gradient(circle at top,#141d7f,#050827 55%,#000013 100%);
+      background:radial-gradient(circle at top,#0a0d20,#020614 55%,#000008 100%);
       color:var(--ink);
       font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+      transition:background 0.5s ease;
+    }
+
+    /* Theme variations */
+    body.theme-traditional{
+      background:radial-gradient(circle at top,#0a0d20,#020614 55%,#000008 100%);
+    }
+    body.theme-silver{
+      background:radial-gradient(circle at top,#3a3a3a,#1a1a1a 55%,#0a0a0a 100%);
+    }
+    body.theme-black{
+      background:#000000;
+    }
+    body.theme-cloak{
+      background:radial-gradient(circle at top,#5b6170,#2d3138 55%,#0a0a0c 100%);
+    }
+    body.theme-migo{
+      background:radial-gradient(circle at top,#79a4f9,#3a527d 55%,#0a1420 100%);
     }
 
     #app{
@@ -236,6 +254,30 @@
       box-shadow:0 4px 12px rgba(0,0,0,0.5);
     }
 
+    /* Yellow button style for primary actions (Play Again, Start Game) */
+    .btn-yellow{
+      background:linear-gradient(90deg,#ffb673,#ffc24b) !important;
+      color:#02061a !important;
+      border:none !important;
+      border-radius:999px !important;
+      padding:10px 20px !important;
+      font-size:0.85rem !important;
+      font-weight:600 !important;
+      letter-spacing:0.06em !important;
+      text-transform:uppercase !important;
+      cursor:pointer !important;
+      box-shadow:0 8px 24px rgba(0,0,0,0.7) !important;
+      transition: box-shadow 0.2s, transform 0.2s !important;
+    }
+    .btn-yellow:hover{
+      transform:translateY(-1px) !important;
+      box-shadow:0 11px 26px rgba(255,182,115,0.5), 0 8px 24px rgba(0,0,0,0.7) !important;
+    }
+    .btn-yellow:active{
+      transform:translateY(0) !important;
+      box-shadow:0 6px 18px rgba(0,0,0,0.7) !important;
+    }
+
     .home-main-title.highlight {
       text-shadow: 0 0 8px var(--accent);
     }
@@ -344,6 +386,26 @@
     .home-leaderboard-btn:hover{
       background:rgba(18,30,70,0.8);
       color:var(--ink);
+    }
+
+    .theme-btn{
+      font-size:0.62rem;
+      padding:4px 8px;
+      background:rgba(127,208,255,0.1);
+      border:1px solid rgba(127,208,255,0.3);
+      color:var(--muted);
+      border-radius:8px;
+      cursor:pointer;
+      transition:all 0.2s;
+    }
+    .theme-btn:hover{
+      background:rgba(127,208,255,0.2);
+      color:var(--ink);
+    }
+    .theme-btn.active{
+      background:rgba(127,208,255,0.3);
+      border-color:var(--accent);
+      color:var(--accent);
     }
 
     /* CONTROLS SECTION */
@@ -1163,10 +1225,10 @@
       overflow:hidden;
     }
     .special-logo-btn:not(:disabled){
-      background:radial-gradient(circle at 35% 25%, #ffe38f, #ffb84d 75%);
-      border-color:#ffd700;
-      box-shadow:0 0 20px rgba(255,227,143,0.8), 0 4px 12px rgba(0,0,0,0.6);
-      animation:specialPulse 1.5s infinite;
+      background:radial-gradient(circle at 35% 25%, #ffffff, #e8e8e8 75%);
+      border-color:#c8d4ff;
+      box-shadow:0 0 20px rgba(255,255,255,0.8), 0 4px 12px rgba(0,0,0,0.6);
+      animation:specialPulseWhite 1.5s infinite;
     }
     .special-logo-btn:not(:disabled):active{
       transform:scale(0.95);
@@ -1240,6 +1302,10 @@
     @keyframes specialPulse{
       0%, 100%{ box-shadow:0 0 20px rgba(255,227,143,0.8), 0 4px 12px rgba(0,0,0,0.6); }
       50%{ box-shadow:0 0 30px rgba(255,227,143,1), 0 4px 12px rgba(0,0,0,0.6); }
+    }
+    @keyframes specialPulseWhite{
+      0%, 100%{ box-shadow:0 0 20px rgba(255,255,255,0.8), 0 4px 12px rgba(0,0,0,0.6); }
+      50%{ box-shadow:0 0 30px rgba(255,255,255,1), 0 4px 12px rgba(0,0,0,0.6); }
     }
     .special-charges{
       display:flex;
@@ -1606,7 +1672,7 @@
         <div id="name-error" style="font-size:0.65rem;color:#ff6b9d;margin-top:3px;display:none;">Please enter your name to continue</div>
       </div>
 
-      <button id="btn-home-cloaks" class="home-main-btn" type="button" disabled>Play as Cloaks</button>
+      <button id="btn-home-cloaks" class="home-main-btn secondary" type="button" disabled>Play as Cloaks</button>
       <p style="font-size:0.64rem;color:var(--muted);margin-top:2px;margin-bottom:6px;text-align:center;font-style:italic;">Complete Unrestricted Horizontal Movement</p>
 
       <div class="marquee marquee-top">
@@ -1661,6 +1727,19 @@
         Compete on the leaderboard.
       </p>
       <button id="btn-view-leaderboard" class="home-leaderboard-btn" type="button">View Leaderboard</button>
+
+      <!-- Theme Selector -->
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(127,208,255,0.2);">
+        <p style="font-size:0.68rem;color:var(--muted);margin-bottom:6px;text-align:center;">Background Theme</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
+          <button class="theme-btn" data-theme="traditional" type="button">Traditional</button>
+          <button class="theme-btn" data-theme="silver" type="button">Silver</button>
+          <button class="theme-btn" data-theme="black" type="button">Black</button>
+          <button class="theme-btn" data-theme="cloak" type="button">Cloak Grey</button>
+          <button class="theme-btn" data-theme="migo" type="button">Migo Blue</button>
+        </div>
+      </div>
+
       <div class="view-on">Tip jar · cloaksvmigos.eth</div>
     </div>
   </section>
@@ -1956,18 +2035,19 @@
         <table class="leaderboard-table">
           <thead>
           <tr>
-            <th>#</th>
-            <th>Player</th>
             <th>Character</th>
+            <th>Player</th>
             <th>Side</th>
+            <th>Run Time</th>
             <th>Score</th>
+            <th>❤️</th>
           </tr>
           </thead>
           <tbody id="leaderboard-table-body"></tbody>
         </table>
       </div>
       <div class="game-footer-row" style="margin-top:10px;">
-        <button id="btn-leaderboard-play" type="button" style="flex:1;">Play again</button>
+        <button id="btn-leaderboard-play" class="btn-yellow" type="button" style="flex:1;">Play again</button>
         <button id="btn-leaderboard-menu" class="ghost-btn" type="button" style="flex:1;">Main menu</button>
       </div>
     </div>

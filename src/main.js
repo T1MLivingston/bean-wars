@@ -251,6 +251,18 @@ class BeanWarsApp {
   }
 
   setupEventListeners() {
+    // Helper function to add both click and touch events for mobile compatibility
+    const addClickAndTouch = (elementId, handler) => {
+      const element = document.getElementById(elementId);
+      if (!element) return;
+
+      element.addEventListener('click', handler);
+      element.addEventListener('touchend', (e) => {
+        e.preventDefault(); // Prevent double-firing on mobile
+        handler(e);
+      });
+    };
+
     // Home screen - name validation
     const nameInput = document.getElementById('home-player-name-input');
     const cloaksBtn = document.getElementById('btn-home-cloaks');
@@ -271,120 +283,134 @@ class BeanWarsApp {
       });
     }
 
-    document.getElementById('btn-home-cloaks')?.addEventListener('click', () => {
+    addClickAndTouch('btn-home-cloaks', () => {
       if (this.validateName()) {
         this.selectSide('cloak');
       }
     });
 
-    document.getElementById('btn-home-migos')?.addEventListener('click', () => {
+    addClickAndTouch('btn-home-migos', () => {
       if (this.validateName()) {
         this.selectSide('migo');
       }
     });
 
-    document.getElementById('btn-view-leaderboard')?.addEventListener('click', () => {
+    addClickAndTouch('btn-view-leaderboard', () => {
       this.showLeaderboard();
     });
 
-    document.getElementById('btn-mute-home')?.addEventListener('click', () => {
+    addClickAndTouch('btn-mute-home', () => {
       this.toggleMute('btn-mute-home');
     });
 
     // Character screen
-    document.getElementById('btn-characters-back-top')?.addEventListener('click', () => {
+    addClickAndTouch('btn-characters-back-top', () => {
       this.showScreen('home');
     });
 
-    document.getElementById('btn-characters-continue')?.addEventListener('click', () => {
+    addClickAndTouch('btn-characters-continue', () => {
       this.startGame();
     });
 
-    document.getElementById('btn-howto-open')?.addEventListener('click', () => {
+    addClickAndTouch('btn-howto-open', () => {
       document.getElementById('howto-overlay')?.classList.add('active');
     });
 
-    document.getElementById('btn-howto-close')?.addEventListener('click', () => {
+    addClickAndTouch('btn-howto-close', () => {
       document.getElementById('howto-overlay')?.classList.remove('active');
     });
 
     // Game screen
-    document.getElementById('btn-menu')?.addEventListener('click', () => {
+    addClickAndTouch('btn-menu', () => {
       this.showPauseMenu();
     });
 
-    document.getElementById('btn-mute-game')?.addEventListener('click', () => {
+    addClickAndTouch('btn-mute-game', () => {
       this.toggleMute('btn-mute-game');
     });
 
-    document.getElementById('btn-special')?.addEventListener('click', () => {
+    addClickAndTouch('btn-special', () => {
       if (this.gameEngine && this.gameEngine.player) {
         this.gameEngine.player.activateSpecial();
       }
     });
 
     // Pause menu
-    document.getElementById('btn-resume')?.addEventListener('click', () => {
+    addClickAndTouch('btn-resume', () => {
       this.resumeGame();
     });
 
-    document.getElementById('btn-menu-key')?.addEventListener('click', () => {
+    addClickAndTouch('btn-menu-key', () => {
       this.showKeyPanel();
     });
 
-    document.getElementById('btn-key-back')?.addEventListener('click', () => {
+    addClickAndTouch('btn-key-back', () => {
       this.showMenuPanel();
     });
 
-    document.getElementById('btn-menu-mute')?.addEventListener('click', () => {
+    addClickAndTouch('btn-menu-mute', () => {
       this.toggleMute();
       this.updateMuteButtons();
     });
 
-    document.getElementById('btn-exit-to-menu')?.addEventListener('click', () => {
+    addClickAndTouch('btn-exit-to-menu', () => {
       this.exitToMenu();
     });
 
     // Theme buttons
     document.querySelectorAll('.theme-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
+      const handler = (e) => {
         const theme = e.target.dataset.theme;
         this.setTheme(theme);
+      };
+      btn.addEventListener('click', handler);
+      btn.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        handler(e);
       });
     });
 
     // Game over
-    document.getElementById('btn-gameover-record')?.addEventListener('click', () => {
+    addClickAndTouch('btn-gameover-record', () => {
       this.recordScore('gameover');
     });
 
-    document.getElementById('btn-gameover-skip')?.addEventListener('click', () => {
+    addClickAndTouch('btn-gameover-skip', () => {
       this.showScreen('home');
     });
 
+    addClickAndTouch('btn-gameover-visit-cafe', () => {
+      // Opens in new tab via onclick in HTML
+    });
+
     // Victory
-    document.getElementById('btn-victory-record')?.addEventListener('click', () => {
+    addClickAndTouch('btn-victory-record', () => {
       this.recordScore('victory');
     });
 
-    document.getElementById('btn-victory-skip')?.addEventListener('click', () => {
+    addClickAndTouch('btn-victory-skip', () => {
       this.showScreen('home');
     });
 
     // Leaderboard
-    document.getElementById('btn-leaderboard-play')?.addEventListener('click', () => {
+    addClickAndTouch('btn-leaderboard-play', () => {
       this.showScreen('home');
     });
 
-    document.getElementById('btn-leaderboard-menu')?.addEventListener('click', () => {
+    addClickAndTouch('btn-leaderboard-menu', () => {
       this.showScreen('home');
     });
 
     // Leaderboard tabs
     document.querySelectorAll('.lb-tab').forEach(tab => {
-      tab.addEventListener('click', (e) => {
+      const handler = (e) => {
         const side = e.target.dataset.side;
         this.filterLeaderboard(side);
+      };
+      tab.addEventListener('click', handler);
+      tab.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        handler(e);
       });
     });
 
@@ -394,11 +420,11 @@ class BeanWarsApp {
     });
 
     // Email modal handlers
-    document.getElementById('btn-email-modal-submit')?.addEventListener('click', () => {
+    addClickAndTouch('btn-email-modal-submit', () => {
       this.submitScoreWithEmail();
     });
 
-    document.getElementById('btn-email-modal-skip')?.addEventListener('click', () => {
+    addClickAndTouch('btn-email-modal-skip', () => {
       this.submitScoreWithoutEmail();
     });
   }
@@ -617,9 +643,11 @@ class BeanWarsApp {
     if (playerName) playerName.textContent = this.playerName || 'Pilot';
     if (characterName) characterName.textContent = this.selectedCharacter.displayName || this.selectedCharacter.name;
 
-    // Update top-right character portrait (near menu button)
+    // Update top-right character portrait and name
     const topCharacterPortrait = document.getElementById('hud-top-character-portrait');
     if (topCharacterPortrait) topCharacterPortrait.src = this.selectedCharacter.sprite;
+    const topCharacterName = document.getElementById('hud-character-name');
+    if (topCharacterName) topCharacterName.textContent = this.selectedCharacter.displayName || this.selectedCharacter.name;
 
     // Create game engine
     this.gameEngine = new GameEngine(this.canvas, this.selectedCharacter);

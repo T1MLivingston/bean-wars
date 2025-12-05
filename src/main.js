@@ -290,6 +290,17 @@ class BeanWarsApp {
       this.toggleMute('btn-mute-home');
     });
 
+    // Theme selector buttons
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const theme = e.target.dataset.theme;
+        this.setTheme(theme);
+      });
+    });
+
+    // Load saved theme on startup
+    this.loadTheme();
+
     // Character screen
     document.getElementById('btn-characters-back-top')?.addEventListener('click', () => {
       this.showScreen('home');
@@ -985,20 +996,35 @@ class BeanWarsApp {
 
     if (emptyEl) emptyEl.style.display = 'none';
 
-    tbody.innerHTML = scores.slice(0, 100).map((score, index) => {
+    // Filter to only show entries with complete data (non-null character_image and player_name)
+    const validScores = scores.filter(score =>
+      score.player_name && score.character_image
+    );
+
+    // Limit to 10 rows, add side-colored backgrounds
+    tbody.innerHTML = validScores.slice(0, 10).map((score, index) => {
       const isTop = index < 3;
+      const sideColor = score.side === 'cloak' ? '#5b6170' : '#79a4f9';
+      const runTime = leaderboardManager.formatTime(score.run_time || 0);
+      const hearts = score.hearts_remaining || 0;
+
       return `
-        <tr class="${isTop ? 'leaderboard-top' : ''}">
-          <td>${index + 1}</td>
-          <td>${score.player_name || 'Pilot'}</td>
+        <tr class="${isTop ? 'leaderboard-top' : ''}" style="background: linear-gradient(to right, ${sideColor}33 0%, transparent 100%);">
           <td>
-            <div class="lb-pilot">
+            <div class="lb-character">
               <img src="${score.character_image || ''}" alt="" class="lb-avatar" onerror="this.style.display='none'">
-              <span>${score.character_name?.split(' ')[1] || 'N/A'}</span>
             </div>
           </td>
+          <td><strong>${score.player_name || 'Pilot'}</strong></td>
           <td>${score.side === 'cloak' ? 'Cloaks' : 'Migos'}</td>
+          <td>${runTime}</td>
           <td><strong>${score.score}</strong></td>
+          <td>
+            <div class="lb-hearts">
+              <span style="font-size: 0.9rem;">❤️</span>
+              <span style="font-size: 0.75rem;">${hearts}</span>
+            </div>
+          </td>
         </tr>
       `;
     }).join('');
@@ -1011,10 +1037,42 @@ class BeanWarsApp {
 
   updateMuteButtons() {
     const icon = audioManager.isMuted() ? '🔇' : '🔊';
+    const text = audioManager.isMuted() ? 'Sound: OFF' : 'Sound: ON';
+
     const homeBtn = document.getElementById('btn-mute-home');
     if (homeBtn) homeBtn.textContent = icon;
+
     const gameBtn = document.getElementById('btn-mute-game');
     if (gameBtn) gameBtn.textContent = icon;
+
+    const menuBtn = document.getElementById('btn-menu-mute');
+    if (menuBtn) menuBtn.textContent = text;
+  }
+
+  setTheme(themeName) {
+    // Remove all theme classes
+    document.body.classList.remove('theme-traditional', 'theme-silver', 'theme-black', 'theme-cloak', 'theme-migo');
+
+    // Add new theme class
+    document.body.classList.add(`theme-${themeName}`);
+
+    // Update button active states
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      if (btn.dataset.theme === themeName) {
+        btn.classList.add('active');
+      } else {
+        btn.classList.remove('active');
+      }
+    });
+
+    // Save theme to localStorage
+    localStorage.setItem('beanwars_theme', themeName);
+  }
+
+  loadTheme() {
+    // Load saved theme or default to traditional
+    const savedTheme = localStorage.getItem('beanwars_theme') || 'traditional';
+    this.setTheme(savedTheme);
   }
 
   showScreen(screenId) {

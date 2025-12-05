@@ -6,8 +6,10 @@ export class Player {
     this.character = character;
     this.x = x;
     this.y = y;
-    this.width = 39; // Increased by additional 10% (35 → 38.5 → 39)
-    this.height = 39; // Increased by additional 10% (35 → 38.5 → 39)
+    this.width = 47; // Increased by 20% from 39px (39 * 1.2 = 46.8 → 47) for visual sprite
+    this.height = 47; // Increased by 20% from 39px (39 * 1.2 = 46.8 → 47) for visual sprite
+    this.hitboxWidth = 24; // Tighter hitbox for bullet-hell grazing (about 50% of sprite size)
+    this.hitboxHeight = 24; // Tighter hitbox for bullet-hell grazing (about 50% of sprite size)
     this.speed = character.speed || PLAYER_SPEED;
     this.lives = PLAYER_START_LIVES; // Start with 5 hearts
     this.score = 0;

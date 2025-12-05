@@ -153,24 +153,56 @@ export const SPECIAL_ABILITIES = {
       });
 
       // Check collision with enemy bullets
-      if (gameEngine.enemyBullets) {
-        for (let i = gameEngine.enemyBullets.length - 1; i >= 0; i--) {
-          const bullet = gameEngine.enemyBullets[i];
+      for (let i = gameEngine.bullets.length - 1; i >= 0; i--) {
+        const bullet = gameEngine.bullets[i];
+        if (bullet.friendly) continue; // Skip player bullets
 
-          // Check against each orbiting projectile
-          for (const proj of this.projectiles) {
-            const dx = bullet.x - proj.x;
-            const dy = bullet.y - proj.y;
-            const distance = Math.sqrt(dx * dx + dy * dy);
+        // Check against each orbiting projectile
+        for (let j = this.projectiles.length - 1; j >= 0; j--) {
+          const proj = this.projectiles[j];
+          const dx = bullet.x - proj.x;
+          const dy = bullet.y - proj.y;
+          const distance = Math.sqrt(dx * dx + dy * dy);
 
-            if (distance < this.projectileSize + bullet.width / 2) {
-              // Destroy the enemy bullet
-              gameEngine.enemyBullets.splice(i, 1);
+          if (distance < this.projectileSize + bullet.width / 2) {
+            // Destroy the enemy bullet
+            gameEngine.bullets.splice(i, 1);
+            // Remove the shield projectile
+            this.projectiles.splice(j, 1);
 
-              // Create small explosion effect
-              gameEngine.particles.push(...createExplosion(bullet.x, bullet.y, 5, '#ffd700'));
-              break;
+            // Create small explosion effect
+            gameEngine.particles.push(...createExplosion(bullet.x, bullet.y, 5, '#ffd700'));
+            break;
+          }
+        }
+      }
+
+      // Check collision with enemies - shield projectiles destroy enemies
+      for (let i = gameEngine.enemies.length - 1; i >= 0; i--) {
+        const enemy = gameEngine.enemies[i];
+
+        // Check against each orbiting projectile
+        for (let j = this.projectiles.length - 1; j >= 0; j--) {
+          const proj = this.projectiles[j];
+          const dx = enemy.x - proj.x;
+          const dy = enemy.y - proj.y;
+          const distance = Math.sqrt(dx * dx + dy * dy);
+
+          if (distance < this.projectileSize + enemy.width / 2) {
+            // Destroy the enemy
+            const killed = enemy.takeDamage(999); // One-hit kill
+            if (killed) {
+              player.addScore(enemy.points || 100);
+              gameEngine.particles.push(...createExplosion(enemy.x, enemy.y, 15, '#ff6b9d'));
+              gameEngine.enemies.splice(i, 1);
             }
+
+            // Remove the shield projectile
+            this.projectiles.splice(j, 1);
+
+            // Create explosion effect
+            gameEngine.particles.push(...createExplosion(proj.x, proj.y, 8, '#ffd700'));
+            break;
           }
         }
       }

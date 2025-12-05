@@ -20,7 +20,23 @@ export class LeaderboardManager {
 
   saveLocalScore(scoreData) {
     try {
-      this.localScores.push(scoreData);
+      // Convert to snake_case to match Supabase format
+      const normalizedScore = {
+        player_name: scoreData.playerName,
+        player_email: scoreData.playerEmail,
+        character_id: scoreData.characterId,
+        character_name: scoreData.characterName,
+        character_image: scoreData.characterImage,
+        side: scoreData.side,
+        score: scoreData.score,
+        level_reached: scoreData.levelReached,
+        run_time: scoreData.runTime,
+        specials_used: scoreData.specialsUsed,
+        hearts_remaining: scoreData.heartsRemaining,
+        created_at: new Date().toISOString()
+      };
+
+      this.localScores.push(normalizedScore);
       this.localScores.sort((a, b) => b.score - a.score);
       this.localScores = this.localScores.slice(0, 100); // Keep top 100
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.localScores));

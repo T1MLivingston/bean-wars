@@ -31,23 +31,6 @@
       transition:background 0.5s ease;
     }
 
-    /* Theme variations */
-    body.theme-traditional{
-      background:radial-gradient(circle at top,#141d7f,#050827 55%,#000013 100%);
-    }
-    body.theme-silver{
-      background:radial-gradient(circle at top,#3a3a3a,#1a1a1a 55%,#0a0a0a 100%);
-    }
-    body.theme-black{
-      background:#000000;
-    }
-    body.theme-cloak{
-      background:radial-gradient(circle at top,#5b6170,#2d3138 55%,#0a0a0c 100%);
-    }
-    body.theme-migo{
-      background:radial-gradient(circle at top,#79a4f9,#3a527d 55%,#0a1420 100%);
-    }
-
     #app{
       width:100%;
       max-width:380px;
@@ -388,26 +371,6 @@
     .home-leaderboard-btn:hover{
       background:rgba(18,30,70,0.8);
       color:var(--ink);
-    }
-
-    .theme-btn{
-      font-size:0.62rem;
-      padding:4px 8px;
-      background:rgba(127,208,255,0.1);
-      border:1px solid rgba(127,208,255,0.3);
-      color:var(--muted);
-      border-radius:8px;
-      cursor:pointer;
-      transition:all 0.2s;
-    }
-    .theme-btn:hover{
-      background:rgba(127,208,255,0.2);
-      color:var(--ink);
-    }
-    .theme-btn.active{
-      background:rgba(127,208,255,0.3);
-      border-color:var(--accent);
-      color:var(--accent);
     }
 
     /* CONTROLS SECTION */
@@ -1728,7 +1691,7 @@
       </div>
 
       <p style="font-size:0.64rem;color:var(--muted);margin-top:6px;margin-bottom:2px;text-align:center;font-style:italic;">Unrestricted Vertical Movement</p>
-      <button id="btn-home-migos" class="home-main-btn secondary" type="button" disabled>Play as Migos</button>
+      <button id="btn-home-migos" class="home-main-btn" type="button" disabled>Play as Migos</button>
 
       <p class="home-sub" style="font-size:0.68rem;margin-top:4px;">
         Compete on the leaderboard.
@@ -1906,18 +1869,6 @@
             <!-- Smaller toggle sound control -->
             <button id="btn-menu-mute" type="button" style="width:100%;padding:8px;font-size:0.72rem;border-radius:20px;background:rgba(127,208,255,0.1);border:1px solid rgba(127,208,255,0.3);">Toggle Sound</button>
 
-            <!-- Background Theme Selector -->
-            <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(127,208,255,0.2);">
-              <p style="font-size:0.68rem;color:var(--muted);margin-bottom:6px;text-align:center;">Background Theme</p>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
-                <button class="theme-btn" data-theme="traditional" type="button">Traditional</button>
-                <button class="theme-btn" data-theme="silver" type="button">Silver</button>
-                <button class="theme-btn" data-theme="black" type="button">Black</button>
-                <button class="theme-btn" data-theme="cloak" type="button">Cloak Grey</button>
-                <button class="theme-btn" data-theme="migo" type="button">Migo Blue</button>
-              </div>
-            </div>
-
             <p class="pause-tipjar-note" style="margin-top:12px;">
               Tip jar · cloaksvmigos.eth — Any tip is appreciated.
             </p>
@@ -2047,7 +1998,6 @@
             <th>Side</th>
             <th>Run Time</th>
             <th>Score</th>
-            <th>❤️</th>
           </tr>
           </thead>
           <tbody id="leaderboard-table-body"></tbody>

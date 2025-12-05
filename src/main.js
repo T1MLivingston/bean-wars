@@ -691,6 +691,16 @@ class BeanWarsApp {
     const heartsBottom = document.getElementById('hud-hearts-bottom');
     if (heartsBottom) heartsBottom.textContent = player.lives;
 
+    // Add pulse animation when at 1 heart
+    const heartsDisplay = heartsBottom?.closest('.hearts-display');
+    if (heartsDisplay) {
+      if (player.lives === 1) {
+        heartsDisplay.classList.add('low-health');
+      } else {
+        heartsDisplay.classList.remove('low-health');
+      }
+    }
+
     // Update special button state
     const specialBtn = document.getElementById('btn-special');
     if (specialBtn) {

@@ -480,19 +480,21 @@ export class Enemy {
 }
 
 export class Boss extends Enemy {
-  constructor(x, y, level, bossCharacter = null) {
-    super(x, y, 'basic', 1);
+  constructor(x, y, level, bossCharacter = null, isMini = false) {
+    super(x, y, 'boss', 1);
     this.type = 'boss';
-    this.health = 50 + level * 20;
+    this.isMini = isMini; // Mini Beeple from split
+    this.health = isMini ? 40 : (50 + level * 20); // Mini bosses have less health
     this.maxHealth = this.health;
-    this.width = 64;
-    this.height = 64;
+    this.width = isMini ? 48 : 64; // Mini bosses are smaller
+    this.height = isMini ? 48 : 64;
     this.pattern = 0;
-    this.points = 1000;
+    this.points = isMini ? 500 : 1000;
     this.bossCharacter = bossCharacter; // Character from opposite faction
     this.level = level; // Store level for pattern variety
     this.movementTimer = 0;
     this.movementPhase = 0;
+    this.isBeeple = bossCharacter && bossCharacter.id === 'beeple'; // Check if this is Beeple
 
     // Use character's fire rate if available (bosses fire more frequently)
     if (this.bossCharacter && this.bossCharacter.fireRate) {
@@ -699,11 +701,12 @@ export class Boss extends Enemy {
   }
 
   fireTripleSpread(bulletSpeed) {
+    // Wider spacing for dodgeability
     return [
       {
         x: this.x - 20,
         y: this.y + this.height / 2,
-        vx: -1.5,
+        vx: -2.2, // Increased from -1.5
         vy: bulletSpeed,
         damage: 1,
         friendly: false,
@@ -723,7 +726,7 @@ export class Boss extends Enemy {
       {
         x: this.x + 20,
         y: this.y + this.height / 2,
-        vx: 1.5,
+        vx: 2.2, // Increased from 1.5
         vy: bulletSpeed,
         damage: 1,
         friendly: false,
@@ -866,18 +869,18 @@ export class Boss extends Enemy {
   }
 
   fireBurstSpread(bulletSpeed, player) {
-    // Fan/cone pattern toward player (burst/spread)
+    // Fan/cone pattern toward player (burst/spread) - dodgeable with clear lanes
     if (!player) return this.fireTripleSpread(bulletSpeed);
 
     const dx = player.x - this.x;
     const dy = player.y - this.y;
     const baseAngle = Math.atan2(dy, dx);
-    const spread = Math.PI / 4; // 45-degree spread
-    const count = 7;
+    const spread = Math.PI / 3; // 60-degree spread (increased from 45°)
+    const count = 5; // Reduced from 7 for wider gaps
     const bullets = [];
 
     for (let i = 0; i < count; i++) {
-      const angle = baseAngle + (i - (count - 1) / 2) * (spread / count);
+      const angle = baseAngle + (i - (count - 1) / 2) * (spread / (count - 1));
       const speed = bulletSpeed * 0.9;
 
       bullets.push({
@@ -893,6 +896,32 @@ export class Boss extends Enemy {
     }
 
     return bullets;
+  }
+
+  // Override onDeath for Beeple splitting
+  onDeath() {
+    // Beeple splits into 2 mini Beeples (only if not already a mini)
+    if (this.isBeeple && !this.isMini) {
+      return [
+        {
+          type: 'beeple_mini',
+          x: this.x - 40,
+          y: this.y,
+          bossCharacter: this.bossCharacter,
+          level: this.level,
+          isMini: true
+        },
+        {
+          type: 'beeple_mini',
+          x: this.x + 40,
+          y: this.y,
+          bossCharacter: this.bossCharacter,
+          level: this.level,
+          isMini: true
+        }
+      ];
+    }
+    return [];
   }
 
   render(ctx) {

@@ -8,12 +8,12 @@ export class Powerup {
 
     // Varying sizes for coffee beans (small to large)
     if (type === POWERUP_TYPES.BEAN) {
-      const sizeVariation = 0.7 + Math.random() * 0.6; // 0.7 to 1.3 multiplier
-      this.width = 24 * sizeVariation;
-      this.height = 24 * sizeVariation;
+      const sizeVariation = 0.7 + Math.random() * 0.3; // 0.7 to 1.0 multiplier (reduced max size)
+      this.width = 20 * sizeVariation; // Reduced from 24
+      this.height = 20 * sizeVariation;
     } else {
-      this.width = 24;
-      this.height = 24;
+      this.width = 20; // Reduced from 24
+      this.height = 20;
     }
 
     this.vy = POWERUP_FALL_SPEED;

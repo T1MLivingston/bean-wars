@@ -617,9 +617,11 @@ class BeanWarsApp {
     if (playerName) playerName.textContent = this.playerName || 'Pilot';
     if (characterName) characterName.textContent = this.selectedCharacter.displayName || this.selectedCharacter.name;
 
-    // Update top-right character portrait (near menu button)
+    // Update top-right character portrait and name
     const topCharacterPortrait = document.getElementById('hud-top-character-portrait');
     if (topCharacterPortrait) topCharacterPortrait.src = this.selectedCharacter.sprite;
+    const topCharacterName = document.getElementById('hud-character-name');
+    if (topCharacterName) topCharacterName.textContent = this.selectedCharacter.displayName || this.selectedCharacter.name;
 
     // Create game engine
     this.gameEngine = new GameEngine(this.canvas, this.selectedCharacter);

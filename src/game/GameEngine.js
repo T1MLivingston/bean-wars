@@ -600,7 +600,7 @@ export class GameEngine {
 
   calculateBossSeparation(boss, bossIndex) {
     // Calculate repulsion force from other bosses to prevent overlapping
-    const MIN_DISTANCE = 100; // Minimum distance to maintain between bosses
+    const MIN_DISTANCE = 180; // Increased minimum distance to prevent overlap
     let separationX = 0;
     let separationY = 0;
 
@@ -615,10 +615,12 @@ export class GameEngine {
 
       // If bosses are too close, apply repulsion force
       if (distance < MIN_DISTANCE && distance > 0) {
-        // Stronger repulsion when closer
-        const strength = (MIN_DISTANCE - distance) / MIN_DISTANCE;
-        separationX += (dx / distance) * strength;
-        separationY += (dy / distance) * strength;
+        // Stronger repulsion when closer - squared for more aggressive separation
+        const strength = Math.pow((MIN_DISTANCE - distance) / MIN_DISTANCE, 1.5);
+        const normalizedDx = dx / distance;
+        const normalizedDy = dy / distance;
+        separationX += normalizedDx * strength;
+        separationY += normalizedDy * strength;
       }
     }
 
@@ -644,12 +646,12 @@ export class GameEngine {
   }
 
   getBackgroundColor() {
-    // Subtle color tints per level for visual variety
+    // Neutral space palette - grays, dark blues, subtle hints only
     const colors = [
-      '#1a0820', // Level 1: Purple tint
-      '#08201a', // Level 2: Greenish tint
-      '#0a1420', // Level 3: Blue tint
-      '#0a0820', // Level 4: Dark blue tint (removed yellow/amber)
+      '#0f0f18', // Level 1: Deep space purple-gray
+      '#0a0f14', // Level 2: Neutral dark gray-blue (no yellow)
+      '#0a1420', // Level 3: Deep blue
+      '#0a0f18', // Level 4: Dark blue-gray
       '#0a140a', // Level 5+: Dark green tint (for Matrix theme)
     ];
     return colors[Math.min(this.level - 1, colors.length - 1)];
@@ -657,16 +659,26 @@ export class GameEngine {
 
   renderMatrixGrid() {
     // Matrix-style grid for Beeple level (Level 5+)
-    const gridSize = 40; // Grid cell size
+    const gridSize = 20; // Smaller mesh for higher density
     const lineWidth = 1;
-    const opacity = 0.15; // Subtle so it doesn't interfere
+    const baseOpacity = 0.15; // Base opacity
+
+    // Animated scrolling offset - slow downward drift
+    const scrollSpeed = 0.01; // Pixels per millisecond
+    const offsetY = (this.currentTime * scrollSpeed) % gridSize;
+
+    // Subtle pulsing opacity for animation
+    const pulseSpeed = 0.001;
+    const pulseMagnitude = 0.05;
+    const opacityPulse = Math.sin(this.currentTime * pulseSpeed) * pulseMagnitude;
+    const opacity = baseOpacity + opacityPulse;
 
     this.ctx.save();
     this.ctx.strokeStyle = '#00ff41'; // Matrix green
     this.ctx.lineWidth = lineWidth;
     this.ctx.globalAlpha = opacity;
 
-    // Vertical lines
+    // Vertical lines (stationary)
     for (let x = 0; x <= CANVAS_WIDTH; x += gridSize) {
       this.ctx.beginPath();
       this.ctx.moveTo(x, 0);
@@ -674,11 +686,11 @@ export class GameEngine {
       this.ctx.stroke();
     }
 
-    // Horizontal lines
-    for (let y = 0; y <= CANVAS_HEIGHT; y += gridSize) {
+    // Horizontal lines (scrolling downward)
+    for (let y = -gridSize; y <= CANVAS_HEIGHT + gridSize; y += gridSize) {
       this.ctx.beginPath();
-      this.ctx.moveTo(0, y);
-      this.ctx.lineTo(CANVAS_WIDTH, y);
+      this.ctx.moveTo(0, y + offsetY);
+      this.ctx.lineTo(CANVAS_WIDTH, y + offsetY);
       this.ctx.stroke();
     }
 

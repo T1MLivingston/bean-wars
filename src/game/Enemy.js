@@ -519,7 +519,7 @@ export class Boss extends Enemy {
     }
   }
 
-  update(deltaTime, player) {
+  update(deltaTime, player, separationForce = null) {
     this.deltaTime = deltaTime || 16;
     this.movementTimer += deltaTime;
 
@@ -541,14 +541,25 @@ export class Boss extends Enemy {
       case 3: // Side sweeps
         this.updateSideSweep();
         break;
-      case 4: // Circular motion
-        this.updateCircularMotion();
+      case 4: // Swoop off-screen pattern (replaced figure-eight)
+        this.updateSwoopOffScreen();
         break;
-      case 5: // Aggressive charging
-        this.updateAggressiveCharge(player);
+      case 5: // Bubble / vertical loops
+        this.updateBubbleLoops();
         break;
       default:
         this.updateHorizontalBounce();
+    }
+
+    // Apply separation force to prevent overlapping with other bosses
+    if (separationForce) {
+      const separationStrength = 2.5; // Adjust strength of repulsion
+      this.x += separationForce.x * separationStrength;
+      this.y += separationForce.y * separationStrength;
+
+      // Keep in bounds after separation
+      this.x = Math.max(this.width / 2, Math.min(CANVAS_WIDTH - this.width / 2, this.x));
+      this.y = Math.max(60, Math.min(CANVAS_HEIGHT / 3, this.y));
     }
   }
 
@@ -634,16 +645,56 @@ export class Boss extends Enemy {
     }
   }
 
-  updateCircularMotion() {
-    // Smooth figure-8 / elliptical pattern
-    const centerX = CANVAS_WIDTH / 2;
-    const centerY = 90;
-    const radiusX = 100;
-    const radiusY = 30;
-    const angle = (this.movementTimer / 2000) * Math.PI * 2;
+  updateSwoopOffScreen() {
+    // Swoop pattern: Boss swoops down, exits screen, then re-enters from top
+    const swoopCycle = this.movementTimer % 8000; // 8 second cycle
 
-    this.x = centerX + Math.cos(angle) * radiusX;
-    this.y = centerY + Math.sin(angle * 2) * radiusY; // Figure-8 pattern
+    if (swoopCycle < 3000) {
+      // Phase 1: Move at top horizontally
+      const targetY = 70;
+      this.y += (targetY - this.y) * 0.05;
+
+      const direction = Math.sign(this.vx);
+      this.x += direction * ENEMY_HORIZONTAL_SPEED * 1.2 * (this.deltaTime / 1000);
+
+      if (this.x <= this.width / 2 || this.x >= CANVAS_WIDTH - this.width / 2) {
+        this.vx *= -1;
+      }
+    } else if (swoopCycle < 5000) {
+      // Phase 2: Swoop down and off-screen
+      this.y += 3.5; // Fast downward movement
+
+      // Continue horizontal movement
+      const direction = Math.sign(this.vx);
+      this.x += direction * ENEMY_HORIZONTAL_SPEED * 0.8 * (this.deltaTime / 1000);
+    } else {
+      // Phase 3: Re-enter from top
+      if (this.y > CANVAS_HEIGHT + this.height) {
+        // Reset to top
+        this.y = -this.height;
+        this.x = Math.random() * (CANVAS_WIDTH - 100) + 50;
+      } else if (this.y < 70) {
+        // Rising back to normal position
+        this.y += 2;
+      }
+    }
+  }
+
+  updateBubbleLoops() {
+    // Vertical looping/bubble pattern
+    const loopCycle = this.movementTimer % 6000; // 6 second cycle
+    const centerX = CANVAS_WIDTH / 2;
+
+    // Oscillate around center with vertical loops
+    const verticalSpeed = Math.sin(loopCycle / 1000) * 60; // Varying vertical movement
+    const horizontalOffset = Math.cos(loopCycle / 1500) * 80; // Gentle horizontal sway
+
+    this.x = centerX + horizontalOffset;
+    this.y = 100 + verticalSpeed;
+
+    // Keep in bounds
+    this.y = Math.max(60, Math.min(CANVAS_HEIGHT / 3, this.y));
+    this.x = Math.max(this.width / 2, Math.min(CANVAS_WIDTH - this.width / 2, this.x));
   }
 
   updateAggressiveCharge(player) {

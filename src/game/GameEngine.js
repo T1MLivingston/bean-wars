@@ -350,7 +350,14 @@ export class GameEngine {
     // Update enemies
     for (let i = this.enemies.length - 1; i >= 0; i--) {
       const enemy = this.enemies[i];
-      enemy.update(deltaTime, this.player); // Pass player for behaviors
+
+      // For bosses: calculate separation from other bosses to prevent overlapping
+      let separationForce = null;
+      if (enemy.type === 'boss') {
+        separationForce = this.calculateBossSeparation(enemy, i);
+      }
+
+      enemy.update(deltaTime, this.player, separationForce); // Pass player and separation for behaviors
 
       // Check for enemy-player collision
       // Player takes damage but enemy is NOT destroyed (no ramming)
@@ -591,6 +598,36 @@ export class GameEngine {
     this.particles.push(...createExplosion(powerup.x, powerup.y, 8, '#ffe38f'));
   }
 
+  calculateBossSeparation(boss, bossIndex) {
+    // Calculate repulsion force from other bosses to prevent overlapping
+    const MIN_DISTANCE = 100; // Minimum distance to maintain between bosses
+    let separationX = 0;
+    let separationY = 0;
+
+    for (let i = 0; i < this.enemies.length; i++) {
+      if (i === bossIndex) continue; // Skip self
+      const other = this.enemies[i];
+      if (other.type !== 'boss') continue; // Only separate from other bosses
+
+      const dx = boss.x - other.x;
+      const dy = boss.y - other.y;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+
+      // If bosses are too close, apply repulsion force
+      if (distance < MIN_DISTANCE && distance > 0) {
+        // Stronger repulsion when closer
+        const strength = (MIN_DISTANCE - distance) / MIN_DISTANCE;
+        separationX += (dx / distance) * strength;
+        separationY += (dy / distance) * strength;
+      }
+    }
+
+    if (separationX !== 0 || separationY !== 0) {
+      return { x: separationX, y: separationY };
+    }
+    return null;
+  }
+
   checkCollision(obj1, obj2) {
     // Use hitbox dimensions for player (tighter collision for bullet-hell grazing)
     const obj1Width = obj1.hitboxWidth || obj1.width;
@@ -612,16 +649,51 @@ export class GameEngine {
       '#1a0820', // Level 1: Purple tint
       '#08201a', // Level 2: Greenish tint
       '#0a1420', // Level 3: Blue tint
-      '#1a1408', // Level 4: Warm/amber tint
-      '#14081a', // Level 5+: Deep purple tint
+      '#0a0820', // Level 4: Dark blue tint (removed yellow/amber)
+      '#0a140a', // Level 5+: Dark green tint (for Matrix theme)
     ];
     return colors[Math.min(this.level - 1, colors.length - 1)];
+  }
+
+  renderMatrixGrid() {
+    // Matrix-style grid for Beeple level (Level 5+)
+    const gridSize = 40; // Grid cell size
+    const lineWidth = 1;
+    const opacity = 0.15; // Subtle so it doesn't interfere
+
+    this.ctx.save();
+    this.ctx.strokeStyle = '#00ff41'; // Matrix green
+    this.ctx.lineWidth = lineWidth;
+    this.ctx.globalAlpha = opacity;
+
+    // Vertical lines
+    for (let x = 0; x <= CANVAS_WIDTH; x += gridSize) {
+      this.ctx.beginPath();
+      this.ctx.moveTo(x, 0);
+      this.ctx.lineTo(x, CANVAS_HEIGHT);
+      this.ctx.stroke();
+    }
+
+    // Horizontal lines
+    for (let y = 0; y <= CANVAS_HEIGHT; y += gridSize) {
+      this.ctx.beginPath();
+      this.ctx.moveTo(0, y);
+      this.ctx.lineTo(CANVAS_WIDTH, y);
+      this.ctx.stroke();
+    }
+
+    this.ctx.restore();
   }
 
   render() {
     // Clear canvas with level-specific background color
     this.ctx.fillStyle = this.getBackgroundColor();
     this.ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+    // Render Matrix grid for Beeple level (Level 5+)
+    if (this.level >= 5 && this.beepleSpawned) {
+      this.renderMatrixGrid();
+    }
 
     // Render scrolling space background
     this.renderStars();

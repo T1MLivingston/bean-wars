@@ -25,7 +25,7 @@
       display:flex;
       align-items:center;
       justify-content:center;
-      background:radial-gradient(circle at top,#0a0d20,#020614 55%,#000008 100%);
+      background:radial-gradient(circle at top,#141d7f,#050827 55%,#000013 100%);
       color:var(--ink);
       font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
       transition:background 0.5s ease;
@@ -33,7 +33,7 @@
 
     /* Theme variations */
     body.theme-traditional{
-      background:radial-gradient(circle at top,#0a0d20,#020614 55%,#000008 100%);
+      background:radial-gradient(circle at top,#141d7f,#050827 55%,#000013 100%);
     }
     body.theme-silver{
       background:radial-gradient(circle at top,#3a3a3a,#1a1a1a 55%,#0a0a0a 100%);
@@ -302,6 +302,7 @@
       display:flex;
       gap:24px;
       will-change:transform;
+      width:max-content;
     }
     .marquee img{
       width:55px;
@@ -320,21 +321,22 @@
     }
 
     /* Scrolling animations - cloaks scroll left, migos scroll right */
+    /* Seamless infinite scroll with duplicated content */
     #marquee-cloaks{
-      animation: scrollLeft 20s linear infinite;
+      animation: scrollLeft 24s linear infinite;
     }
     #marquee-migos{
-      animation: scrollRight 20s linear infinite;
+      animation: scrollRight 24s linear infinite;
     }
 
     @keyframes scrollLeft {
-      from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
     }
 
     @keyframes scrollRight {
-      from { transform: translateX(-50%); }
-      to { transform: translateX(0); }
+      0% { transform: translateX(0); }
+      100% { transform: translateX(50%); }
     }
 
     .view-on{
@@ -1335,17 +1337,22 @@
       min-width:50px;
     }
     .hearts-label{
-      font-size:1.4rem;
+      font-size:1.12rem;  /* 20% smaller: 1.4 * 0.8 = 1.12 */
       line-height:1;
     }
     .hearts-count{
-      font-size:0.85rem;
+      font-size:0.68rem;  /* 20% smaller: 0.85 * 0.8 = 0.68 */
       font-weight:700;
       color:var(--ink);
-      background:rgba(255,75,106,0.15);
-      border:1px solid rgba(255,75,106,0.4);
-      border-radius:8px;
-      padding:2px 8px;
+      /* Removed background and border for cleaner look */
+    }
+    /* Pulse animation when at 1 heart remaining */
+    .hearts-display.low-health .hearts-label{
+      animation: heartPulse 1s ease-in-out infinite;
+    }
+    @keyframes heartPulse{
+      0%, 100%{ transform: scale(1); }
+      50%{ transform: scale(1.15); }
     }
 
     /* OVERLAYS (shared) */
@@ -1728,18 +1735,6 @@
       </p>
       <button id="btn-view-leaderboard" class="home-leaderboard-btn" type="button">View Leaderboard</button>
 
-      <!-- Theme Selector -->
-      <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(127,208,255,0.2);">
-        <p style="font-size:0.68rem;color:var(--muted);margin-bottom:6px;text-align:center;">Background Theme</p>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
-          <button class="theme-btn" data-theme="traditional" type="button">Traditional</button>
-          <button class="theme-btn" data-theme="silver" type="button">Silver</button>
-          <button class="theme-btn" data-theme="black" type="button">Black</button>
-          <button class="theme-btn" data-theme="cloak" type="button">Cloak Grey</button>
-          <button class="theme-btn" data-theme="migo" type="button">Migo Blue</button>
-        </div>
-      </div>
-
       <div class="view-on">Tip jar · cloaksvmigos.eth</div>
     </div>
   </section>
@@ -1910,6 +1905,18 @@
 
             <!-- Smaller toggle sound control -->
             <button id="btn-menu-mute" type="button" style="width:100%;padding:8px;font-size:0.72rem;border-radius:20px;background:rgba(127,208,255,0.1);border:1px solid rgba(127,208,255,0.3);">Toggle Sound</button>
+
+            <!-- Background Theme Selector -->
+            <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(127,208,255,0.2);">
+              <p style="font-size:0.68rem;color:var(--muted);margin-bottom:6px;text-align:center;">Background Theme</p>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
+                <button class="theme-btn" data-theme="traditional" type="button">Traditional</button>
+                <button class="theme-btn" data-theme="silver" type="button">Silver</button>
+                <button class="theme-btn" data-theme="black" type="button">Black</button>
+                <button class="theme-btn" data-theme="cloak" type="button">Cloak Grey</button>
+                <button class="theme-btn" data-theme="migo" type="button">Migo Blue</button>
+              </div>
+            </div>
 
             <p class="pause-tipjar-note" style="margin-top:12px;">
               Tip jar · cloaksvmigos.eth — Any tip is appreciated.

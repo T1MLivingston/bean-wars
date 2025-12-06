@@ -225,6 +225,7 @@ import { InputManager } from './utils/input.js';
 import { audioManager } from './utils/audio.js';
 import { leaderboardManager } from './utils/leaderboard.js';
 import { CHARACTERS, GAME_STATES, BEAN_POINTS } from './config/constants.js';
+import { BLACKBIRD_CAFE_URL } from './config/supabase.js';
 
 class BeanWarsApp {
   constructor() {
@@ -380,7 +381,7 @@ class BeanWarsApp {
     });
 
     addClickAndTouch('btn-gameover-visit-cafe', () => {
-      // Opens in new tab via onclick in HTML
+      window.open(BLACKBIRD_CAFE_URL, '_blank');
     });
 
     // Victory
@@ -393,7 +394,7 @@ class BeanWarsApp {
     });
 
     addClickAndTouch('btn-victory-visit-cafe', () => {
-      // Opens in new tab via onclick in HTML
+      window.open(BLACKBIRD_CAFE_URL, '_blank');
     });
 
     // Leaderboard
@@ -1156,6 +1157,40 @@ class BeanWarsApp {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(`screen-${screenId}`)?.classList.add('active');
     this.currentScreen = screenId;
+
+    // Clean up game when returning to home from end screens
+    if (screenId === 'home') {
+      this.stopGameLoop();
+      if (this.gameEngine) {
+        this.gameEngine = null;
+      }
+      if (this.inputManager) {
+        this.inputManager = null;
+      }
+      // Reset selection state
+      this.selectedCharacter = null;
+      this.selectedSide = null;
+    }
+
+    // Auto-focus email input on end screens (especially useful for mobile)
+    if (screenId === 'gameover' || screenId === 'victory') {
+      // Use setTimeout to ensure the screen is fully shown before focusing
+      setTimeout(() => {
+        const emailInput = document.getElementById(
+          screenId === 'gameover' ? 'gameover-email-input' : 'victory-email-input'
+        );
+        if (emailInput) {
+          // Focus the input to trigger mobile keyboard
+          emailInput.focus();
+
+          // Additional mobile keyboard trigger attempts
+          // Some mobile browsers require user interaction first, but this works in many cases
+          if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+            emailInput.click();
+          }
+        }
+      }, 300); // Small delay to ensure DOM is ready
+    }
   }
 }
 

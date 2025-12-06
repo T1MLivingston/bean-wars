@@ -18,6 +18,68 @@ import {
   CHARACTERS
 } from '../config/constants.js';
 
+// Get explosion color based on character/enemy type
+function getExplosionColor(enemy) {
+  // Bosses have character data - use character-specific colors
+  if (enemy.type === 'boss' && enemy.bossCharacter) {
+    const charId = enemy.bossCharacter.id || enemy.bossCharacter.name?.toLowerCase();
+
+    // Cloaks characters (enemies when playing as Migos)
+    if (charId === 'bat') return '#ff0000'; // RED
+    if (charId === 'scythe') return '#ff0000'; // RED
+    if (charId === 'archer') return '#ff0000'; // RED
+    if (charId === 'cheetah') return '#ffff00'; // YELLOW
+    if (charId === 'force_wolf' || charId === 'force wolf') return '#b966ff'; // PURPLE
+
+    // Migos characters (player-side when fighting as enemy bosses)
+    if (charId === '3d_guy' || charId === '3d guy' || charId === 'white_shag' || charId === 'white shag') return '#ffffff'; // WHITE
+    if (charId === 'pigtail') return '#0099ff'; // BLUE
+    if (charId === 'ginger') return '#ff9944'; // ORANGE
+    if (charId === 'croc') return '#ffff00'; // YELLOW
+    if (charId === 'snowman') return '#ffffff'; // WHITE
+    if (charId === 'frog') return '#00ff00'; // GREEN
+
+    // Beeple special case
+    if (charId === 'beeple' || charId === 'beeple_dog') return '#b966ff'; // PURPLE
+  }
+
+  // Default: pink/red for regular enemies
+  return '#ff6b9d';
+}
+
+// Get hit effect color based on projectile source character
+function getHitEffectColor(bullet) {
+  if (!bullet.sourceCharacterId) {
+    // Default colors for bullets without source tracking
+    return bullet.friendly ? '#7fd0ff' : '#ff4b6a';
+  }
+
+  const charId = bullet.sourceCharacterId;
+
+  // Bat projectiles always show red hit effect
+  if (charId === 'bat') return '#ff0000'; // RED
+
+  // Other Cloaks characters
+  if (charId === 'scythe') return '#ff0000'; // RED
+  if (charId === 'archer') return '#ff0000'; // RED
+  if (charId === 'cheetah') return '#ffff00'; // YELLOW
+  if (charId === 'force_wolf' || charId === 'force wolf') return '#b966ff'; // PURPLE
+
+  // Migos characters
+  if (charId === '3d_guy' || charId === '3d guy' || charId === 'white_shag' || charId === 'white shag') return '#ffffff'; // WHITE
+  if (charId === 'pigtail') return '#0099ff'; // BLUE
+  if (charId === 'ginger') return '#ff9944'; // ORANGE
+  if (charId === 'croc') return '#ffff00'; // YELLOW
+  if (charId === 'snowman') return '#ffffff'; // WHITE
+  if (charId === 'frog') return '#00ff00'; // GREEN
+
+  // Beeple
+  if (charId === 'beeple' || charId === 'beeple_dog') return '#b966ff'; // PURPLE
+
+  // Default: red for enemy projectiles
+  return '#ff4b6a';
+}
+
 export class GameEngine {
   constructor(canvas, character) {
     this.canvas = canvas;
@@ -400,7 +462,9 @@ export class GameEngine {
       // Player takes damage but enemy is NOT destroyed (no ramming)
       if (this.checkCollision(enemy, this.player) && !this.player.invincible) {
         this.player.takeDamage();
-        this.particles.push(...createExplosion(this.player.x, this.player.y, 8, '#ff4b6a'));
+        // Use character-specific collision color
+        const collisionColor = getExplosionColor(enemy);
+        this.particles.push(...createExplosion(this.player.x, this.player.y, 8, collisionColor));
         audioManager.hit();
 
         // Make player temporarily invincible to prevent multiple hits from same enemy
@@ -467,7 +531,9 @@ export class GameEngine {
               // Use enemy-specific points
               this.player.addScore(enemy.points || 100);
               this.spawnPowerup(enemy.x, enemy.y);
-              this.particles.push(...createExplosion(enemy.x, enemy.y, 15, '#ff6b9d'));
+              // Use character-specific explosion color
+              const explosionColor = getExplosionColor(enemy);
+              this.particles.push(...createExplosion(enemy.x, enemy.y, 15, explosionColor));
 
               // Handle splitting enemies (including Beeple boss split)
               const splitEnemies = enemy.onDeath();
@@ -507,7 +573,9 @@ export class GameEngine {
       // Collision with player (enemy bullets)
       if (!bullet.friendly && this.checkCollision(bullet, this.player)) {
         if (this.player.takeDamage()) {
-          this.particles.push(...createExplosion(this.player.x, this.player.y, 10, '#ff4b6a'));
+          // Use character-specific hit effect color (e.g., bat projectiles are red)
+          const hitColor = getHitEffectColor(bullet);
+          this.particles.push(...createExplosion(this.player.x, this.player.y, 10, hitColor));
           audioManager.hit();
 
           if (this.player.lives <= 0) {

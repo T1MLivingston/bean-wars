@@ -1,11 +1,15 @@
 import { createClient } from '@supabase/supabase-js';
 
 // Supabase configuration
-// TODO: Replace with your actual Supabase URL and anon key
+// Set these in your .env file (see .env.example for template)
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || 'YOUR_SUPABASE_URL';
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || 'YOUR_SUPABASE_ANON_KEY';
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// Blackbird Cafe URL configuration
+// Set this in your .env file to customize the cafe URL in end screens
+export const BLACKBIRD_CAFE_URL = import.meta.env.VITE_BLACKBIRD_CAFE_URL || 'https://www.blackbirdcafe.xyz';
 
 // Leaderboard functions
 export async function saveScore(scoreData) {

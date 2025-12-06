@@ -82,15 +82,28 @@
       position:relative;
     }
 
-    /* All main screens share same height for consistent viewport - no jumping */
+    /* Consistent game window height across all core screens - adapts to phone viewport */
+    /* Uses flexible height with min/max to ensure content fits without scrolling */
     #screen-home .card,
     #screen-characters .card,
     #screen-leaderboard .card,
     #screen-gameover .card,
     #screen-victory .card{
-      min-height:594px;
-      max-height:594px;
-      overflow-y:auto; /* Allow scrolling if content exceeds on small screens */
+      min-height:560px;
+      max-height:min(640px, calc(100vh - 30px)); /* Adapt to viewport, max 640px */
+      overflow-y:auto; /* Fallback scroll for very small screens */
+    }
+
+    /* On very small screens, reduce min-height to prevent scrolling */
+    @media (max-height: 680px) {
+      #screen-home .card,
+      #screen-characters .card,
+      #screen-leaderboard .card,
+      #screen-gameover .card,
+      #screen-victory .card{
+        min-height:auto;
+        max-height:calc(100vh - 25px);
+      }
     }
 
     .card-game{
@@ -376,8 +389,8 @@
       width:max-content;
     }
     .marquee img{
-      width:70px;
-      height:70px;
+      width:66px; /* Reduced from 70px (~5% smaller) */
+      height:66px;
       image-rendering:pixelated;
       border-radius:8px;
       border:1px solid #0d1330;
@@ -392,22 +405,23 @@
     }
 
     /* Scrolling animations - cloaks scroll left, migos scroll right */
-    /* Seamless infinite scroll with duplicated content */
+    /* Seamless infinite scroll with duplicated content for smooth looping */
     #marquee-cloaks{
-      animation: scrollLeft 24s linear infinite;
+      animation: scrollLeft 30s linear infinite;
     }
     #marquee-migos{
-      animation: scrollRight 24s linear infinite;
+      animation: scrollRight 30s linear infinite;
     }
 
+    /* Perfectly smooth infinite scroll - content is duplicated so we translate exactly half */
     @keyframes scrollLeft {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
+      from { transform: translateX(0%); }
+      to { transform: translateX(-50%); }
     }
 
     @keyframes scrollRight {
-      0% { transform: translateX(-50%); }
-      100% { transform: translateX(0); }
+      from { transform: translateX(-50%); }
+      to { transform: translateX(0%); }
     }
 
     .view-on{
@@ -568,12 +582,22 @@
 
     /* CHARACTER SELECT */
 
+    /* Hide the redundant How to Play section - info is now in detail card */
+    .char-howto-section{
+      display:none;
+    }
+
+    /* Compact heading for character select to save space */
+    #character-select-heading{
+      margin:6px 0 5px !important; /* Reduced from 10px 0 8px */
+    }
+
     .char-header-row{
       display:flex;
       align-items:center;
       justify-content:space-between;
       gap:6px;
-      margin-bottom:4px;
+      margin-bottom:3px; /* Reduced from 4px */
     }
     .char-back-btn{
       background:transparent;
@@ -650,8 +674,8 @@
     .character-grid{
       display:grid;
       grid-template-columns:repeat(6, 1fr); /* 6 equal-width columns */
-      gap:4px;
-      margin-top:8px;
+      gap:3px; /* Tighter gap to save space */
+      margin-top:6px; /* Reduced margin */
       padding:0;
       width:100%;
       max-width:420px; /* Compact width for 6 square cards */
@@ -664,6 +688,7 @@
       .character-grid{
         grid-template-columns:repeat(3, 1fr);
         max-width:100%;
+        gap:3px;
       }
     }
 
@@ -734,9 +759,9 @@
       background:#d0d0d0;
       border-radius:14px;
       border:1px solid #a0a0a0;
-      padding:12px;
-      font-size:0.75rem;
-      margin-top:8px;
+      padding:10px; /* Reduced padding to save space */
+      font-size:0.72rem; /* Slightly smaller font */
+      margin-top:6px; /* Reduced margin */
       color:#02061a;
     }
     /* Fly-in animation for detail cards */
@@ -761,9 +786,9 @@
       margin-bottom:6px;
     }
     .char-detail-portrait{
-      width:89px;
-      height:89px;
-      border-radius:12px;
+      width:75px; /* Reduced from 89px to save space */
+      height:75px;
+      border-radius:10px;
       border:2px solid var(--border);
       display:flex;
       align-items:center;
@@ -922,8 +947,8 @@
 
     .characters-footer{
       display:flex;
-      gap:8px;
-      margin-top:8px;
+      gap:6px; /* Reduced from 8px */
+      margin-top:6px; /* Reduced from 8px to save space */
     }
 
     #btn-characters-continue{

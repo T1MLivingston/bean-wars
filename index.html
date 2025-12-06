@@ -82,19 +82,15 @@
       position:relative;
     }
 
-    /* static screens share similar height so they don't "jump" */
+    /* All main screens share same height for consistent viewport - no jumping */
     #screen-home .card,
+    #screen-characters .card,
     #screen-leaderboard .card,
     #screen-gameover .card,
     #screen-victory .card{
       min-height:594px;
       max-height:594px;
-      overflow:hidden;
-    }
-
-    /* Character select screen: compact layout that fits content naturally */
-    #screen-characters .card{
-      overflow-y:auto; /* Allow scrolling if needed on small screens */
+      overflow-y:auto; /* Allow scrolling if content exceeds on small screens */
     }
 
     .card-game{
@@ -369,19 +365,19 @@
       border-radius:10px;
       border:1px solid #101743;
       background:linear-gradient(#313b55,#1a2035);
-      padding:4px 0;
-      margin-top:4px;
+      padding:6px 0;
+      margin-top:6px;
       transition: box-shadow 0.2s;
     }
     .marquee-track{
       display:flex;
-      gap:24px;
+      gap:28px;
       will-change:transform;
       width:max-content;
     }
     .marquee img{
-      width:55px;
-      height:55px;
+      width:70px;
+      height:70px;
       image-rendering:pixelated;
       border-radius:8px;
       border:1px solid #0d1330;
@@ -1830,10 +1826,7 @@
       <p style="font-size:0.64rem;color:var(--muted);margin-top:6px;margin-bottom:2px;text-align:center;font-style:italic;">Unrestricted Vertical Movement</p>
       <button id="btn-home-migos" class="home-main-btn" type="button" disabled>Play as Migos</button>
 
-      <p class="home-sub" style="font-size:0.68rem;margin-top:4px;">
-        Compete on the leaderboard.
-      </p>
-      <button id="btn-view-leaderboard" class="home-leaderboard-btn" type="button">View Leaderboard</button>
+      <button id="btn-view-leaderboard" class="home-leaderboard-btn" type="button" style="margin-top:8px;">View Leaderboard</button>
 
       <div class="view-on">Tip jar · cloaksvmigos.eth</div>
     </div>

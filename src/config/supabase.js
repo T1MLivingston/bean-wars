@@ -9,7 +9,7 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 // Blackbird Cafe URL configuration
 // Set this in your .env file to customize the cafe URL in end screens
-export const BLACKBIRD_CAFE_URL = import.meta.env.VITE_BLACKBIRD_CAFE_URL || 'https://www.blackbirdcafe.xyz';
+export const BLACKBIRD_CAFE_URL = import.meta.env.VITE_BLACKBIRD_CAFE_URL || 'https://myblackbirdcafe.com/';
 
 // Leaderboard functions
 export async function saveScore(scoreData) {

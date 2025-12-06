@@ -574,6 +574,14 @@ export class GameEngine {
         } else {
           this.level++;
           this.wave = 0;
+
+          // Reset player position to center for new level
+          this.player.x = CANVAS_WIDTH / 2;
+          this.player.y = CANVAS_HEIGHT - 60; // Same as initial spawn position
+
+          // Clear all active projectiles to give clean start
+          this.bullets = [];
+
           this.state = 'countdown';
           this.countdownStart = this.currentTime;
           this.showLevelBanner(`Level ${this.level}`);

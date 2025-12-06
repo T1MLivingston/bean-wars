@@ -656,7 +656,7 @@ export class Boss extends Enemy {
   }
 
   updateSwoopOffScreen() {
-    // Swoop pattern: Boss swoops down, exits screen, then re-enters from top
+    // Swoop pattern: Boss swoops down, exits screen completely, then re-enters from top
     const swoopCycle = this.movementTimer % 8000; // 8 second cycle
 
     if (swoopCycle < 3000) {
@@ -671,21 +671,26 @@ export class Boss extends Enemy {
         this.vx *= -1;
       }
     } else if (swoopCycle < 5000) {
-      // Phase 2: Swoop down and off-screen
+      // Phase 2: Swoop down - continue all the way off bottom of screen
       this.y += 3.5; // Fast downward movement
 
-      // Continue horizontal movement
+      // Continue horizontal movement during swoop
       const direction = Math.sign(this.vx);
       this.x += direction * ENEMY_HORIZONTAL_SPEED * 0.8 * (this.deltaTime / 1000);
     } else {
-      // Phase 3: Re-enter from top
+      // Phase 3: Continue moving down until completely off-screen, then re-enter from top
       if (this.y > CANVAS_HEIGHT + this.height) {
-        // Reset to top
+        // Completely off-screen - reset to top
         this.y = -this.height;
         this.x = Math.random() * (CANVAS_WIDTH - 100) + 50;
       } else if (this.y < 70) {
-        // Rising back to normal position
+        // Rising back to normal position after teleporting to top
         this.y += 2;
+      } else {
+        // Still swooping down until completely off-screen (prevents blank out)
+        this.y += 3.5;
+        const direction = Math.sign(this.vx);
+        this.x += direction * ENEMY_HORIZONTAL_SPEED * 0.8 * (this.deltaTime / 1000);
       }
     }
   }
@@ -740,6 +745,11 @@ export class Boss extends Enemy {
 
     // Boss bullets match regular enemy speed exactly (same as BULLET_SPEED / 2)
     const bulletSpeed = BULLET_SPEED / 2; // 140, same as regular enemies
+
+    // Beeple uses special firework spiral pattern (full-size Beeple only)
+    if (this.isBeeple && !this.isMini) {
+      return this.fireFireworkSpiral(bulletSpeed);
+    }
 
     // Specific boss attack patterns with clear identity
     const patternIndex = this.level % 5;
@@ -977,16 +987,52 @@ export class Boss extends Enemy {
     return bullets;
   }
 
+  fireFireworkSpiral(bulletSpeed) {
+    // Beeple's signature "firework" pattern: rotating radial burst with safe lanes
+    // Purple bullets - creates a rotating spiral/radial pattern like a firework
+    const rotationAngle = (this.movementTimer / 100) % (Math.PI * 2); // Slower rotation for readability
+    const count = 10; // 10 projectiles create clear gaps (36° between each)
+    const bullets = [];
+
+    for (let i = 0; i < count; i++) {
+      const angle = rotationAngle + (i * Math.PI * 2 / count);
+      const speed = bulletSpeed * 0.85; // Slightly slower for dodgeability
+
+      bullets.push({
+        x: this.x,
+        y: this.y + this.height / 2,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed + bulletSpeed * 0.25, // Slight downward bias
+        damage: 1,
+        friendly: false,
+        isBossProjectile: true,
+        sprite: this.getRandomProjectile(), // Mix of different boss projectiles
+        color: '#b966ff' // Purple with glow (matches enemy projectiles)
+      });
+    }
+
+    return bullets;
+  }
+
   // Override onDeath for Beeple splitting
   onDeath() {
-    // Beeple splits into 2 mini Beeples (only if not already a mini)
+    // Beeple splits into 2 mini Beeple Dogs (only if not already a mini)
     if (this.isBeeple && !this.isMini) {
+      // Create new character config for Beeple Dog with new sprite
+      const beepleDogCharacter = {
+        ...this.bossCharacter,
+        id: 'beeple_dog',
+        name: 'Beeple Dog',
+        displayName: 'Beeple Dog',
+        sprite: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/693439b3c7048c189e38ade4_beeple_dog.png'
+      };
+
       return [
         {
           type: 'beeple_mini',
           x: this.x - 40,
           y: this.y,
-          bossCharacter: this.bossCharacter,
+          bossCharacter: beepleDogCharacter,
           level: this.level,
           isMini: true
         },
@@ -994,7 +1040,7 @@ export class Boss extends Enemy {
           type: 'beeple_mini',
           x: this.x + 40,
           y: this.y,
-          bossCharacter: this.bossCharacter,
+          bossCharacter: beepleDogCharacter,
           level: this.level,
           isMini: true
         }

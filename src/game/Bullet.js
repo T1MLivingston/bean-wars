@@ -48,7 +48,7 @@ export class Bullet {
       this.renderHeight = this.height;
     }
 
-    this.color = config.color || (config.friendly ? '#7fd0ff' : '#ff4b6a');
+    this.color = config.color || (config.friendly ? '#7fd0ff' : '#b966ff'); // Purple for enemy projectiles
 
     // Character-specific projectile sprite (for player and boss bullets)
     if (config.projectileUrl && config.friendly) {
@@ -109,7 +109,7 @@ export class Bullet {
       // Render character-specific projectile sprite (friendly or enemy)
       // Now centered at (0, 0) due to translate, rotated in direction of travel
       ctx.shadowColor = this.friendly ? '#7fd0ff' : this.color;
-      ctx.shadowBlur = 8;
+      ctx.shadowBlur = this.friendly ? 8 : 12; // Stronger glow for enemy projectiles
       ctx.drawImage(
         this.projectileImage,
         -renderWidth / 2,
@@ -127,7 +127,7 @@ export class Bullet {
         ctx.shadowBlur = 5;
       } else {
         ctx.shadowColor = this.color;
-        ctx.shadowBlur = 3;
+        ctx.shadowBlur = 8; // Stronger glow for enemy bullets
       }
 
       ctx.fillRect(

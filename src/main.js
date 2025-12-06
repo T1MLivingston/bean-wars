@@ -593,7 +593,7 @@ class BeanWarsApp {
       `;
     };
 
-    // Add detail card with How to Play focus - emphasizing specials and banking
+    // Add compact detail card - no "How to Play" section to prevent scrolling
     const detailCard = document.createElement('div');
     detailCard.className = 'char-detail-card char-detail-card-enter';
     detailCard.innerHTML = `
@@ -614,21 +614,6 @@ class BeanWarsApp {
         <div class="ability-title">SPECIAL ABILITY</div>
         <div class="ability-name">${character.specialName}</div>
         <div class="ability-desc">${character.specialDescription}</div>
-      </div>
-
-      <div class="char-detail-howto" style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(0,0,0,0.2);">
-        <div style="font-size:0.75rem;font-weight:700;color:#02061a;margin-bottom:6px;text-transform:uppercase;">How to Play</div>
-        <div style="font-size:0.68rem;line-height:1.4;color:#333;">
-          <div style="margin-bottom:4px;"><strong>Move:</strong> WASD / Arrow Keys / Joystick</div>
-          <div style="margin-bottom:4px;"><strong>Shoot:</strong> Auto-fires while moving</div>
-          <div style="margin-bottom:4px;"><strong>Special:</strong> E key / Double-tap Joystick</div>
-        </div>
-        <div style="margin-top:8px;padding:8px;background:rgba(255,227,143,0.15);border-radius:6px;border:1px solid rgba(255,227,143,0.3);">
-          <div style="font-size:0.7rem;font-weight:700;color:#5b5225;margin-bottom:4px;">💡 Special Banking</div>
-          <div style="font-size:0.65rem;line-height:1.35;color:#333;">
-            Specials charge as you defeat enemies. You can <strong>bank up to 3 specials</strong> and save them for tough moments. Use strategically for maximum impact!
-          </div>
-        </div>
       </div>
     `;
 

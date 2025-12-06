@@ -18,25 +18,26 @@ export class Bullet {
     this.vy = config.vy;
     this.damage = config.damage || 1;
     this.friendly = config.friendly;
+    this.sourceCharacterId = config.sourceCharacterId || null; // For character-specific hit effects
 
     // Bullet sizes: Allow custom sizes for boss projectiles
-    // Boss projectiles are larger and more visible (11px vs 6px regular enemy)
+    // All increased by 5% for better visibility
     if (config.width && config.height) {
       this.width = config.width;
       this.height = config.height;
     } else if (config.isBossProjectile) {
-      this.width = 11;
-      this.height = 11;
+      this.width = 12; // Increased by 5% from 11px (11 * 1.05 = 11.55 → 12)
+      this.height = 12;
     } else {
-      // Default sizes: player bullets 14px, enemy bullets 6px
-      this.width = config.friendly ? 14 : 6;
-      this.height = config.friendly ? 14 : 6;
+      // Default sizes: player bullets 15px, enemy bullets 7px
+      this.width = config.friendly ? 15 : 7; // Increased by 5%: player 14→15, enemy 6→7
+      this.height = config.friendly ? 15 : 7;
     }
 
     // Render sizes: Visual display sizes (larger than hitboxes)
-    // Player projectiles: +20% visual size (14 → 17)
-    // Boss projectiles: +25% visual size (11 → 14)
-    // Enemy regular projectiles: no scaling
+    // Player projectiles: +20% visual size (15 → 18)
+    // Boss projectiles: +25% visual size (12 → 15)
+    // Enemy regular projectiles: no scaling (7px)
     if (config.friendly) {
       this.renderWidth = Math.round(this.width * 1.2); // +20% for player
       this.renderHeight = Math.round(this.height * 1.2);
@@ -119,7 +120,7 @@ export class Bullet {
       );
       ctx.shadowBlur = 0;
     } else {
-      // Fallback: Render colored rectangle using render sizes
+      // Fallback: Render colored shape using render sizes
       ctx.fillStyle = this.color;
 
       if (this.friendly) {
@@ -130,12 +131,29 @@ export class Bullet {
         ctx.shadowBlur = 8; // Stronger glow for enemy bullets
       }
 
-      ctx.fillRect(
-        -this.renderWidth / 2,
-        -this.renderHeight / 2,
-        this.renderWidth,
-        this.renderHeight
-      );
+      // Enemy bullets: diamond shape (rotated square for pointed look)
+      // Player bullets: square
+      if (!this.friendly) {
+        // Draw diamond shape - more pointed/menacing for enemy projectiles
+        const halfWidth = this.renderWidth / 2;
+        const halfHeight = this.renderHeight / 2;
+
+        ctx.beginPath();
+        ctx.moveTo(0, -halfHeight); // Top point
+        ctx.lineTo(halfWidth, 0); // Right point
+        ctx.lineTo(0, halfHeight); // Bottom point
+        ctx.lineTo(-halfWidth, 0); // Left point
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        // Player bullets remain square
+        ctx.fillRect(
+          -this.renderWidth / 2,
+          -this.renderHeight / 2,
+          this.renderWidth,
+          this.renderHeight
+        );
+      }
 
       ctx.shadowBlur = 0;
     }

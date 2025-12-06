@@ -4,8 +4,8 @@ export class Enemy {
   constructor(x, y, typeId = 'basic', levelMultiplier = 1) {
     this.x = x;
     this.y = y;
-    this.width = 28;
-    this.height = 28;
+    this.width = 29; // Increased by 5% from 28px (28 * 1.05 = 29.4 → 29)
+    this.height = 29; // Increased by 5% from 28px (28 * 1.05 = 29.4 → 29)
 
     // Get enemy type configuration
     const typeKey = Object.keys(ENEMY_TYPES).find(
@@ -21,9 +21,10 @@ export class Enemy {
     this.vy = 0;
 
     // Staggered firing: randomize initial fire time to prevent synchronized shooting
-    // Add extra initial delay (500-1500ms) to prevent instant wall of bullets at level start
-    const initialDelay = 500 + Math.random() * 1000;
-    this.lastFireTime = -Math.random() * this.typeConfig.fireRate - initialDelay;
+    // Increased variance (800-2200ms) for more dynamic start patterns
+    const initialDelay = 800 + Math.random() * 1400;
+    // Each enemy also gets randomized offset within their fire rate window
+    this.lastFireTime = -Math.random() * this.typeConfig.fireRate * 1.5 - initialDelay;
     this.fireRate = this.typeConfig.fireRate;
     this.points = this.typeConfig.points;
     this.behavior = this.typeConfig.behavior;
@@ -488,8 +489,8 @@ export class Boss extends Enemy {
     this.isMini = isMini; // Mini Beeple from split
     this.health = isMini ? 40 : (50 + level * 20); // Mini bosses have less health
     this.maxHealth = this.health;
-    this.width = isMini ? 48 : 64; // Mini bosses are smaller
-    this.height = isMini ? 48 : 64;
+    this.width = isMini ? 50 : 67; // Increased by 5%: mini 48→50, full 64→67
+    this.height = isMini ? 50 : 67; // Increased by 5%: mini 48→50, full 64→67
     this.pattern = 0;
     this.points = isMini ? 500 : 1000;
     this.bossCharacter = bossCharacter; // Character from opposite faction
@@ -517,6 +518,11 @@ export class Boss extends Enemy {
       this.projectileImage = new Image();
       this.projectileImage.src = this.bossCharacter.projectile;
     }
+
+    // Bosses get additional staggering for dramatic entrance
+    // Override inherited lastFireTime with boss-specific delay
+    const bossInitialDelay = 1200 + Math.random() * 800; // 1200-2000ms
+    this.lastFireTime = -Math.random() * this.fireRate * 1.2 - bossInitialDelay;
   }
 
   // Get a random projectile from allProjectiles array (for Beeple boss)
@@ -746,31 +752,50 @@ export class Boss extends Enemy {
     // Boss bullets match regular enemy speed exactly (same as BULLET_SPEED / 2)
     const bulletSpeed = BULLET_SPEED / 2; // 140, same as regular enemies
 
+    // Get character ID for tracking hit effects
+    const sourceCharacterId = this.bossCharacter ? (this.bossCharacter.id || this.bossCharacter.name?.toLowerCase()) : null;
+
+    let bullets;
+
     // Beeple uses special firework spiral pattern (full-size Beeple only)
     if (this.isBeeple && !this.isMini) {
-      return this.fireFireworkSpiral(bulletSpeed);
+      bullets = this.fireFireworkSpiral(bulletSpeed);
+    } else {
+      // Specific boss attack patterns with clear identity
+      const patternIndex = this.level % 5;
+
+      switch (patternIndex) {
+        case 0: // Level 1: Triple spread (basic pattern)
+          bullets = this.fireTripleSpread(bulletSpeed);
+          break;
+        case 1: // Level 2: Burst/Spread shooter (fan pattern toward player)
+          bullets = this.fireBurstSpread(bulletSpeed, player);
+          break;
+        case 2: // Level 3: Spiral shooter (continuously rotating spiral)
+          bullets = this.fireSpiralPattern(bulletSpeed);
+          break;
+        case 3: // Level 4: Spinning projectiles (orbiting bullets that release)
+          bullets = this.fireSpinningProjectiles(bulletSpeed);
+          break;
+        case 4: // Level 5: Mixed aggressive patterns
+          this.pattern = (this.pattern + 1) % 3;
+          if (this.pattern === 0) bullets = this.fireBurstSpread(bulletSpeed, player);
+          else if (this.pattern === 1) bullets = this.fireSpiralPattern(bulletSpeed);
+          else bullets = this.fireSpinningProjectiles(bulletSpeed);
+          break;
+        default:
+          bullets = this.fireTripleSpread(bulletSpeed);
+      }
     }
 
-    // Specific boss attack patterns with clear identity
-    const patternIndex = this.level % 5;
-
-    switch (patternIndex) {
-      case 0: // Level 1: Triple spread (basic pattern)
-        return this.fireTripleSpread(bulletSpeed);
-      case 1: // Level 2: Burst/Spread shooter (fan pattern toward player)
-        return this.fireBurstSpread(bulletSpeed, player);
-      case 2: // Level 3: Spiral shooter (continuously rotating spiral)
-        return this.fireSpiralPattern(bulletSpeed);
-      case 3: // Level 4: Spinning projectiles (orbiting bullets that release)
-        return this.fireSpinningProjectiles(bulletSpeed);
-      case 4: // Level 5: Mixed aggressive patterns
-        this.pattern = (this.pattern + 1) % 3;
-        if (this.pattern === 0) return this.fireBurstSpread(bulletSpeed, player);
-        if (this.pattern === 1) return this.fireSpiralPattern(bulletSpeed);
-        return this.fireSpinningProjectiles(bulletSpeed);
-      default:
-        return this.fireTripleSpread(bulletSpeed);
+    // Add sourceCharacterId to all bullets for character-specific hit effects
+    if (Array.isArray(bullets)) {
+      bullets.forEach(b => b.sourceCharacterId = sourceCharacterId);
+    } else if (bullets) {
+      bullets.sourceCharacterId = sourceCharacterId;
     }
+
+    return bullets;
   }
 
   fireTripleSpread(bulletSpeed) {

@@ -188,6 +188,17 @@ export class GameEngine {
     return types;
   }
 
+  // Calculate boss difficulty score (lower = easier, higher = harder)
+  calculateBossDifficulty(character) {
+    // Normalize values to 0-1 range and calculate weighted difficulty
+    const speedScore = character.speed / 250; // Max speed is ~240
+    const fireRateScore = character.fireRate / 5; // Max fire rate is ~4.5
+    const bulletSpeedScore = character.bulletSpeed / 350; // Max bullet speed is ~350
+
+    // Weight: speed and fire rate are most important for difficulty
+    return (speedScore * 0.4) + (fireRateScore * 0.4) + (bulletSpeedScore * 0.2);
+  }
+
   spawnBoss() {
     // Get opposite faction for boss
     const playerSide = this.character.side;
@@ -195,7 +206,11 @@ export class GameEngine {
 
     // Initialize available bosses pool on first boss level
     if (this.availableBosses.length === 0) {
-      this.availableBosses = [...oppositeFaction]; // Copy all 6 bosses from opposite faction
+      // Sort bosses by difficulty (easiest first)
+      const sortedBosses = [...oppositeFaction].sort((a, b) => {
+        return this.calculateBossDifficulty(a) - this.calculateBossDifficulty(b);
+      });
+      this.availableBosses = sortedBosses;
     }
 
     // Level 5: Spawn 2 bosses simultaneously (final dual-boss level)
@@ -204,18 +219,33 @@ export class GameEngine {
       return;
     }
 
-    // Levels 1-4: Spawn single boss
-    // Select a boss we haven't used yet
-    const bossIndex = Math.floor(Math.random() * this.availableBosses.length);
-    const bossCharacter = this.availableBosses[bossIndex];
+    // Levels 1-4: Spawn single boss with difficulty progression
+    let bossCharacter;
 
-    // Remove from available pool and add to used
-    this.availableBosses.splice(bossIndex, 1);
+    if (this.level === 1) {
+      // Level 1: Always pick the easiest boss
+      bossCharacter = this.availableBosses[0];
+      this.availableBosses.splice(0, 1);
+    } else if (this.level === 2) {
+      // Level 2: Pick from the easier half (but not the easiest)
+      const easyCount = Math.ceil(this.availableBosses.length / 2);
+      const index = Math.floor(Math.random() * easyCount);
+      bossCharacter = this.availableBosses[index];
+      this.availableBosses.splice(index, 1);
+    } else {
+      // Levels 3-4: Pick from any remaining bosses (harder ones)
+      const index = Math.floor(Math.random() * this.availableBosses.length);
+      bossCharacter = this.availableBosses[index];
+      this.availableBosses.splice(index, 1);
+    }
+
     this.usedBosses.push(bossCharacter);
 
     // If we've used all bosses, refresh the pool (shouldn't happen with 5 levels and 6 bosses)
     if (this.availableBosses.length === 0) {
-      this.availableBosses = [...oppositeFaction];
+      this.availableBosses = [...oppositeFaction].sort((a, b) => {
+        return this.calculateBossDifficulty(a) - this.calculateBossDifficulty(b);
+      });
       this.usedBosses = [];
     }
 

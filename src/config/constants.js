@@ -24,14 +24,15 @@ export const MAX_HEARTS = 5;
 
 // Powerup constants
 export const POWERUP_TYPES = {
-  BEAN: 'bean',      // +20 points
-  HEART: 'heart',    // +1 life
-  SPECIAL: 'special' // instant special charge
+  BEAN: 'bean',         // +500 points
+  GOLD_BEAN: 'gold_bean', // instant special charge
+  HEART: 'heart',       // +1 life
+  SPECIAL: 'special'    // instant special charge (unused legacy)
 };
 
 export const POWERUP_SPAWN_CHANCE = 0.24; // Reduced by ~20% from 0.3
 export const POWERUP_FALL_SPEED = 60;
-export const BEAN_POINTS = 20;
+export const BEAN_POINTS = 500; // Increased from 20
 
 // Special ability constants
 export const SPECIAL_CHARGE_MAX = 12; // kills needed to charge

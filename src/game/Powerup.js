@@ -33,6 +33,9 @@ export class Powerup {
     switch (this.type) {
       case POWERUP_TYPES.BEAN:
         return 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ab185728dea0662ee768a_bean_mid.png';
+      case POWERUP_TYPES.GOLD_BEAN:
+        // Use same bean image but with golden glow (rendered differently)
+        return 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ab185728dea0662ee768a_bean_mid.png';
       case POWERUP_TYPES.HEART:
         return 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ebfd281116d8cba4c4514_heart.png';
       case POWERUP_TYPES.SPECIAL:
@@ -47,8 +50,8 @@ export class Powerup {
     const moveScale = 0.0015;
     this.y += this.vy * moveScale * deltaTime;
 
-    // Coffee beans: swirl/spin as they fall
-    if (this.type === POWERUP_TYPES.BEAN) {
+    // Coffee beans and gold beans: swirl/spin as they fall
+    if (this.type === POWERUP_TYPES.BEAN || this.type === POWERUP_TYPES.GOLD_BEAN) {
       this.rotation += 0.08 * (deltaTime / 16.67); // Spin rotation
       // Slight horizontal wobble
       this.driftPhase += 0.05 * (deltaTime / 16.67);
@@ -103,6 +106,27 @@ export class Powerup {
       // Subtle golden glow effect
       ctx.shadowColor = '#ffb84d';
       ctx.shadowBlur = 6 * pulse; // Pulsing glow
+    }
+
+    // Enhanced golden glow for gold beans (instant special)
+    if (this.type === POWERUP_TYPES.GOLD_BEAN) {
+      const time = Date.now() - this.createdAt;
+      const pulse = Math.sin(time / 200) * 0.2 + 1; // Faster, stronger pulse (0.8 to 1.2)
+      const scale = pulse;
+
+      // Translate to center, rotate, scale, translate back
+      ctx.translate(renderX, this.y);
+      ctx.rotate(this.rotation);
+      ctx.scale(scale, scale);
+      ctx.translate(-renderX, -this.y);
+
+      // Strong golden glow effect with pulsing intensity
+      ctx.shadowColor = '#ffd700';
+      ctx.shadowBlur = 15 * pulse; // Much stronger pulsing glow
+
+      // Add a golden tint overlay
+      ctx.globalAlpha = 0.3 + (pulse - 1) * 0.3; // Varying golden tint
+      ctx.fillStyle = '#ffd700';
     }
 
     // Draw sprite image with pixelated rendering

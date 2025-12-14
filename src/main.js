@@ -309,6 +309,10 @@ class BeanWarsApp {
     if (difficultySelector) {
       difficultySelector.addEventListener('change', (e) => {
         const difficulty = e.target.value;
+
+        // Update visual theme
+        document.body.className = `difficulty-${difficulty}`;
+
         // Store in localStorage for next game
         try {
           localStorage.setItem('beanwars_difficulty', difficulty);
@@ -326,9 +330,13 @@ class BeanWarsApp {
         const saved = localStorage.getItem('beanwars_difficulty');
         if (saved && ['easy', 'medium', 'hard'].includes(saved)) {
           difficultySelector.value = saved;
+          document.body.className = `difficulty-${saved}`;
+        } else {
+          document.body.className = 'difficulty-medium';
         }
       } catch (err) {
         console.warn('Could not load difficulty:', err);
+        document.body.className = 'difficulty-medium';
       }
     }
 

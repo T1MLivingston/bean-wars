@@ -389,8 +389,8 @@
       width:max-content;
     }
     .marquee img{
-      width:66px; /* Reduced from 70px (~5% smaller) */
-      height:66px;
+      width:59px; /* Reduced by 10% to accommodate difficulty selector */
+      height:59px;
       image-rendering:pixelated;
       border-radius:8px;
       border:1px solid #0d1330;
@@ -673,23 +673,14 @@
 
     .character-grid{
       display:grid;
-      grid-template-columns:repeat(6, 1fr); /* 6 equal-width columns */
+      grid-template-columns:repeat(3, 1fr); /* 3 columns for consistent layout */
       gap:3px; /* Tighter gap to save space */
       margin-top:6px; /* Reduced margin */
       padding:0;
       width:100%;
-      max-width:420px; /* Compact width for 6 square cards */
+      max-width:100%; /* Full width available */
       margin-left:auto;
       margin-right:auto;
-    }
-
-    /* Mobile: stack in 3 columns for smaller screens */
-    @media (max-width: 480px) {
-      .character-grid{
-        grid-template-columns:repeat(3, 1fr);
-        max-width:100%;
-        gap:3px;
-      }
     }
 
     #character-detail-container{

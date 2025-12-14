@@ -116,7 +116,8 @@ export class GameEngine {
     // Beeple final boss tracking
     this.beepleSpawned = false;
     this.beeple = null; // Reference to main Beeple boss
-    this.maxBeepleDogs = 5; // Maximum number of alive dogs at once
+    this.beepleDogsSpawnedTotal = 0; // Track TOTAL dogs ever spawned (max 5)
+    this.maxBeepleDogs = 5; // Maximum 5 dogs total (not 5 alive at once)
 
     // Boss faction selection tracking
     this.usedBosses = []; // Track which bosses have been used
@@ -410,12 +411,42 @@ export class GameEngine {
 
   showLevelCompleteOverlay() {
     const overlay = document.getElementById('level-complete-overlay');
-    if (overlay) {
-      overlay.style.display = 'block';
-      setTimeout(() => {
-        overlay.style.display = 'none';
-      }, 1800); // Hide slightly before next level starts
-    }
+    const countdownEl = document.getElementById('level-complete-countdown');
+    const emojiEl = document.getElementById('level-complete-emoji');
+
+    if (!overlay) return;
+
+    // Random enemy emoji for variety
+    const enemyEmojis = ['☕', '🍳', '🥓', '🥯', '🍩', '🧇'];
+    const randomEmoji = enemyEmojis[Math.floor(Math.random() * enemyEmojis.length)];
+    if (emojiEl) emojiEl.textContent = randomEmoji;
+
+    // Show overlay
+    overlay.style.display = 'block';
+
+    // Countdown from 3
+    let countdown = 3;
+    if (countdownEl) countdownEl.textContent = countdown;
+
+    const countdownInterval = setInterval(() => {
+      countdown--;
+      if (countdownEl) {
+        if (countdown > 0) {
+          countdownEl.textContent = countdown;
+        } else {
+          countdownEl.textContent = 'GO!';
+        }
+      }
+      if (countdown < 0) {
+        clearInterval(countdownInterval);
+      }
+    }, 1000);
+
+    // Hide overlay after countdown completes
+    setTimeout(() => {
+      clearInterval(countdownInterval);
+      overlay.style.display = 'none';
+    }, 3200); // 3 seconds countdown + 200ms buffer
   }
 
   // Difficulty management
@@ -584,17 +615,16 @@ export class GameEngine {
       }
     }
 
-    // Beeple dog spawning logic
+    // Beeple dog spawning logic - max 5 TOTAL ever spawned (not 5 alive)
     if (this.beeple && this.beeple.shouldSpawnDog(this.currentTime)) {
-      // Count current alive dogs
-      const currentDogCount = this.enemies.filter(e => e.isDog).length;
-
-      // Only spawn if under max limit
-      if (currentDogCount < this.maxBeepleDogs) {
+      // Only spawn if we haven't reached the total limit yet
+      if (this.beepleDogsSpawnedTotal < this.maxBeepleDogs) {
         const dogData = this.beeple.createDogSpawn();
         const dog = new Boss(dogData.x, dogData.y, dogData.level, dogData.bossCharacter, true);
         dog.isDog = true; // Mark as spawned dog
         this.enemies.push(dog);
+        this.beepleDogsSpawnedTotal++; // Increment total count
+        console.log(`Beeple Dog spawned (${this.beepleDogsSpawnedTotal}/${this.maxBeepleDogs} total)`);
       }
     }
 
@@ -751,40 +781,40 @@ export class GameEngine {
             return;
           }
         } else {
-          // Show level complete overlay
-          this.showLevelCompleteOverlay();
-
-          // Freeze gameplay briefly
-          const previousState = this.state;
+          // Freeze gameplay
           this.state = 'level_transitioning';
 
-          // Delay progression to show overlay
+          // Immediately prepare next level
+          // Teardown current level
+          this.teardownLevel();
+
+          // Increment level using NUMERIC addition
+          this.level = Number(this.level) + 1;
+
+          // Safety clamp: ensure level doesn't exceed max
+          if (this.level > LEVELS.length) {
+            console.warn('Level exceeded max, capping at', LEVELS.length);
+            this.level = LEVELS.length;
+          }
+
+          this.wave = 0;
+
+          // Reset player position immediately (before overlay)
+          this.player.x = CANVAS_WIDTH / 2;
+          this.player.y = CANVAS_HEIGHT - 60;
+
+          // Show overlay with countdown
+          this.showLevelCompleteOverlay();
+
+          // After countdown, start next level
           setTimeout(() => {
-            // Teardown current level
-            this.teardownLevel();
-
-            // Increment level using NUMERIC addition
-            this.level = Number(this.level) + 1;
-
-            // Safety clamp: ensure level doesn't exceed max
-            if (this.level > LEVELS.length) {
-              console.warn('Level exceeded max, capping at', LEVELS.length);
-              this.level = LEVELS.length;
-            }
-
-            this.wave = 0;
-
-            // Reset player position to center for new level
-            this.player.x = CANVAS_WIDTH / 2;
-            this.player.y = CANVAS_HEIGHT - 60; // Same as initial spawn position
-
             this.state = 'countdown';
             this.countdownStart = this.currentTime;
             this.showLevelBanner(`Level ${this.level}`);
             this.playLevelMusic(); // Switch to next level's music
             audioManager.levelComplete();
             this.spawnWave();
-          }, 2000); // 2 second delay for overlay display
+          }, 3200); // Match overlay duration (3s countdown + 200ms)
           return; // Don't spawn wave immediately
         }
       }

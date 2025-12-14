@@ -1110,6 +1110,19 @@
       from{ transform:translateY(10px); opacity:0; }
       to{ transform:translateY(0); opacity:1; }
     }
+    @keyframes float{
+      0%, 100%{ transform:translateY(0px); }
+      50%{ transform:translateY(-10px); }
+    }
+    #level-complete-emoji{
+      animation:float 2s ease-in-out infinite;
+    }
+    #level-complete-countdown{
+      font-size:2rem;
+      font-weight:700;
+      color:#ffe38f;
+      text-shadow:0 0 20px rgba(255,227,143,0.8);
+    }
 
     .special-progress {
       width:100%;
@@ -2022,7 +2035,9 @@
       <div id="level-complete-overlay" style="display:none;">
         <div id="level-complete-content">
           <div id="level-complete-title">LEVEL COMPLETE!</div>
-          <div id="level-complete-subtitle">Get ready for the next challenge...</div>
+          <div id="level-complete-subtitle">Next level brewing...</div>
+          <div id="level-complete-emoji" style="font-size:3rem;margin:12px 0;animation:float 2s ease-in-out infinite;">☕</div>
+          <div id="level-complete-countdown" style="font-size:2rem;font-weight:700;color:#ffe38f;margin-top:8px;">3</div>
         </div>
       </div>
       </div>

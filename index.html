@@ -1827,7 +1827,15 @@
             <div class="logo-main">Blackbird Café presents</div>
           </div>
         </div>
-        <button id="btn-mute-home" class="hud-icon-btn home-mute" type="button">🔊</button>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <!-- Difficulty Selector -->
+          <select id="difficulty-selector" class="hud-icon-btn" style="padding:4px 8px;font-size:0.7rem;cursor:pointer;background:rgba(127,208,255,0.1);border:1px solid rgba(127,208,255,0.3);color:#ffffff;border-radius:8px;">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+          <button id="btn-mute-home" class="hud-icon-btn home-mute" type="button">🔊</button>
+        </div>
       </div>
 
       <div class="logo-sub">A Nakamigos-inspired game</div>

@@ -770,14 +770,14 @@ export class Boss extends Enemy {
       const patternIndex = this.level % 5;
 
       switch (patternIndex) {
-        case 0: // Level 1: Triple spread (basic pattern)
-          bullets = this.fireTripleSpread(bulletSpeed);
+        case 0: // Level 1: SWAPPED - Now uses Spiral pattern (easier)
+          bullets = this.fireSpiralPattern(bulletSpeed);
           break;
         case 1: // Level 2: Burst/Spread shooter (fan pattern toward player)
           bullets = this.fireBurstSpread(bulletSpeed, player);
           break;
-        case 2: // Level 3: Spiral shooter (continuously rotating spiral)
-          bullets = this.fireSpiralPattern(bulletSpeed);
+        case 2: // Level 3: SWAPPED - Now uses Triple spread (harder for level 3)
+          bullets = this.fireTripleSpread(bulletSpeed);
           break;
         case 3: // Level 4: Spinning projectiles (orbiting bullets that release)
           bullets = this.fireSpinningProjectiles(bulletSpeed);

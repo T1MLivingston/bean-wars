@@ -92,7 +92,8 @@ export class GameEngine {
     this.powerups = [];
     this.particles = [];
 
-    this.level = 1;
+    // Level tracking - ALWAYS use Number() to ensure integer type
+    this.level = 1; // Start at level 1 (numeric)
     this.wave = 0;
     this.currentTime = 0;
     this.lastUpdateTime = Date.now();
@@ -106,6 +107,11 @@ export class GameEngine {
 
     this.isPaused = false;
     this.isGameOver = false;
+    this.levelCompleteTriggered = false; // Prevent double-trigger of level complete
+
+    // Difficulty tracking (Easy/Medium/Hard)
+    this.difficulty = 'medium'; // Default to medium
+    this.loadDifficulty(); // Load from localStorage if available
 
     // Beeple final boss tracking
     this.beepleSpawned = false;
@@ -412,6 +418,60 @@ export class GameEngine {
     }
   }
 
+  // Difficulty management
+  loadDifficulty() {
+    try {
+      const saved = localStorage.getItem('beanwars_difficulty');
+      if (saved && ['easy', 'medium', 'hard'].includes(saved)) {
+        this.difficulty = saved;
+      }
+    } catch (e) {
+      console.warn('Could not load difficulty:', e);
+      this.difficulty = 'medium';
+    }
+  }
+
+  setDifficulty(difficulty) {
+    if (!['easy', 'medium', 'hard'].includes(difficulty)) {
+      console.warn('Invalid difficulty:', difficulty);
+      return;
+    }
+    this.difficulty = difficulty;
+    try {
+      localStorage.setItem('beanwars_difficulty', difficulty);
+    } catch (e) {
+      console.warn('Could not save difficulty:', e);
+    }
+  }
+
+  getDifficultyMultiplier() {
+    // Heart spawn rate multipliers
+    switch (this.difficulty) {
+      case 'easy': return 1.25; // +25% hearts
+      case 'medium': return 1.0; // baseline
+      case 'hard': return 0.75; // -25% hearts
+      default: return 1.0;
+    }
+  }
+
+  // Level teardown - clear all state before loading new level
+  teardownLevel() {
+    // Clear all enemies
+    this.enemies = [];
+
+    // Clear all bullets
+    this.bullets = [];
+
+    // Clear all powerups
+    this.powerups = [];
+
+    // Clear all particles (optional, they naturally decay)
+    // this.particles = [];
+
+    // Reset level complete flag
+    this.levelCompleteTriggered = false;
+  }
+
   update(input) {
     if (this.isPaused || this.isGameOver) return;
 
@@ -557,7 +617,9 @@ export class GameEngine {
             if (killed) {
               // Use enemy-specific points
               this.player.addScore(enemy.points || 100);
-              this.spawnPowerup(enemy.x, enemy.y);
+              // Pass enemy type to spawnPowerup for Migos bonus
+              const enemyTypeForPowerup = enemy.type === 'boss' && enemy.bossCharacter ? enemy.bossCharacter : enemy.typeConfig;
+              this.spawnPowerup(enemy.x, enemy.y, enemyTypeForPowerup);
               // Use character-specific explosion color
               const explosionColor = getExplosionColor(enemy);
               this.particles.push(...createExplosion(enemy.x, enemy.y, 15, explosionColor));
@@ -662,13 +724,24 @@ export class GameEngine {
     }
 
     // Check wave/level completion
-    if (this.enemies.length === 0 && this.state === 'playing') {
+    if (this.enemies.length === 0 && this.state === 'playing' && !this.levelCompleteTriggered) {
+      // Validate level is numeric
+      this.level = Number(this.level);
+      if (isNaN(this.level) || this.level < 1) {
+        console.error('Invalid level detected, resetting to 1');
+        this.level = 1;
+      }
+
       const levelConfig = LEVELS[this.level - 1];
       if (this.wave > levelConfig.waves) {
-        // Level complete
+        // Level complete - set flag to prevent double-trigger
+        this.levelCompleteTriggered = true;
+
+        // Safety clamp: check if level exceeds max
         if (this.level >= LEVELS.length) {
           // After level 5, spawn Beeple as final boss
           if (!this.beepleSpawned) {
+            this.levelCompleteTriggered = false; // Reset for Beeple fight
             this.spawnBeeple();
             return; // Don't call victory yet
           } else {
@@ -681,17 +754,29 @@ export class GameEngine {
           // Show level complete overlay
           this.showLevelCompleteOverlay();
 
+          // Freeze gameplay briefly
+          const previousState = this.state;
+          this.state = 'level_transitioning';
+
           // Delay progression to show overlay
           setTimeout(() => {
-            this.level++;
+            // Teardown current level
+            this.teardownLevel();
+
+            // Increment level using NUMERIC addition
+            this.level = Number(this.level) + 1;
+
+            // Safety clamp: ensure level doesn't exceed max
+            if (this.level > LEVELS.length) {
+              console.warn('Level exceeded max, capping at', LEVELS.length);
+              this.level = LEVELS.length;
+            }
+
             this.wave = 0;
 
             // Reset player position to center for new level
             this.player.x = CANVAS_WIDTH / 2;
             this.player.y = CANVAS_HEIGHT - 60; // Same as initial spawn position
-
-            // Clear all active projectiles to give clean start
-            this.bullets = [];
 
             this.state = 'countdown';
             this.countdownStart = this.currentTime;
@@ -723,16 +808,38 @@ export class GameEngine {
     }
   }
 
-  spawnPowerup(x, y) {
+  spawnPowerup(x, y, enemyType = null) {
     if (Math.random() > POWERUP_SPAWN_CHANCE) return;
+
+    // Base heart spawn chance: 32% (0.32 of the POWERUP_SPAWN_CHANCE)
+    const baseHeartChance = 0.32;
+
+    // Migos enemy type multiplier: 10% boost to heart drops
+    const isMigos = enemyType && (
+      enemyType.id === 'n_17763' || // Migos character IDs
+      enemyType.id === 'n_10346' ||
+      enemyType.id === 'n_3621' ||
+      enemyType.id === 'n_9042' ||
+      enemyType.id === 'n_16301' ||
+      enemyType.id === 'n_13270'
+    );
+    const enemyTypeMultiplier = isMigos ? 1.10 : 1.00;
+
+    // Difficulty multiplier from game engine
+    const difficultyMultiplier = this.getDifficultyMultiplier();
+
+    // Final heart spawn chance: baseChance * difficultyMultiplier * enemyTypeMultiplier
+    const finalHeartChance = baseHeartChance * difficultyMultiplier * enemyTypeMultiplier;
+
+    // Clamp to safe range [0, 1]
+    const clampedHeartChance = Math.max(0, Math.min(1, finalHeartChance));
 
     const rand = Math.random();
     let type;
-    if (rand < 0.68) {
-      type = POWERUP_TYPES.BEAN;
-    } else {
-      // 32% heart drops (reduced by 20% from 40%)
+    if (rand < clampedHeartChance) {
       type = POWERUP_TYPES.HEART;
+    } else {
+      type = POWERUP_TYPES.BEAN;
     }
 
     this.powerups.push(new Powerup(x, y, type));

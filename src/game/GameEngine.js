@@ -559,6 +559,11 @@ export class GameEngine {
       return;
     }
 
+    // Freeze gameplay during level transition
+    if (this.state === 'level_transitioning') {
+      return;
+    }
+
     // Update player
     this.player.update(deltaTime, input);
 

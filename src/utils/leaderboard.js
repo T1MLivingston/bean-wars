@@ -55,14 +55,29 @@ export class LeaderboardManager {
   }
 
   async getScores(side = 'all') {
-    // Try to fetch from Supabase
-    const result = await getLeaderboard(side);
+    // Always try to fetch from Supabase first for global leaderboard
+    try {
+      const result = await getLeaderboard(side);
 
-    if (result.success && result.data.length > 0) {
-      return result.data;
+      if (result.success && result.data && result.data.length > 0) {
+        console.log('Loaded global leaderboard from Supabase:', result.data.length, 'scores');
+        return result.data;
+      }
+
+      // If Supabase returned empty (not an error), show empty state
+      if (result.success) {
+        console.log('Supabase connected but no scores yet');
+        return [];
+      }
+
+      // Only fall back to localStorage if Supabase failed (network error, etc.)
+      console.warn('Supabase failed, falling back to localStorage:', result.error);
+    } catch (error) {
+      console.error('Error fetching from Supabase:', error);
     }
 
-    // Fallback to local scores
+    // Fallback to local scores only on error
+    console.log('Using localStorage fallback');
     if (side === 'all') {
       return this.localScores;
     }

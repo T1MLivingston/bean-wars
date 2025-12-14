@@ -2,10 +2,23 @@ import { createClient } from '@supabase/supabase-js';
 
 // Supabase configuration
 // Set these in your .env file (see .env.example for template)
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || 'YOUR_SUPABASE_URL';
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || 'YOUR_SUPABASE_ANON_KEY';
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || '';
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// Only create client if credentials are provided
+let supabase = null;
+if (SUPABASE_URL && SUPABASE_ANON_KEY && SUPABASE_URL !== 'YOUR_SUPABASE_URL') {
+  try {
+    supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    console.log('Supabase client initialized successfully');
+  } catch (error) {
+    console.error('Failed to initialize Supabase client:', error);
+  }
+} else {
+  console.warn('Supabase credentials not configured - using localStorage only');
+}
+
+export { supabase };
 
 // Blackbird Cafe URL configuration
 // Set this in your .env file to customize the cafe URL in end screens
@@ -13,6 +26,11 @@ export const BLACKBIRD_CAFE_URL = import.meta.env.VITE_BLACKBIRD_CAFE_URL || 'ht
 
 // Leaderboard functions
 export async function saveScore(scoreData) {
+  if (!supabase) {
+    console.warn('Supabase not initialized, cannot save score');
+    return { success: false, error: new Error('Supabase not configured') };
+  }
+
   try {
     const { data, error } = await supabase
       .from('leaderboard')
@@ -32,14 +50,20 @@ export async function saveScore(scoreData) {
       }]);
 
     if (error) throw error;
+    console.log('Score saved to Supabase successfully');
     return { success: true, data };
   } catch (error) {
-    console.error('Error saving score:', error);
+    console.error('Error saving score to Supabase:', error);
     return { success: false, error };
   }
 }
 
 export async function getLeaderboard(side = 'all', limit = 100) {
+  if (!supabase) {
+    console.warn('Supabase not initialized, cannot fetch leaderboard');
+    return { success: false, error: new Error('Supabase not configured'), data: [] };
+  }
+
   try {
     let query = supabase
       .from('leaderboard')
@@ -54,9 +78,10 @@ export async function getLeaderboard(side = 'all', limit = 100) {
     const { data, error } = await query;
 
     if (error) throw error;
-    return { success: true, data };
+    console.log('Fetched leaderboard from Supabase:', data?.length || 0, 'entries');
+    return { success: true, data: data || [] };
   } catch (error) {
-    console.error('Error fetching leaderboard:', error);
+    console.error('Error fetching leaderboard from Supabase:', error);
     return { success: false, error, data: [] };
   }
 }

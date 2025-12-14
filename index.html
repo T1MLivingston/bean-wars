@@ -1070,6 +1070,46 @@
       white-space:nowrap;
       text-shadow:0 0 12px rgba(0,0,0,0.9);
     }
+    #level-complete-overlay{
+      position:absolute;
+      inset:0;
+      background:rgba(1,4,18,0.92);
+      z-index:100;
+      pointer-events:none;
+      animation:levelCompleteFadeIn 0.3s ease-out;
+    }
+    #level-complete-content{
+      position:absolute;
+      left:50%;
+      top:50%;
+      transform:translate(-50%, -50%);
+      text-align:center;
+    }
+    #level-complete-title{
+      font-size:1.8rem;
+      font-weight:700;
+      color:#ffe38f;
+      text-shadow:0 0 20px rgba(255,227,143,0.8);
+      margin-bottom:12px;
+      animation:levelCompleteTitle 0.5s ease-out;
+    }
+    #level-complete-subtitle{
+      font-size:0.85rem;
+      color:var(--accent);
+      animation:levelCompleteSubtitle 0.5s ease-out 0.2s both;
+    }
+    @keyframes levelCompleteFadeIn{
+      from{ opacity:0; }
+      to{ opacity:1; }
+    }
+    @keyframes levelCompleteTitle{
+      from{ transform:scale(0.8); opacity:0; }
+      to{ transform:scale(1); opacity:1; }
+    }
+    @keyframes levelCompleteSubtitle{
+      from{ transform:translateY(10px); opacity:0; }
+      to{ transform:translateY(0); opacity:1; }
+    }
 
     .special-progress {
       width:100%;
@@ -1969,6 +2009,14 @@
       <div class="canvas-wrap">
         <canvas id="game-canvas" width="360" height="540"></canvas>
         <div id="level-banner"></div>
+
+      <!-- Level Complete Overlay -->
+      <div id="level-complete-overlay" style="display:none;">
+        <div id="level-complete-content">
+          <div id="level-complete-title">LEVEL COMPLETE!</div>
+          <div id="level-complete-subtitle">Get ready for the next challenge...</div>
+        </div>
+      </div>
       </div>
 
       <div class="controls-row" style="justify-content:space-between;align-items:flex-end;">
@@ -2083,8 +2131,8 @@
 
       <!-- Email input without icon -->
       <div style="margin-bottom:12px;">
-        <label for="gameover-email-input" style="font-size:0.7rem;color:var(--gold);font-weight:600;display:block;margin-bottom:4px;">Enter email to record score</label>
-        <input id="gameover-email-input" type="email" placeholder="your.email@example.com" required autocomplete="email" autocapitalize="off" autocorrect="off" inputmode="email" style="width:100%;padding:8px 12px;font-size:0.75rem;border-radius:8px;border:1px solid rgba(127,208,255,0.3);background:rgba(127,208,255,0.05);color:var(--ink);font-family:inherit;touch-action:manipulation;-webkit-user-select:text;user-select:text;" />
+        <label for="gameover-email-input" style="font-size:0.7rem;color:var(--gold);font-weight:600;display:block;margin-bottom:4px;pointer-events:auto;">Enter email to record score</label>
+        <input id="gameover-email-input" type="email" placeholder="your.email@example.com" required autocomplete="email" autocapitalize="off" autocorrect="off" inputmode="email" style="width:100%;padding:8px 12px;font-size:0.75rem;border-radius:8px;border:1px solid rgba(127,208,255,0.3);background:rgba(127,208,255,0.05);color:var(--ink);font-family:inherit;touch-action:manipulation;-webkit-user-select:text;user-select:text;pointer-events:auto;z-index:10;position:relative;" />
       </div>
 
       <!-- Buttons: Record Score (yellow), Main Menu (blue->yellow hover), Visit Café (blue->yellow hover) -->
@@ -2129,8 +2177,8 @@
 
         <!-- Email input for prize eligibility -->
         <div style="margin-bottom:12px;">
-          <label for="victory-email-input" style="font-size:0.7rem;color:var(--gold);font-weight:600;display:block;margin-bottom:4px;">Enter email to record score</label>
-          <input id="victory-email-input" type="email" placeholder="your.email@example.com" required autocomplete="email" autocapitalize="off" autocorrect="off" inputmode="email" style="width:100%;padding:8px 12px;font-size:0.75rem;border-radius:8px;border:1px solid rgba(127,208,255,0.3);background:rgba(127,208,255,0.05);color:var(--ink);font-family:inherit;touch-action:manipulation;-webkit-user-select:text;user-select:text;" />
+          <label for="victory-email-input" style="font-size:0.7rem;color:var(--gold);font-weight:600;display:block;margin-bottom:4px;pointer-events:auto;">Enter email to record score</label>
+          <input id="victory-email-input" type="email" placeholder="your.email@example.com" required autocomplete="email" autocapitalize="off" autocorrect="off" inputmode="email" style="width:100%;padding:8px 12px;font-size:0.75rem;border-radius:8px;border:1px solid rgba(127,208,255,0.3);background:rgba(127,208,255,0.05);color:var(--ink);font-family:inherit;touch-action:manipulation;-webkit-user-select:text;user-select:text;pointer-events:auto;z-index:10;position:relative;" />
         </div>
 
         <div class="go-tipjar">

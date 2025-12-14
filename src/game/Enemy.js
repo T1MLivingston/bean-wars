@@ -487,6 +487,7 @@ export class Boss extends Enemy {
     super(x, y, 'boss', 1);
     this.type = 'boss';
     this.isMini = isMini; // Mini Beeple from split
+    this.isDog = false; // Track if this is a spawned dog (not the main boss)
     this.health = isMini ? 40 : (50 + level * 20); // Mini bosses have less health
     this.maxHealth = this.health;
     this.width = isMini ? 50 : 67; // Increased by 5%: mini 48→50, full 64→67
@@ -498,6 +499,10 @@ export class Boss extends Enemy {
     this.movementTimer = 0;
     this.movementPhase = 0;
     this.isBeeple = bossCharacter && bossCharacter.id === 'beeple'; // Check if this is Beeple
+
+    // Beeple dog spawning (only for main Beeple, not mini or dogs)
+    this.lastDogSpawnTime = 0;
+    this.dogSpawnInterval = 5000; // Spawn a dog every 5 seconds
 
     // Use character's fire rate if available (bosses fire more frequently)
     if (this.bossCharacter && this.bossCharacter.fireRate) {
@@ -1039,39 +1044,52 @@ export class Boss extends Enemy {
     return bullets;
   }
 
-  // Override onDeath for Beeple splitting
+  // Override onDeath for Beeple (no longer splits)
   onDeath() {
-    // Beeple splits into 2 mini Beeple Dogs (only if not already a mini)
-    if (this.isBeeple && !this.isMini) {
-      // Create new character config for Beeple Dog with new sprite
-      const beepleDogCharacter = {
-        ...this.bossCharacter,
-        id: 'beeple_dog',
-        name: 'Beeple Dog',
-        displayName: 'Beeple Dog',
-        sprite: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/693439b3c7048c189e38ade4_beeple_dog.png'
-      };
-
-      return [
-        {
-          type: 'beeple_mini',
-          x: this.x - 40,
-          y: this.y,
-          bossCharacter: beepleDogCharacter,
-          level: this.level,
-          isMini: true
-        },
-        {
-          type: 'beeple_mini',
-          x: this.x + 40,
-          y: this.y,
-          bossCharacter: beepleDogCharacter,
-          level: this.level,
-          isMini: true
-        }
-      ];
-    }
+    // Beeple no longer splits on death
+    // Dogs are spawned periodically during the fight instead
     return [];
+  }
+
+  // Check if it's time to spawn a dog (called by GameEngine)
+  shouldSpawnDog(currentTime) {
+    // Only main Beeple spawns dogs (not mini bosses or dogs themselves)
+    if (!this.isBeeple || this.isMini || this.isDog) {
+      return false;
+    }
+
+    // Check if enough time has passed since last spawn
+    if (currentTime - this.lastDogSpawnTime >= this.dogSpawnInterval) {
+      this.lastDogSpawnTime = currentTime;
+      return true;
+    }
+
+    return false;
+  }
+
+  // Create dog spawn data
+  createDogSpawn() {
+    const beepleDogCharacter = {
+      ...this.bossCharacter,
+      id: 'beeple_dog',
+      name: 'Beeple Dog',
+      displayName: 'Beeple Dog',
+      sprite: 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/693439b3c7048c189e38ade4_beeple_dog.png'
+    };
+
+    // Spawn dog at a random position near Beeple
+    const offsetX = (Math.random() - 0.5) * 100; // Random offset within 100px
+    const spawnX = Math.max(30, Math.min(330, this.x + offsetX)); // Keep within bounds
+
+    return {
+      type: 'beeple_dog',
+      x: spawnX,
+      y: this.y + 40, // Spawn below Beeple
+      bossCharacter: beepleDogCharacter,
+      level: this.level,
+      isMini: true,
+      isDog: true
+    };
   }
 
   render(ctx) {

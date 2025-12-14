@@ -43,7 +43,7 @@ export async function getLeaderboard(side = 'all', limit = 100) {
   try {
     let query = supabase
       .from('leaderboard')
-      .select('*')
+      .select('player_name, character_id, character_name, character_image, side, score, level_reached, run_time, specials_used, hearts_remaining, created_at')
       .order('score', { ascending: false })
       .limit(limit);
 

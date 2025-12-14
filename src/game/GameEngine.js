@@ -109,6 +109,8 @@ export class GameEngine {
 
     // Beeple final boss tracking
     this.beepleSpawned = false;
+    this.beeple = null; // Reference to main Beeple boss
+    this.maxBeepleDogs = 5; // Maximum number of alive dogs at once
 
     // Boss faction selection tracking
     this.usedBosses = []; // Track which bosses have been used
@@ -378,6 +380,7 @@ export class GameEngine {
 
     this.enemies.push(beeple);
     this.beepleSpawned = true;
+    this.beeple = beeple; // Store reference to main Beeple
     this.showLevelBanner(`FINAL BOSS: BEEPLE!`);
     audioManager.playMusic('boss'); // Play boss music
     audioManager.levelComplete();
@@ -396,6 +399,16 @@ export class GameEngine {
       setTimeout(() => {
         banner.style.opacity = '0';
       }, 2000);
+    }
+  }
+
+  showLevelCompleteOverlay() {
+    const overlay = document.getElementById('level-complete-overlay');
+    if (overlay) {
+      overlay.style.display = 'block';
+      setTimeout(() => {
+        overlay.style.display = 'none';
+      }, 1800); // Hide slightly before next level starts
     }
   }
 
@@ -511,6 +524,20 @@ export class GameEngine {
       }
     }
 
+    // Beeple dog spawning logic
+    if (this.beeple && this.beeple.shouldSpawnDog(this.currentTime)) {
+      // Count current alive dogs
+      const currentDogCount = this.enemies.filter(e => e.isDog).length;
+
+      // Only spawn if under max limit
+      if (currentDogCount < this.maxBeepleDogs) {
+        const dogData = this.beeple.createDogSpawn();
+        const dog = new Boss(dogData.x, dogData.y, dogData.level, dogData.bossCharacter, true);
+        dog.isDog = true; // Mark as spawned dog
+        this.enemies.push(dog);
+      }
+    }
+
     // Update bullets
     for (let i = this.bullets.length - 1; i >= 0; i--) {
       const bullet = this.bullets[i];
@@ -535,14 +562,18 @@ export class GameEngine {
               const explosionColor = getExplosionColor(enemy);
               this.particles.push(...createExplosion(enemy.x, enemy.y, 15, explosionColor));
 
-              // Handle splitting enemies (including Beeple boss split)
+              // Check if this was the main Beeple boss
+              const wasMainBeeple = enemy.isBeeple && !enemy.isMini && !enemy.isDog;
+
+              // Handle splitting enemies (Beeple no longer splits on death)
               const splitEnemies = enemy.onDeath();
               if (splitEnemies.length > 0) {
                 splitEnemies.forEach(data => {
                   let newEnemy;
-                  if (data.type === 'beeple_mini' || data.isMini) {
-                    // Create mini Boss for Beeple split
+                  if (data.type === 'beeple_dog' || data.type === 'beeple_mini' || data.isMini) {
+                    // Create mini Boss for spawned enemies
                     newEnemy = new Boss(data.x, data.y, data.level, data.bossCharacter, true);
+                    if (data.isDog) newEnemy.isDog = true; // Mark as dog
                   } else {
                     // Regular enemy split
                     newEnemy = new Enemy(data.x, data.y, data.type, 1);
@@ -553,6 +584,12 @@ export class GameEngine {
 
               this.enemies.splice(j, 1);
               audioManager.explosion();
+
+              // If main Beeple was defeated, trigger victory even if dogs remain
+              if (wasMainBeeple) {
+                this.beeple = null; // Clear reference
+                // Victory will be triggered on next update when enemies check runs
+              }
 
               // Chomp Dash special ability: heal on kill
               if (this.player.specialActive &&
@@ -636,25 +673,34 @@ export class GameEngine {
             return; // Don't call victory yet
           } else {
             // Beeple defeated - Victory!
+            // (Dogs may still be alive, but victory is triggered by Beeple's death)
             this.victory();
             return;
           }
         } else {
-          this.level++;
-          this.wave = 0;
+          // Show level complete overlay
+          this.showLevelCompleteOverlay();
 
-          // Reset player position to center for new level
-          this.player.x = CANVAS_WIDTH / 2;
-          this.player.y = CANVAS_HEIGHT - 60; // Same as initial spawn position
+          // Delay progression to show overlay
+          setTimeout(() => {
+            this.level++;
+            this.wave = 0;
 
-          // Clear all active projectiles to give clean start
-          this.bullets = [];
+            // Reset player position to center for new level
+            this.player.x = CANVAS_WIDTH / 2;
+            this.player.y = CANVAS_HEIGHT - 60; // Same as initial spawn position
 
-          this.state = 'countdown';
-          this.countdownStart = this.currentTime;
-          this.showLevelBanner(`Level ${this.level}`);
-          this.playLevelMusic(); // Switch to next level's music
-          audioManager.levelComplete();
+            // Clear all active projectiles to give clean start
+            this.bullets = [];
+
+            this.state = 'countdown';
+            this.countdownStart = this.currentTime;
+            this.showLevelBanner(`Level ${this.level}`);
+            this.playLevelMusic(); // Switch to next level's music
+            audioManager.levelComplete();
+            this.spawnWave();
+          }, 2000); // 2 second delay for overlay display
+          return; // Don't spawn wave immediately
         }
       }
       this.spawnWave();

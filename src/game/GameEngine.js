@@ -101,6 +101,15 @@ export class GameEngine {
     this.specialStartTime = 0;
     this.specialsUsed = 0;
 
+    // Level stats tracking for bonus points
+    this.levelStartTime = Date.now();
+    this.levelStats = {
+      hitsTaken: 0,
+      beansCollected: 0,
+      specialsUsed: 0,
+      timeSeconds: 0
+    };
+
     this.state = 'countdown'; // countdown, playing, wave_complete, level_complete, game_over
     this.countdownTime = 3;
     this.countdownStart = Date.now();
@@ -341,8 +350,10 @@ export class GameEngine {
     const boss2Character = this.availableBosses[boss2Index];
 
     // Create two bosses positioned left and right
-    const boss1 = new Boss(CANVAS_WIDTH / 3, 80, this.level, boss1Character);
-    const boss2 = new Boss((CANVAS_WIDTH * 2) / 3, 80, this.level, boss2Character);
+    // Boss 1: Shield boss (defensive, minimal shooting, dodges)
+    const boss1 = new Boss(CANVAS_WIDTH / 3, 80, this.level, boss1Character, false, true);
+    // Boss 2: Aggressive boss (normal behavior)
+    const boss2 = new Boss((CANVAS_WIDTH * 2) / 3, 80, this.level, boss2Character, false, false);
 
     // Slightly reduce HP for dual boss fight to keep it challenging but fair
     boss1.health = Math.floor(boss1.health * 0.75);
@@ -409,17 +420,41 @@ export class GameEngine {
     }
   }
 
-  showLevelCompleteOverlay() {
+  showLevelCompleteOverlay(stats = null) {
     const overlay = document.getElementById('level-complete-overlay');
     const countdownEl = document.getElementById('level-complete-countdown');
     const emojiEl = document.getElementById('level-complete-emoji');
+    const subtitleEl = document.getElementById('level-complete-subtitle');
 
     if (!overlay) return;
 
-    // Random enemy emoji for variety
-    const enemyEmojis = ['☕', '🍳', '🥓', '🥯', '🍩', '🧇'];
-    const randomEmoji = enemyEmojis[Math.floor(Math.random() * enemyEmojis.length)];
-    if (emojiEl) emojiEl.textContent = randomEmoji;
+    // Replace emoji with pixelated enemy sprite
+    if (emojiEl) {
+      // Get random enemy type sprite
+      const enemyTypes = Object.values(ENEMY_TYPES).filter(t => t.sprite);
+      const randomEnemy = enemyTypes[Math.floor(Math.random() * enemyTypes.length)];
+
+      if (randomEnemy && randomEnemy.sprite) {
+        emojiEl.innerHTML = `<img src="${randomEnemy.sprite}" style="width:64px;height:64px;image-rendering:pixelated;image-rendering:-moz-crisp-edges;image-rendering:crisp-edges;" />`;
+      } else {
+        // Fallback to coffee emoji
+        const enemyEmojis = ['☕', '🍳', '🥓', '🥯', '🍩', '🧇'];
+        const randomEmoji = enemyEmojis[Math.floor(Math.random() * enemyEmojis.length)];
+        emojiEl.textContent = randomEmoji;
+      }
+    }
+
+    // Update subtitle with stats if available
+    if (subtitleEl && stats) {
+      subtitleEl.innerHTML = `
+        <div style="font-size:0.75rem;color:#ffe38f;margin-bottom:8px;">
+          Time: ${stats.time}s | Hits: ${stats.hits} | Beans: ${stats.beans} | Specials: ${stats.specials}
+        </div>
+        <div style="font-size:0.9rem;font-weight:700;color:#90ee90;">Bonus: +${stats.bonus} points!</div>
+      `;
+    } else if (subtitleEl) {
+      subtitleEl.textContent = 'Next level brewing...';
+    }
 
     // Show overlay
     overlay.style.display = 'block';
@@ -531,6 +566,7 @@ export class GameEngine {
     if (input.special && this.player.activateSpecial()) {
       this.specialStartTime = this.currentTime;
       this.specialsUsed++;
+      this.levelStats.specialsUsed++; // Track specials for bonus calculation
       audioManager.powerup();
       setTimeout(() => {
         if (this.player) this.player.specialActive = false;
@@ -566,6 +602,7 @@ export class GameEngine {
       // Player takes damage but enemy is NOT destroyed (no ramming)
       if (this.checkCollision(enemy, this.player) && !this.player.invincible) {
         this.player.takeDamage();
+        this.levelStats.hitsTaken++; // Track hits for bonus calculation
         // Use character-specific collision color
         const collisionColor = getExplosionColor(enemy);
         this.particles.push(...createExplosion(this.player.x, this.player.y, 8, collisionColor));
@@ -604,6 +641,7 @@ export class GameEngine {
         } else {
           // Regular enemies: deal damage and remove
           this.player.takeDamage();
+          this.levelStats.hitsTaken++; // Track hits for bonus calculation
           this.enemies.splice(i, 1);
           audioManager.hit();
 
@@ -702,6 +740,7 @@ export class GameEngine {
       // Collision with player (enemy bullets)
       if (!bullet.friendly && this.checkCollision(bullet, this.player)) {
         if (this.player.takeDamage()) {
+          this.levelStats.hitsTaken++; // Track hits for bonus calculation
           // Use character-specific hit effect color (e.g., bat projectiles are red)
           const hitColor = getHitEffectColor(bullet);
           this.particles.push(...createExplosion(this.player.x, this.player.y, 10, hitColor));
@@ -784,6 +823,31 @@ export class GameEngine {
           // Freeze gameplay
           this.state = 'level_transitioning';
 
+          // Calculate level completion stats and bonus
+          const levelTime = Math.floor((Date.now() - this.levelStartTime) / 1000); // seconds
+          this.levelStats.timeSeconds = levelTime;
+
+          // Calculate bonus points (max 1000)
+          const timeBonus = Math.max(0, Math.min(300, 300 - levelTime * 5)); // Faster = more points
+          const hitsBonus = Math.max(0, 250 - this.levelStats.hitsTaken * 25); // Fewer hits = more points
+          const beansBonus = Math.min(250, this.levelStats.beansCollected * 20); // More beans = more points
+          const specialsBonus = Math.min(200, this.levelStats.specialsUsed * 50); // More specials = more points
+          const totalBonus = Math.floor(timeBonus + hitsBonus + beansBonus + specialsBonus);
+
+          // Award bonus to score
+          if (totalBonus > 0) {
+            this.player.addScore(totalBonus);
+          }
+
+          // Store stats for overlay display
+          const levelStatsForDisplay = {
+            time: levelTime,
+            hits: this.levelStats.hitsTaken,
+            beans: this.levelStats.beansCollected,
+            specials: this.levelStats.specialsUsed,
+            bonus: totalBonus
+          };
+
           // Immediately prepare next level
           // Teardown current level
           this.teardownLevel();
@@ -803,8 +867,8 @@ export class GameEngine {
           this.player.x = CANVAS_WIDTH / 2;
           this.player.y = CANVAS_HEIGHT - 60;
 
-          // Show overlay with countdown
-          this.showLevelCompleteOverlay();
+          // Show overlay with countdown and stats
+          this.showLevelCompleteOverlay(levelStatsForDisplay);
 
           // After countdown, start next level
           setTimeout(() => {
@@ -813,6 +877,16 @@ export class GameEngine {
             this.showLevelBanner(`Level ${this.level}`);
             this.playLevelMusic(); // Switch to next level's music
             audioManager.levelComplete();
+
+            // Reset level stats for new level
+            this.levelStartTime = Date.now();
+            this.levelStats = {
+              hitsTaken: 0,
+              beansCollected: 0,
+              specialsUsed: 0,
+              timeSeconds: 0
+            };
+
             this.spawnWave();
           }, 3200); // Match overlay duration (3s countdown + 200ms)
           return; // Don't spawn wave immediately
@@ -866,7 +940,11 @@ export class GameEngine {
 
     const rand = Math.random();
     let type;
-    if (rand < clampedHeartChance) {
+
+    // 10% chance for gold bean (instant special)
+    if (rand < 0.10) {
+      type = POWERUP_TYPES.GOLD_BEAN;
+    } else if (rand < 0.10 + clampedHeartChance) {
       type = POWERUP_TYPES.HEART;
     } else {
       type = POWERUP_TYPES.BEAN;
@@ -882,6 +960,23 @@ export class GameEngine {
         const beanMultiplier = (this.player.specialActive &&
                                  this.player.character.specialId === 'cafe_refill') ? 2 : 1;
         this.player.addScore(BEAN_POINTS * beanMultiplier);
+        this.levelStats.beansCollected++; // Track beans for bonus calculation
+        break;
+      case POWERUP_TYPES.GOLD_BEAN:
+        // Gold bean gives instant full special charge
+        this.player.specialCharge = 100;
+        this.levelStats.beansCollected++; // Track gold beans too
+        // Auto-bank if at 100%
+        if (this.player.specialCharge >= 100 && this.player.specialsBanked < 3) {
+          this.player.specialsBanked++;
+          this.player.specialCharge = 0;
+        }
+        // Auto-activate if would be 4th banked special
+        if (this.player.specialsBanked >= 3 && this.player.specialCharge >= 100) {
+          this.player.activateSpecial();
+          this.specialsUsed++;
+          this.levelStats.specialsUsed++; // Track specials for bonus calculation
+        }
         break;
       case POWERUP_TYPES.HEART:
         // Frog passive ability: Double healing from hearts (2 hearts instead of 1)

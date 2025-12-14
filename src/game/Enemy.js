@@ -21,10 +21,10 @@ export class Enemy {
     this.vy = 0;
 
     // Staggered firing: randomize initial fire time to prevent synchronized shooting
-    // Increased variance (800-2200ms) for more dynamic start patterns
-    const initialDelay = 800 + Math.random() * 1400;
+    // Increased variance (1500-3500ms) for more sporadic initial firing
+    const initialDelay = 1500 + Math.random() * 2000;
     // Each enemy also gets randomized offset within their fire rate window
-    this.lastFireTime = -Math.random() * this.typeConfig.fireRate * 1.5 - initialDelay;
+    this.lastFireTime = -Math.random() * this.typeConfig.fireRate * 2.0 - initialDelay;
     this.fireRate = this.typeConfig.fireRate;
     this.points = this.typeConfig.points;
     this.behavior = this.typeConfig.behavior;
@@ -483,13 +483,18 @@ export class Enemy {
 }
 
 export class Boss extends Enemy {
-  constructor(x, y, level, bossCharacter = null, isMini = false) {
+  constructor(x, y, level, bossCharacter = null, isMini = false, isShieldBoss = false) {
     super(x, y, 'boss', 1);
     this.type = 'boss';
     this.isMini = isMini; // Mini Beeple from split
     this.isDog = false; // Track if this is a spawned dog (not the main boss)
+    this.isShieldBoss = isShieldBoss; // Shield boss (defensive, minimal shooting)
     this.health = isMini ? 40 : (50 + level * 20); // Mini bosses have less health
     this.maxHealth = this.health;
+
+    // Shield boss properties
+    this.shieldAngle = 0; // For rotating shield visual
+    this.shieldActive = isShieldBoss; // Shield bosses always have shield active
     this.width = isMini ? 50 : 67; // Increased by 5%: mini 48→50, full 64→67
     this.height = isMini ? 50 : 67; // Increased by 5%: mini 48→50, full 64→67
     this.pattern = 0;
@@ -511,6 +516,11 @@ export class Boss extends Enemy {
       this.fireRate = 800; // Faster fire rate (was 500, but with better bullet speed)
     }
 
+    // Shield bosses fire much less frequently (3x slower)
+    if (this.isShieldBoss) {
+      this.fireRate *= 3;
+    }
+
     // Load boss sprite if character provided
     if (this.bossCharacter && this.bossCharacter.sprite) {
       this.spriteImage = new Image();
@@ -526,8 +536,8 @@ export class Boss extends Enemy {
 
     // Bosses get additional staggering for dramatic entrance
     // Override inherited lastFireTime with boss-specific delay
-    const bossInitialDelay = 1200 + Math.random() * 800; // 1200-2000ms
-    this.lastFireTime = -Math.random() * this.fireRate * 1.2 - bossInitialDelay;
+    const bossInitialDelay = 2000 + Math.random() * 1500; // 2000-3500ms for better player reaction time
+    this.lastFireTime = -Math.random() * this.fireRate * 1.5 - bossInitialDelay;
   }
 
   // Get a random projectile from allProjectiles array (for Beeple boss)
@@ -544,32 +554,42 @@ export class Boss extends Enemy {
     this.deltaTime = deltaTime || 16;
     this.movementTimer += deltaTime;
 
-    // More varied movement patterns - randomize between patterns for unpredictability
-    // Use time-based cycling to alternate between different behaviors
-    const cycleTime = Math.floor(this.movementTimer / 6000); // Change pattern every 6 seconds
-    const patternIndex = (this.level + cycleTime) % 6; // 6 different patterns
+    // Update shield rotation
+    if (this.isShieldBoss) {
+      this.shieldAngle += 0.05 * (deltaTime / 16.67);
+    }
 
-    switch (patternIndex) {
-      case 0: // Simple horizontal movement
-        this.updateHorizontalBounce();
-        break;
-      case 1: // Horizontal with occasional rushes
-        this.updateHorizontalWithRush(player);
-        break;
-      case 2: // Swooping from top to bottom
-        this.updateSwoopPattern(player);
-        break;
-      case 3: // Side sweeps
-        this.updateSideSweep();
-        break;
-      case 4: // Swoop off-screen pattern (replaced figure-eight)
-        this.updateSwoopOffScreen();
-        break;
-      case 5: // Bubble / vertical loops
-        this.updateBubbleLoops();
-        break;
-      default:
-        this.updateHorizontalBounce();
+    // Shield bosses use defensive movement patterns
+    if (this.isShieldBoss) {
+      this.updateShieldBossMovement(player);
+    } else {
+      // More varied movement patterns - randomize between patterns for unpredictability
+      // Use time-based cycling to alternate between different behaviors
+      const cycleTime = Math.floor(this.movementTimer / 6000); // Change pattern every 6 seconds
+      const patternIndex = (this.level + cycleTime) % 6; // 6 different patterns
+
+      switch (patternIndex) {
+        case 0: // Simple horizontal movement
+          this.updateHorizontalBounce();
+          break;
+        case 1: // Horizontal with occasional rushes
+          this.updateHorizontalWithRush(player);
+          break;
+        case 2: // Swooping from top to bottom
+          this.updateSwoopPattern(player);
+          break;
+        case 3: // Side sweeps
+          this.updateSideSweep();
+          break;
+        case 4: // Swoop off-screen pattern (replaced figure-eight)
+          this.updateSwoopOffScreen();
+          break;
+        case 5: // Bubble / vertical loops
+          this.updateBubbleLoops();
+          break;
+        default:
+          this.updateHorizontalBounce();
+      }
     }
 
     // Apply separation force to prevent overlapping with other bosses
@@ -749,6 +769,47 @@ export class Boss extends Enemy {
     } else {
       this.updateHorizontalBounce();
     }
+  }
+
+  updateShieldBossMovement(player) {
+    // Shield boss: defensive, evasive movement - dodges away from player
+    // Stays at top of screen and moves side-to-side while avoiding player's X position
+
+    if (player) {
+      // Calculate distance from player
+      const dx = this.x - player.x;
+      const dy = this.y - player.y;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+
+      // If too close to player, dodge away
+      if (distance < 150) {
+        // Move away from player horizontally
+        const dodgeSpeed = 2.5;
+        if (dx > 0) {
+          // Player is to the left, dodge right
+          this.x += dodgeSpeed;
+        } else {
+          // Player is to the right, dodge left
+          this.x -= dodgeSpeed;
+        }
+      } else {
+        // Gentle horizontal movement when safe
+        const driftSpeed = Math.sin(this.movementTimer / 800) * 1.5;
+        this.x += driftSpeed;
+      }
+
+      // Stay near top of screen (defensive positioning)
+      const targetY = 70 + Math.sin(this.movementTimer / 1000) * 10; // Slight vertical drift
+      this.y += (targetY - this.y) * 0.03; // Smooth movement toward target Y
+    } else {
+      // No player - just drift gently
+      this.x += Math.sin(this.movementTimer / 800) * 1.5;
+      this.y = 70 + Math.sin(this.movementTimer / 1000) * 10;
+    }
+
+    // Keep in bounds
+    this.x = Math.max(this.width / 2, Math.min(CANVAS_WIDTH - this.width / 2, this.x));
+    this.y = Math.max(60, Math.min(CANVAS_HEIGHT / 3, this.y));
   }
 
   fire(currentTime, player) {
@@ -1139,6 +1200,29 @@ export class Boss extends Enemy {
       barWidth * healthPercent,
       barHeight
     );
+
+    // Render rotating shield for shield bosses
+    if (this.isShieldBoss) {
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = '#44ddff';
+
+      // Draw 4 shield segments rotating around the boss
+      const shieldRadius = this.width / 2 + 8;
+      const segmentCount = 4;
+
+      for (let i = 0; i < segmentCount; i++) {
+        const angle = this.shieldAngle + (i * Math.PI * 2 / segmentCount);
+        const x1 = this.x + Math.cos(angle) * shieldRadius;
+        const y1 = this.y + Math.sin(angle) * shieldRadius;
+
+        // Draw shield segment as small arc
+        ctx.strokeStyle = '#44ddff';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, shieldRadius, angle - 0.3, angle + 0.3);
+        ctx.stroke();
+      }
+    }
 
     ctx.restore();
   }

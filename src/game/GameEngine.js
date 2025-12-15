@@ -117,6 +117,8 @@ export class GameEngine {
     this.isPaused = false;
     this.isGameOver = false;
     this.levelCompleteTriggered = false; // Prevent double-trigger of level complete
+    this.bossDeathTime = 0; // Track when boss died for explosion delay
+    this.bossDeathDelay = 1200; // 1.2 second delay after boss death before level complete
 
     // Difficulty tracking (Easy/Medium/Hard)
     this.difficulty = 'medium'; // Default to medium
@@ -695,7 +697,15 @@ export class GameEngine {
               this.spawnPowerup(enemy.x, enemy.y, enemyTypeForPowerup);
               // Use character-specific explosion color
               const explosionColor = getExplosionColor(enemy);
-              this.particles.push(...createExplosion(enemy.x, enemy.y, 15, explosionColor));
+
+              // Bigger explosion for bosses
+              const explosionSize = enemy.type === 'boss' ? 30 : 15;
+              this.particles.push(...createExplosion(enemy.x, enemy.y, explosionSize, explosionColor));
+
+              // Track boss death time for delayed level completion
+              if (enemy.type === 'boss') {
+                this.bossDeathTime = this.currentTime;
+              }
 
               // Check if this was the main Beeple boss
               const wasMainBeeple = enemy.isBeeple && !enemy.isMini && !enemy.isDog;
@@ -799,6 +809,16 @@ export class GameEngine {
 
     // Check wave/level completion
     if (this.enemies.length === 0 && this.state === 'playing' && !this.levelCompleteTriggered) {
+      // If a boss just died, wait for explosion delay before completing level
+      if (this.bossDeathTime > 0) {
+        const timeSinceBossDeath = this.currentTime - this.bossDeathTime;
+        if (timeSinceBossDeath < this.bossDeathDelay) {
+          return; // Wait for boss explosion to finish
+        }
+        // Delay complete, reset timer
+        this.bossDeathTime = 0;
+      }
+
       // Validate level is numeric
       this.level = Number(this.level);
       if (isNaN(this.level) || this.level < 1) {

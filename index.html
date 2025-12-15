@@ -1429,6 +1429,49 @@
       box-shadow:0 0 8px rgba(255,227,143,0.8);
     }
 
+    /* Tutorial tooltip for special ability */
+    .special-tutorial{
+      position:absolute;
+      bottom:110px;
+      right:10px;
+      background:rgba(2,3,20,0.95);
+      border:2px solid var(--accent);
+      border-radius:12px;
+      padding:12px 16px;
+      font-size:0.8rem;
+      font-weight:600;
+      color:var(--accent);
+      box-shadow:0 4px 20px rgba(127,208,255,0.5);
+      pointer-events:none;
+      animation:tutorialFadeIn 0.5s ease-out, tutorialBounce 2s ease-in-out infinite;
+      z-index:1000;
+      text-align:center;
+      line-height:1.4;
+      max-width:180px;
+    }
+    .special-tutorial.hidden{
+      display:none;
+    }
+    .special-tutorial::after{
+      content:'';
+      position:absolute;
+      bottom:-10px;
+      right:20px;
+      width:0;
+      height:0;
+      border-left:10px solid transparent;
+      border-right:10px solid transparent;
+      border-top:10px solid var(--accent);
+    }
+    @keyframes tutorialFadeIn{
+      from{ opacity:0; transform:translateY(-10px); }
+      to{ opacity:1; transform:translateY(0); }
+    }
+    @keyframes tutorialBounce{
+      0%, 100%{ transform:translateY(0); }
+      50%{ transform:translateY(-5px); }
+    }
+
     /* SPECIAL BUTTON (bottom left) */
     .special-container{
       display:flex;
@@ -2053,7 +2096,7 @@
         </div>
 
         <!-- Right: Special control with Blackbird logo -->
-        <div class="special-control">
+        <div class="special-control" style="position:relative;">
           <div class="special-label">SPECIAL</div>
           <button id="btn-special" class="special-logo-btn" type="button" disabled>
             <img src="https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/69223d4039c1d4d4da41d036_qt%3Dq_95.webp" alt="Special" class="blackbird-logo" />
@@ -2062,6 +2105,11 @@
             <div class="special-light" id="light-1"></div>
             <div class="special-light" id="light-2"></div>
             <div class="special-light" id="light-3"></div>
+          </div>
+
+          <!-- Tutorial tooltip -->
+          <div id="special-tutorial" class="special-tutorial hidden">
+            Press <strong>E</strong> or tap logo<br/>to use Special!
           </div>
         </div>
       </div>

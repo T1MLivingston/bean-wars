@@ -538,6 +538,10 @@ export class GameEngine {
 
     // Reset level complete flag
     this.levelCompleteTriggered = false;
+
+    // Clear boss death state to prevent carryover to next level
+    this.bossIsDying = false;
+    this.bossDeathTimer = 0;
   }
 
   update(input) {
@@ -571,6 +575,7 @@ export class GameEngine {
       this.bossDeathTimer += deltaTime;
       // Boss death sequence complete after 1200ms
       if (this.bossDeathTimer >= 1200) {
+        console.log('[Boss Death] Death sequence complete, clearing guard flag');
         this.bossIsDying = false; // Clear the guard flag
         this.bossDeathTimer = 0;
         // Level completion will be checked on next frame
@@ -714,9 +719,16 @@ export class GameEngine {
               this.particles.push(...createExplosion(enemy.x, enemy.y, explosionSize, explosionColor));
 
               // Track boss death - set guard flag and start death sequence
-              if (enemy.type === 'boss' && !this.bossIsDying) {
-                this.bossIsDying = true; // Prevent level completion checks
-                this.bossDeathTimer = 0; // Reset death timer
+              if (enemy.type === 'boss') {
+                if (!this.bossIsDying) {
+                  console.log('[Boss Death] Boss killed, starting 1.2s death sequence');
+                  this.bossIsDying = true; // Prevent level completion checks
+                  this.bossDeathTimer = 0; // Reset death timer
+                } else {
+                  // Multiple bosses dying - reset timer to ensure full animation for last boss
+                  console.log('[Boss Death] Additional boss killed, resetting death timer');
+                  this.bossDeathTimer = 0;
+                }
               }
 
               // Check if this was the main Beeple boss
@@ -822,6 +834,8 @@ export class GameEngine {
     // Check wave/level completion
     // Skip if boss is in death sequence - wait for death animation to complete
     if (this.enemies.length === 0 && this.state === 'playing' && !this.levelCompleteTriggered && !this.bossIsDying) {
+      console.log('[Level Complete] All enemies cleared, checking completion conditions');
+
       // Validate level is numeric
       this.level = Number(this.level);
       if (isNaN(this.level) || this.level < 1) {
@@ -831,6 +845,7 @@ export class GameEngine {
 
       const levelConfig = LEVELS[this.level - 1];
       if (this.wave > levelConfig.waves) {
+        console.log(`[Level Complete] Level ${this.level} complete! Transitioning...`);
         // Level complete - set flag to prevent double-trigger
         this.levelCompleteTriggered = true;
 

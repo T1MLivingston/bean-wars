@@ -117,8 +117,8 @@ export class GameEngine {
     this.isPaused = false;
     this.isGameOver = false;
     this.levelCompleteTriggered = false; // Prevent double-trigger of level complete
-    this.bossDeathTime = 0; // Track when boss died for explosion delay
-    this.bossDeathDelay = 1200; // 1.2 second delay after boss death before level complete
+    this.bossIsDying = false; // Guard flag to prevent level completion checks during boss death
+    this.bossDeathTimer = 0; // Timer for boss death animation
 
     // Difficulty tracking (Easy/Medium/Hard)
     this.difficulty = 'medium'; // Default to medium
@@ -566,6 +566,17 @@ export class GameEngine {
       return;
     }
 
+    // Handle boss death timer (1.2 second delay before level completion)
+    if (this.bossIsDying) {
+      this.bossDeathTimer += deltaTime;
+      // Boss death sequence complete after 1200ms
+      if (this.bossDeathTimer >= 1200) {
+        this.bossIsDying = false; // Clear the guard flag
+        this.bossDeathTimer = 0;
+        // Level completion will be checked on next frame
+      }
+    }
+
     // Update player
     this.player.update(deltaTime, input);
 
@@ -702,9 +713,10 @@ export class GameEngine {
               const explosionSize = enemy.type === 'boss' ? 30 : 15;
               this.particles.push(...createExplosion(enemy.x, enemy.y, explosionSize, explosionColor));
 
-              // Track boss death time for delayed level completion
-              if (enemy.type === 'boss') {
-                this.bossDeathTime = this.currentTime;
+              // Track boss death - set guard flag and start death sequence
+              if (enemy.type === 'boss' && !this.bossIsDying) {
+                this.bossIsDying = true; // Prevent level completion checks
+                this.bossDeathTimer = 0; // Reset death timer
               }
 
               // Check if this was the main Beeple boss
@@ -808,17 +820,8 @@ export class GameEngine {
     }
 
     // Check wave/level completion
-    if (this.enemies.length === 0 && this.state === 'playing' && !this.levelCompleteTriggered) {
-      // If a boss just died, wait for explosion delay before completing level
-      if (this.bossDeathTime > 0) {
-        const timeSinceBossDeath = this.currentTime - this.bossDeathTime;
-        if (timeSinceBossDeath < this.bossDeathDelay) {
-          return; // Wait for boss explosion to finish
-        }
-        // Delay complete, reset timer
-        this.bossDeathTime = 0;
-      }
-
+    // Skip if boss is in death sequence - wait for death animation to complete
+    if (this.enemies.length === 0 && this.state === 'playing' && !this.levelCompleteTriggered && !this.bossIsDying) {
       // Validate level is numeric
       this.level = Number(this.level);
       if (isNaN(this.level) || this.level < 1) {
@@ -989,19 +992,9 @@ export class GameEngine {
         break;
       case POWERUP_TYPES.GOLD_BEAN:
         // Gold bean gives instant full special charge
+        // Set charge to 100 and let Player.js update() handle banking/auto-activation
         this.player.specialCharge = 100;
         this.levelStats.beansCollected++; // Track gold beans too
-        // Auto-bank if at 100%
-        if (this.player.specialCharge >= 100 && this.player.specialsBanked < 3) {
-          this.player.specialsBanked++;
-          this.player.specialCharge = 0;
-        }
-        // Auto-activate if would be 4th banked special
-        if (this.player.specialsBanked >= 3 && this.player.specialCharge >= 100) {
-          this.player.activateSpecial();
-          this.specialsUsed++;
-          this.levelStats.specialsUsed++; // Track specials for bonus calculation
-        }
         break;
       case POWERUP_TYPES.HEART:
         // Frog passive ability: Double healing from hearts (2 hearts instead of 1)

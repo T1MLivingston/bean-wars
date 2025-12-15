@@ -107,20 +107,18 @@ export class Player {
 
     // Charge special ability (reduced from 0.5 to 0.25 to make it harder to fill)
     if (!this.specialActive) {
-      // Slower charge rate when you have 3 specials banked (50% slower)
-      const chargeRate = this.specialsBanked >= 3 ? 0.125 : 0.25;
-      this.specialCharge += chargeRate;
+      // Only charge if we haven't reached the max (3 specials banked)
+      if (this.specialsBanked < 3) {
+        this.specialCharge += 0.25;
 
-      // Auto-bank when fully charged (up to 3 specials)
-      if (this.specialCharge >= 100) {
-        if (this.specialsBanked < 3) {
+        // Auto-bank when fully charged (up to 3 specials max)
+        if (this.specialCharge >= 100) {
           this.specialsBanked++;
           this.specialCharge = 0; // Reset and continue charging
-        } else {
-          // Already have 3 banked - auto-activate the 4th special
-          this.activateSpecial();
-          this.specialCharge = 0; // Reset charge after activation
         }
+      } else {
+        // At max capacity (3 banked) - stop charging, cap at 100
+        this.specialCharge = Math.min(100, this.specialCharge);
       }
     }
 

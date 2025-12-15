@@ -634,7 +634,7 @@ class BeanWarsApp {
 
     // Add compact detail card - no "How to Play" section to prevent scrolling
     const detailCard = document.createElement('div');
-    detailCard.className = 'char-detail-card char-detail-card-enter';
+    detailCard.className = 'char-detail-card';
     detailCard.innerHTML = `
       <div class="char-detail-header">
         <div class="char-detail-portrait">

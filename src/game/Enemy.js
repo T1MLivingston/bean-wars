@@ -516,9 +516,9 @@ export class Boss extends Enemy {
       this.fireRate = 800; // Faster fire rate (was 500, but with better bullet speed)
     }
 
-    // Shield bosses fire much less frequently (3x slower)
+    // Shield bosses fire much less frequently (5x slower for easier dual boss fight)
     if (this.isShieldBoss) {
-      this.fireRate *= 3;
+      this.fireRate *= 5;
     }
 
     // Load boss sprite if character provided

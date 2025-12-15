@@ -193,7 +193,7 @@
       justify-content:center;
       gap:10px;
       margin:8px 0 2px;
-      font-size:1.06rem; /* Reduced 15% from 1.25rem */
+      font-size:1.01rem; /* Reduced 20% total (15% + 5% additional) from 1.25rem */
       font-weight:700;
       letter-spacing:0.14em;
       text-transform:uppercase;
@@ -228,7 +228,7 @@
       justify-content:center;
       gap:10px;
       text-align:center;
-      font-size:0.765rem; /* Reduced 15% from 0.9rem */
+      font-size:0.73rem; /* Reduced 20% total (15% + 5% additional) from 0.9rem */
       font-weight:600;
       margin-top:0;
       margin-bottom:2px;
@@ -254,8 +254,8 @@
       width:100%;
       border-radius:999px;
       border:none;
-      padding:8px 14px;
-      font-size:0.82rem;
+      padding:7px 13px;
+      font-size:0.78rem;
       font-weight:600;
       letter-spacing:0.06em;
       text-transform:uppercase;
@@ -467,7 +467,7 @@
       background:transparent;
       border:1px solid var(--border);
       color:var(--muted);
-      font-size:0.7rem;
+      font-size:0.67rem;
       padding:5px 10px;
     }
     .home-leaderboard-btn:hover{
@@ -754,20 +754,6 @@
       font-size:0.72rem; /* Slightly smaller font */
       margin-top:6px; /* Reduced margin */
       color:#02061a;
-    }
-    /* Fly-in animation for detail cards */
-    .char-detail-card-enter{
-      animation: cardFlyIn 0.3s ease-out;
-    }
-    @keyframes cardFlyIn {
-      0% {
-        opacity: 0;
-        transform: translateX(-20px);
-      }
-      100% {
-        opacity: 1;
-        transform: translateX(0);
-      }
     }
     .char-detail-header{
       display:flex;
@@ -1429,17 +1415,17 @@
       box-shadow:0 0 8px rgba(255,227,143,0.8);
     }
 
-    /* Tutorial tooltip for special ability - centered in play area */
+    /* Tutorial tooltip for special ability - top center of play area */
     .special-tutorial{
       position:absolute;
-      top:50%;
+      top:120px;
       left:50%;
-      transform:translate(-50%, -50%);
+      transform:translateX(-50%);
       background:rgba(2,3,20,0.95);
       border:2px solid var(--accent);
       border-radius:12px;
       padding:16px 24px;
-      font-size:1rem;
+      font-size:0.95rem;
       font-weight:600;
       color:var(--accent);
       box-shadow:0 4px 20px rgba(127,208,255,0.5);
@@ -1447,19 +1433,19 @@
       animation:tutorialFadeIn 0.5s ease-out, tutorialBounce 2s ease-in-out infinite;
       z-index:1000;
       text-align:center;
-      line-height:1.4;
-      max-width:240px;
+      line-height:1.5;
+      max-width:280px;
     }
     .special-tutorial.hidden{
       display:none;
     }
     @keyframes tutorialFadeIn{
-      from{ opacity:0; transform:translate(-50%, calc(-50% - 10px)); }
-      to{ opacity:1; transform:translate(-50%, -50%); }
+      from{ opacity:0; transform:translate(-50%, -10px); }
+      to{ opacity:1; transform:translate(-50%, 0); }
     }
     @keyframes tutorialBounce{
-      0%, 100%{ transform:translate(-50%, -50%); }
-      50%{ transform:translate(-50%, calc(-50% - 5px)); }
+      0%, 100%{ transform:translate(-50%, 0); }
+      50%{ transform:translate(-50%, -5px); }
     }
 
     /* SPECIAL BUTTON (bottom left) */
@@ -1935,7 +1921,7 @@
         </div>
       </div>
 
-      <p style="font-size:0.64rem;color:var(--muted);margin-top:6px;margin-bottom:2px;text-align:center;font-style:italic;">Unrestricted Vertical Movement</p>
+      <p style="font-size:0.61rem;color:var(--muted);margin-top:6px;margin-bottom:2px;text-align:center;font-style:italic;">Unrestricted Vertical Movement</p>
       <button id="btn-home-migos" class="home-main-btn" type="button" disabled>Play as Migos</button>
 
       <button id="btn-view-leaderboard" class="home-leaderboard-btn" type="button" style="margin-top:8px;">View Leaderboard</button>
@@ -1969,7 +1955,7 @@
           <div style="display:flex;gap:12px;margin:4px 0;flex-wrap:wrap;">
             <div style="display:flex;align-items:center;gap:4px;">
               <img src="https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ab185728dea0662ee768a_bean_mid.png" style="width:18px;height:18px;image-rendering:pixelated;" alt="Bean">
-              <span><strong style="color:var(--gold);">Beans</strong> = Points</span>
+              <span><strong style="color:var(--gold);">Beans</strong> = 500 pts</span>
             </div>
             <div style="display:flex;align-items:center;gap:4px;">
               <img src="https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/692ebfd281116d8cba4c4514_heart.png" style="width:18px;height:18px;image-rendering:pixelated;" alt="Heart">
@@ -2006,7 +1992,7 @@
 
           <div style="margin-bottom:8px;">
             <h4 style="font-size:0.8rem;color:#ffe38f;margin:0 0 4px 0;">Collectibles</h4>
-            <p style="font-size:0.74rem;margin:0;"><strong style="color:#ffe38f;">Beans</strong> = +20 points | <strong style="color:#ff6b9d;">Hearts</strong> = +1 life</p>
+            <p style="font-size:0.74rem;margin:0;"><strong style="color:#ffe38f;">Beans</strong> = +500 points | <strong style="color:#ff6b9d;">Hearts</strong> = +1 life</p>
           </div>
 
           <div style="margin-bottom:8px;">
@@ -2099,7 +2085,7 @@
 
           <!-- Tutorial tooltip -->
           <div id="special-tutorial" class="special-tutorial hidden">
-            Press <strong>E</strong> or tap logo<br/>to use Special!
+            Press <strong>E</strong> or tap the<br/>Blackbird logo (bottom right)<br/>to use your Special!
           </div>
         </div>
       </div>

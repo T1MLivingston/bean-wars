@@ -22,7 +22,7 @@ npm install
 
 # Set up environment variables
 cp .env.example .env
-# Edit .env with your Supabase credentials
+# Edit .env with your Google Apps Script URL (see Configuration section)
 
 # Start development server
 npm run dev
@@ -58,7 +58,7 @@ bean-wars/
 │   │   └── leaderboard.js  # Score management
 │   ├── config/             # Configuration
 │   │   ├── constants.js    # Game constants
-│   │   └── supabase.js     # Database config
+│   │   └── googleSheets.js # Leaderboard config
 │   └── main.js             # App entry point
 ├── index.html              # Main HTML file
 ├── package.json            # Dependencies
@@ -107,16 +107,36 @@ Each character has a unique special ability:
 
 ## 🔧 Configuration
 
-### Supabase Setup
+### Environment Variables (Vercel Deploy)
 
-1. Create a Supabase project at https://supabase.com
-2. Run the SQL from `DEPLOY.md` to create the leaderboard table
-3. Get your project URL and anon key
-4. Add to `.env`:
-   ```
-   VITE_SUPABASE_URL=https://your-project.supabase.co
-   VITE_SUPABASE_ANON_KEY=your-anon-key-here
-   ```
+The app includes safe defaults, so it works out of the box. For custom deployments:
+
+**Important:**
+- Do NOT commit a real `.env` file (it's in `.gitignore`)
+- Vite exposes `VITE_*` vars to the browser - don't store secrets there
+- Server-side vars (no `VITE_` prefix) are only available in Vercel serverless functions
+
+**In Vercel Project Settings → Environment Variables, set:**
+
+| Variable | Value | Notes |
+|----------|-------|-------|
+| `GOOGLE_SCRIPT_URL` | `https://script.google.com/macros/s/AKfycbzuwt-0Vy9bho-clOKiXv3_5vWlLGV41ojCAhiR22x93cVoQZVUX3NIWOz5ngEg9NSM/exec` | Server-side only |
+| `API_SECRET_KEY` | Your secret key | Must match Apps Script property |
+| `VITE_BLACKBIRD_CAFE_URL` | `https://myblackbirdcafe.com/` | Optional, has default |
+
+**After adding env vars:** Redeploy for changes to take effect.
+
+**Defaults:** The app includes fallback URLs, so it works even without env vars configured.
+
+### Google Sheets Leaderboard Setup
+
+1. Create a new Google Sheet
+2. Go to Extensions > Apps Script
+3. Paste the code from `google-apps-script/Code.gs`
+4. Add `API_SECRET_KEY` to Script Properties (Project Settings → Script Properties)
+5. Click "Deploy" > "New deployment"
+6. Select type: "Web app", Execute as: "Me", Who has access: "Anyone"
+7. Copy the Web app URL for your Vercel environment
 
 ### Game Balance
 
@@ -142,7 +162,7 @@ vercel --prod
 - **Game Engine:** Custom vanilla JavaScript
 - **Rendering:** HTML5 Canvas
 - **Build Tool:** Vite
-- **Database:** Supabase (PostgreSQL)
+- **Leaderboard:** Google Sheets + Apps Script
 - **Hosting:** Vercel
 - **Audio:** Web Audio API
 

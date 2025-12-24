@@ -1,7 +1,18 @@
-// Google Sheets configuration for leaderboard
-// Requests go through Vercel serverless API for security
+/**
+ * Google Sheets Leaderboard API
+ *
+ * SECURITY MODEL:
+ * - WRITES: Go through /api/leaderboard (Vercel proxy with HMAC signing)
+ *   - No secrets sent from browser
+ *   - Server signs requests with HMAC
+ *   - Apps Script verifies signature + timestamp + nonce
+ *
+ * - READS: Go directly to Apps Script (public, no auth needed)
+ *   - No sensitive data (emails/hashes) ever returned
+ *   - Faster (no proxy hop)
+ */
 
-import { API_BASE_URL, BLACKBIRD_CAFE_URL as CAFE_URL } from '../config.js';
+import { API_BASE_URL, GOOGLE_SCRIPT_READ_URL, BLACKBIRD_CAFE_URL as CAFE_URL } from '../config.js';
 
 // Re-export for backward compatibility
 export const BLACKBIRD_CAFE_URL = CAFE_URL;
@@ -10,18 +21,31 @@ export const BLACKBIRD_CAFE_URL = CAFE_URL;
  * Check if leaderboard API is available
  */
 export const isGoogleSheetsConfigured = () => {
-  // In production, the API is always available at /api/leaderboard
-  // In development, it works if Vercel dev server is running
-  return true;
+  return !!GOOGLE_SCRIPT_READ_URL;
 };
 
 /**
- * Save a score via the secure Vercel API
- * The API adds the secret key server-side (never exposed to browser)
+ * Save a score via the secure Vercel API proxy
+ * The proxy adds HMAC signature server-side (never exposed to browser)
+ *
+ * @param {Object} scoreData - Score data to save
+ * @returns {Promise<{success: boolean, error?: Error}>}
  */
 export async function saveScore(scoreData) {
   try {
+    // Validate required fields client-side for fast feedback
+    if (!scoreData.playerName || typeof scoreData.playerName !== 'string') {
+      return { success: false, error: new Error('Player name is required') };
+    }
+    if (typeof scoreData.score !== 'number' || !Number.isFinite(scoreData.score)) {
+      return { success: false, error: new Error('Invalid score') };
+    }
+    if (!['cloak', 'migo'].includes(scoreData.side)) {
+      return { success: false, error: new Error('Invalid side') };
+    }
+
     const payload = {
+      action: 'addScore',
       playerName: scoreData.playerName,
       playerEmail: scoreData.playerEmail || '',
       characterId: scoreData.characterId,
@@ -50,7 +74,7 @@ export async function saveScore(scoreData) {
       return { success: false, error: new Error(data.error || 'Submission failed') };
     }
 
-    console.log('Score submitted securely');
+    console.log('Score submitted securely via signed proxy');
     return { success: true };
   } catch (error) {
     console.error('Error saving score:', error);
@@ -59,12 +83,21 @@ export async function saveScore(scoreData) {
 }
 
 /**
- * Get leaderboard scores via the Vercel API
+ * Get leaderboard scores directly from Apps Script
  * No sensitive data (emails) is ever returned
+ *
+ * @param {string} side - 'cloak', 'migo', or 'all'
+ * @param {number} limit - Max scores to return
+ * @returns {Promise<{success: boolean, data: Array, error?: Error}>}
  */
 export async function getLeaderboard(side = 'all', limit = 100) {
+  if (!GOOGLE_SCRIPT_READ_URL) {
+    console.error('GOOGLE_SCRIPT_READ_URL not configured');
+    return { success: false, error: new Error('Leaderboard not configured'), data: [] };
+  }
+
   try {
-    const url = `${API_BASE_URL}/api/leaderboard?side=${encodeURIComponent(side)}&limit=${limit}`;
+    const url = `${GOOGLE_SCRIPT_READ_URL}?action=getScores&side=${encodeURIComponent(side)}&limit=${Math.min(limit, 100)}`;
 
     const response = await fetch(url, {
       method: 'GET',

@@ -1,23 +1,27 @@
 /**
- * Bean Wars Leaderboard - Google Apps Script (SECURE VERSION)
+ * Bean Wars Leaderboard - Google Apps Script (SECURE VERSION v2)
  *
  * SECURITY FEATURES:
- * - Emails are hashed with SHA-256 before storage (never stored in plain text)
- * - Emails are NEVER returned in API responses
- * - POST requests require a secret key (stored in Script Properties)
- * - Input validation for all fields
- * - Rate limiting per IP (basic)
+ * - HMAC-SHA256 signature verification (no plaintext secrets in requests)
+ * - Timestamp verification (5 minute window)
+ * - Nonce replay protection via CacheService
+ * - Emails hashed with HMAC + server-side pepper (never stored plaintext)
+ * - Emails NEVER returned in API responses
+ * - Input validation and sanitization
+ *
+ * REQUIRED SCRIPT PROPERTIES:
+ *   SIGNING_SECRET   - Must match BEANWARS_SIGNING_SECRET in Vercel
+ *   EMAIL_HASH_PEPPER - Random string for email hashing (different from signing secret)
  *
  * SETUP INSTRUCTIONS:
  * 1. Create a new Google Sheet
  * 2. Go to Extensions > Apps Script
  * 3. Delete any existing code and paste this entire file
- * 4. Set up the secret key:
+ * 4. Set up Script Properties:
  *    - Click the gear icon (Project Settings)
  *    - Scroll to "Script Properties"
- *    - Click "Add script property"
- *    - Property: API_SECRET_KEY
- *    - Value: (generate a random string, e.g., from https://randomkeygen.com/)
+ *    - Add: SIGNING_SECRET = (same value as BEANWARS_SIGNING_SECRET in Vercel)
+ *    - Add: EMAIL_HASH_PEPPER = (different random 32+ char string)
  * 5. Click "Deploy" > "New deployment"
  * 6. Select type: "Web app"
  * 7. Set "Execute as": "Me"
@@ -31,26 +35,125 @@ const SHEET_NAME = 'Leaderboard';
 const MAX_NAME_LENGTH = 50;
 const MAX_SCORE = 999999;
 const VALID_SIDES = ['cloak', 'migo'];
+const TIMESTAMP_MAX_AGE_SECONDS = 300; // 5 minutes
+const NONCE_CACHE_TTL_SECONDS = 600; // 10 minutes (longer than timestamp window)
 
 /**
- * Get the API secret key from Script Properties
+ * Get Script Property with validation
  */
-function getSecretKey() {
-  return PropertiesService.getScriptProperties().getProperty('API_SECRET_KEY') || '';
+function getScriptProperty(name) {
+  return PropertiesService.getScriptProperties().getProperty(name) || '';
 }
 
 /**
- * Hash an email with SHA-256
+ * Compute HMAC-SHA256
+ */
+function computeHmacSha256(data, key) {
+  const signature = Utilities.computeHmacSha256Signature(data, key);
+  return signature.map(b => ('0' + (b & 0xFF).toString(16)).slice(-2)).join('');
+}
+
+/**
+ * Constant-time string comparison to prevent timing attacks
+ */
+function secureCompare(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  if (a.length !== b.length) return false;
+  let result = 0;
+  for (let i = 0; i < a.length; i++) {
+    result |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return result === 0;
+}
+
+/**
+ * Check if nonce has been used (replay protection)
+ */
+function isNonceUsed(nonce) {
+  const cache = CacheService.getScriptCache();
+  const key = 'nonce_' + nonce;
+  return cache.get(key) !== null;
+}
+
+/**
+ * Mark nonce as used
+ */
+function markNonceUsed(nonce) {
+  const cache = CacheService.getScriptCache();
+  const key = 'nonce_' + nonce;
+  cache.put(key, '1', NONCE_CACHE_TTL_SECONDS);
+}
+
+/**
+ * Verify request signature
+ * @param {string} ts - Unix timestamp (seconds)
+ * @param {string} nonce - Unique request ID
+ * @param {string} sig - HMAC signature
+ * @param {string} rawBody - Raw request body
+ * @returns {Object} {valid: boolean, error?: string}
+ */
+function verifySignature(ts, nonce, sig, rawBody) {
+  const signingSecret = getScriptProperty('SIGNING_SECRET');
+
+  if (!signingSecret) {
+    Logger.log('WARNING: SIGNING_SECRET not configured!');
+    return { valid: false, error: 'Server misconfigured: missing signing secret' };
+  }
+
+  // Verify timestamp is within allowed window
+  const now = Math.floor(Date.now() / 1000);
+  const timestamp = parseInt(ts, 10);
+  if (!Number.isFinite(timestamp)) {
+    return { valid: false, error: 'Invalid timestamp' };
+  }
+  if (Math.abs(now - timestamp) > TIMESTAMP_MAX_AGE_SECONDS) {
+    return { valid: false, error: 'Request expired' };
+  }
+
+  // Verify nonce hasn't been used (replay protection)
+  if (!nonce || typeof nonce !== 'string' || nonce.length < 10) {
+    return { valid: false, error: 'Invalid nonce' };
+  }
+  if (isNonceUsed(nonce)) {
+    return { valid: false, error: 'Replay detected' };
+  }
+
+  // Verify signature
+  const signatureBase = ts + '.' + rawBody;
+  const expectedSig = computeHmacSha256(signatureBase, signingSecret);
+
+  if (!secureCompare(sig, expectedSig)) {
+    return { valid: false, error: 'Invalid signature' };
+  }
+
+  // Mark nonce as used AFTER all checks pass
+  markNonceUsed(nonce);
+
+  return { valid: true };
+}
+
+/**
+ * Hash an email with HMAC + pepper for secure storage
+ * Falls back to plain SHA-256 if pepper not configured (with warning)
  */
 function hashEmail(email) {
   if (!email) return '';
   const normalized = email.toLowerCase().trim();
-  const hash = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, normalized);
-  return hash.map(b => ('0' + (b & 0xFF).toString(16)).slice(-2)).join('');
+
+  const pepper = getScriptProperty('EMAIL_HASH_PEPPER');
+  if (pepper) {
+    // Secure: HMAC with pepper
+    return computeHmacSha256(normalized, pepper);
+  } else {
+    // Fallback: plain SHA-256 (less secure)
+    Logger.log('WARNING: EMAIL_HASH_PEPPER not configured, using plain SHA-256');
+    const hash = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, normalized);
+    return hash.map(b => ('0' + (b & 0xFF).toString(16)).slice(-2)).join('');
+  }
 }
 
 /**
- * Validate score data
+ * Validate score data with strict number parsing
  */
 function validateScoreData(data) {
   const errors = [];
@@ -61,7 +164,8 @@ function validateScoreData(data) {
     errors.push('playerName too long');
   }
 
-  if (typeof data.score !== 'number' || data.score < 0 || data.score > MAX_SCORE) {
+  const score = Number(data.score);
+  if (!Number.isFinite(score) || score < 0 || score > MAX_SCORE) {
     errors.push('Invalid score');
   }
 
@@ -69,7 +173,8 @@ function validateScoreData(data) {
     errors.push('Invalid side');
   }
 
-  if (data.levelReached && (data.levelReached < 1 || data.levelReached > 10)) {
+  const levelReached = Number(data.levelReached);
+  if (data.levelReached !== undefined && (!Number.isFinite(levelReached) || levelReached < 1 || levelReached > 10)) {
     errors.push('Invalid levelReached');
   }
 
@@ -86,6 +191,7 @@ function sanitize(str, maxLength = 100) {
 
 /**
  * Handle GET requests - fetch leaderboard scores (NO EMAILS RETURNED)
+ * This is PUBLIC - no authentication required
  */
 function doGet(e) {
   try {
@@ -104,6 +210,7 @@ function doGet(e) {
       .createTextOutput(JSON.stringify({ error: 'Unknown action' }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (error) {
+    Logger.log('doGet error: ' + error);
     return ContentService
       .createTextOutput(JSON.stringify({ error: 'Server error' }))
       .setMimeType(ContentService.MimeType.JSON);
@@ -111,19 +218,26 @@ function doGet(e) {
 }
 
 /**
- * Handle POST requests - add new score (REQUIRES SECRET KEY)
+ * Handle POST requests - add new score (REQUIRES VALID SIGNATURE)
  */
 function doPost(e) {
   try {
-    const data = JSON.parse(e.postData.contents);
+    // Get signature params from URL
+    const ts = e.parameter.ts;
+    const nonce = e.parameter.nonce;
+    const sig = e.parameter.sig;
+    const rawBody = e.postData.contents;
 
-    // Verify secret key
-    const secretKey = getSecretKey();
-    if (!secretKey || data.apiKey !== secretKey) {
+    // Verify signature
+    const verification = verifySignature(ts, nonce, sig, rawBody);
+    if (!verification.valid) {
       return ContentService
-        .createTextOutput(JSON.stringify({ error: 'Unauthorized' }))
+        .createTextOutput(JSON.stringify({ error: verification.error }))
         .setMimeType(ContentService.MimeType.JSON);
     }
+
+    // Parse and process request
+    const data = JSON.parse(rawBody);
 
     if (data.action === 'addScore') {
       // Validate input
@@ -144,6 +258,7 @@ function doPost(e) {
       .createTextOutput(JSON.stringify({ error: 'Unknown action' }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (error) {
+    Logger.log('doPost error: ' + error);
     return ContentService
       .createTextOutput(JSON.stringify({ error: 'Server error' }))
       .setMimeType(ContentService.MimeType.JSON);
@@ -163,7 +278,7 @@ function getOrCreateSheet() {
     const headers = [
       'Timestamp',
       'PlayerName',
-      'EmailHash',  // SHA-256 hash, NOT plain email
+      'EmailHash',  // HMAC hash with pepper, NOT plain email
       'CharacterId',
       'CharacterName',
       'CharacterImage',
@@ -184,24 +299,30 @@ function getOrCreateSheet() {
 
 /**
  * Add a new score to the leaderboard
- * Email is hashed before storage
+ * Email is hashed with HMAC+pepper before storage
  */
 function addScore(data) {
   const sheet = getOrCreateSheet();
 
+  const score = Number(data.score);
+  const levelReached = Number(data.levelReached);
+  const runTime = Number(data.runTime);
+  const specialsUsed = Number(data.specialsUsed);
+  const heartsRemaining = Number(data.heartsRemaining);
+
   const row = [
     new Date().toISOString(),
     sanitize(data.playerName, MAX_NAME_LENGTH),
-    hashEmail(data.playerEmail),  // Store HASH, not plain email
+    hashEmail(data.playerEmail),  // Store HMAC hash, not plain email
     sanitize(data.characterId, 50),
     sanitize(data.characterName, 50),
     sanitize(data.characterImage, 200),
     data.side,
-    Math.min(Math.max(0, parseInt(data.score) || 0), MAX_SCORE),
-    Math.min(Math.max(1, parseInt(data.levelReached) || 1), 10),
-    Math.min(Math.max(0, parseInt(data.runTime) || 0), 86400),
-    Math.min(Math.max(0, parseInt(data.specialsUsed) || 0), 1000),
-    Math.min(Math.max(0, parseInt(data.heartsRemaining) || 0), 10)
+    Number.isFinite(score) ? Math.min(Math.max(0, Math.floor(score)), MAX_SCORE) : 0,
+    Number.isFinite(levelReached) ? Math.min(Math.max(1, Math.floor(levelReached)), 10) : 1,
+    Number.isFinite(runTime) ? Math.min(Math.max(0, Math.floor(runTime)), 86400) : 0,
+    Number.isFinite(specialsUsed) ? Math.min(Math.max(0, Math.floor(specialsUsed)), 1000) : 0,
+    Number.isFinite(heartsRemaining) ? Math.min(Math.max(0, Math.floor(heartsRemaining)), 10) : 0
   ];
 
   sheet.appendRow(row);
@@ -250,21 +371,36 @@ function getScores(side, limit) {
  */
 function testSetup() {
   const sheet = getOrCreateSheet();
-  const secretKey = getSecretKey();
+  const signingSecret = getScriptProperty('SIGNING_SECRET');
+  const emailPepper = getScriptProperty('EMAIL_HASH_PEPPER');
 
-  Logger.log('Sheet created/found: ' + sheet.getName());
-  Logger.log('Secret key configured: ' + (secretKey ? 'YES' : 'NO - Please add API_SECRET_KEY to Script Properties!'));
+  Logger.log('=== Bean Wars Leaderboard Setup Check ===');
+  Logger.log('');
+  Logger.log('Sheet: ' + (sheet ? sheet.getName() : 'ERROR - could not create'));
+  Logger.log('');
+  Logger.log('SIGNING_SECRET configured: ' + (signingSecret ? 'YES ✓' : 'NO ✗ - REQUIRED!'));
+  Logger.log('EMAIL_HASH_PEPPER configured: ' + (emailPepper ? 'YES ✓' : 'NO ✗ - RECOMMENDED!'));
+  Logger.log('');
 
-  if (!secretKey) {
+  if (!signingSecret) {
+    Logger.log('ERROR: SIGNING_SECRET is required for POST requests to work!');
     Logger.log('');
-    Logger.log('To add the secret key:');
+    Logger.log('To add Script Properties:');
     Logger.log('1. Click the gear icon (Project Settings)');
     Logger.log('2. Scroll to "Script Properties"');
     Logger.log('3. Click "Add script property"');
-    Logger.log('4. Property: API_SECRET_KEY');
-    Logger.log('5. Value: (a random string you generate)');
+    Logger.log('4. Add SIGNING_SECRET = (same value as BEANWARS_SIGNING_SECRET in Vercel)');
+    Logger.log('5. Add EMAIL_HASH_PEPPER = (a different random 32+ char string)');
   }
 
-  Logger.log('');
-  Logger.log('Setup complete! Deploy as web app when ready.');
+  if (!emailPepper) {
+    Logger.log('WARNING: EMAIL_HASH_PEPPER not set - emails will use plain SHA-256');
+    Logger.log('This is less secure. Please add EMAIL_HASH_PEPPER to Script Properties.');
+  }
+
+  if (signingSecret && emailPepper) {
+    Logger.log('All required properties configured! ✓');
+    Logger.log('');
+    Logger.log('Ready to deploy as web app.');
+  }
 }

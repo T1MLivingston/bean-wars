@@ -3,20 +3,24 @@
  *
  * Environment variables are loaded from Vite (VITE_ prefix for client-side).
  * Defaults are provided so the app works even without env vars.
+ *
+ * SECURITY NOTE:
+ * - Writes go through /api/leaderboard (Vercel proxy with HMAC signing)
+ * - Reads can go directly to Apps Script (public, no secrets needed)
+ * - No secrets (signing keys, etc.) are ever exposed to the browser
  */
 
-// Default Apps Script URL (public endpoint, intentionally committed)
-const DEFAULT_GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzuwt-0Vy9bho-clOKiXv3_5vWlLGV41ojCAhiR22x93cVoQZVUX3NIWOz5ngEg9NSM/exec';
+// Default Apps Script URL (public endpoint for reads)
+const DEFAULT_GOOGLE_SCRIPT_READ_URL = 'https://script.google.com/macros/s/AKfycbzuwt-0Vy9bho-clOKiXv3_5vWlLGV41ojCAhiR22x93cVoQZVUX3NIWOz5ngEg9NSM/exec';
 
 // Default Blackbird Cafe URL
 const DEFAULT_BLACKBIRD_CAFE_URL = 'https://myblackbirdcafe.com/';
 
 /**
- * Google Apps Script URL for leaderboard
- * Note: This is only used client-side if bypassing the Vercel proxy.
- * In production, the Vercel API (/api/leaderboard) handles this server-side.
+ * Google Apps Script URL for leaderboard READS (public, no auth needed)
+ * Writes go through /api/leaderboard instead (with HMAC signing)
  */
-export const GOOGLE_SCRIPT_URL = import.meta.env.VITE_GOOGLE_SCRIPT_URL || DEFAULT_GOOGLE_SCRIPT_URL;
+export const GOOGLE_SCRIPT_READ_URL = import.meta.env.VITE_GOOGLE_SCRIPT_READ_URL || DEFAULT_GOOGLE_SCRIPT_READ_URL;
 
 /**
  * Blackbird Cafe website URL (for "Visit Cafe" buttons)
@@ -24,7 +28,7 @@ export const GOOGLE_SCRIPT_URL = import.meta.env.VITE_GOOGLE_SCRIPT_URL || DEFAU
 export const BLACKBIRD_CAFE_URL = import.meta.env.VITE_BLACKBIRD_CAFE_URL || DEFAULT_BLACKBIRD_CAFE_URL;
 
 /**
- * API Base URL for leaderboard requests
+ * API Base URL for leaderboard write requests
  * Empty string means use relative paths (works in production)
  */
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
@@ -36,8 +40,8 @@ export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 export function validateConfig() {
   const warnings = [];
 
-  if (!GOOGLE_SCRIPT_URL) {
-    warnings.push('GOOGLE_SCRIPT_URL is not configured');
+  if (!GOOGLE_SCRIPT_READ_URL) {
+    warnings.push('GOOGLE_SCRIPT_READ_URL is not configured');
   }
 
   if (!BLACKBIRD_CAFE_URL) {

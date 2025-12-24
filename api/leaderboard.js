@@ -1,18 +1,33 @@
 /**
- * Vercel Serverless API - Leaderboard Proxy
+ * Vercel Serverless API - Secure Leaderboard Proxy
  *
- * This function securely proxies requests to Google Apps Script.
- * The API secret key is stored server-side (never exposed to browser).
+ * SECURITY FEATURES:
+ * - HMAC-SHA256 signature on all write requests
+ * - Timestamp verification (5 min window)
+ * - Nonce for replay protection (verified by Apps Script)
+ * - Rate limiting per IP
+ * - Input validation and size limits
+ * - No secrets ever sent from browser
  *
  * Endpoints:
- *   GET  /api/leaderboard?side=all&limit=100  - Fetch scores
- *   POST /api/leaderboard                      - Submit score
+ *   POST /api/leaderboard - Submit score (signed, proxied to Apps Script)
+ *
+ * Note: GET requests for leaderboard reads go directly to Apps Script
+ * from the browser (no proxy needed, public data only)
  */
+
+import crypto from 'crypto';
 
 // Rate limiting store (in-memory, resets on cold start)
 const rateLimitStore = new Map();
 const RATE_LIMIT_WINDOW = 60000; // 1 minute
 const RATE_LIMIT_MAX_REQUESTS = 10; // max 10 submissions per minute per IP
+
+// Max body size (10KB)
+const MAX_BODY_SIZE = 10 * 1024;
+
+// Default Apps Script URL (fallback)
+const DEFAULT_GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzuwt-0Vy9bho-clOKiXv3_5vWlLGV41ojCAhiR22x93cVoQZVUX3NIWOz5ngEg9NSM/exec';
 
 /**
  * Simple rate limiting by IP
@@ -43,13 +58,47 @@ function getClientIP(req) {
          'unknown';
 }
 
-// Default Apps Script URL (public endpoint, used as fallback)
-const DEFAULT_GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzuwt-0Vy9bho-clOKiXv3_5vWlLGV41ojCAhiR22x93cVoQZVUX3NIWOz5ngEg9NSM/exec';
+/**
+ * Create HMAC-SHA256 signature
+ */
+function createSignature(data, secret) {
+  return crypto.createHmac('sha256', secret).update(data).digest('hex');
+}
+
+/**
+ * Validate score data (light validation for fast rejection)
+ */
+function validateScoreData(body) {
+  const errors = [];
+
+  if (!body || typeof body !== 'object') {
+    return ['Invalid request body'];
+  }
+
+  if (body.action !== 'addScore') {
+    errors.push('Invalid action');
+  }
+
+  if (!body.playerName || typeof body.playerName !== 'string' || body.playerName.length > 50) {
+    errors.push('Invalid playerName');
+  }
+
+  const score = Number(body.score);
+  if (!Number.isFinite(score) || score < 0 || score > 999999) {
+    errors.push('Invalid score');
+  }
+
+  if (!['cloak', 'migo'].includes(body.side)) {
+    errors.push('Invalid side');
+  }
+
+  return errors;
+}
 
 export default async function handler(req, res) {
   // CORS headers
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
   // Handle preflight
@@ -57,74 +106,82 @@ export default async function handler(req, res) {
     return res.status(200).end();
   }
 
-  // Use env var if set, otherwise fall back to default
+  // Only POST allowed (reads go directly to Apps Script)
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed. Use POST for score submission.' });
+  }
+
+  // Get environment variables
   const GOOGLE_SCRIPT_URL = process.env.GOOGLE_SCRIPT_URL || DEFAULT_GOOGLE_SCRIPT_URL;
-  const API_SECRET_KEY = process.env.API_SECRET_KEY;
+  const SIGNING_SECRET = process.env.BEANWARS_SIGNING_SECRET;
+
+  if (!SIGNING_SECRET) {
+    console.error('[Leaderboard API] BEANWARS_SIGNING_SECRET not configured');
+    return res.status(500).json({ error: 'Server not configured: missing signing secret' });
+  }
 
   if (!GOOGLE_SCRIPT_URL) {
-    console.error('[Leaderboard API] GOOGLE_SCRIPT_URL is not configured and no default available');
-    return res.status(500).json({ error: 'Server not configured: missing GOOGLE_SCRIPT_URL' });
+    console.error('[Leaderboard API] GOOGLE_SCRIPT_URL not configured');
+    return res.status(500).json({ error: 'Server not configured: missing script URL' });
   }
 
   try {
-    if (req.method === 'GET') {
-      // Fetch leaderboard scores (no auth needed, no sensitive data returned)
-      const side = req.query.side || 'all';
-      const limit = Math.min(parseInt(req.query.limit) || 100, 100);
+    // Rate limiting
+    const clientIP = getClientIP(req);
+    const rateLimit = checkRateLimit(clientIP);
 
-      const url = `${GOOGLE_SCRIPT_URL}?action=getScores&side=${encodeURIComponent(side)}&limit=${limit}`;
+    res.setHeader('X-RateLimit-Remaining', rateLimit.remaining.toString());
 
-      const response = await fetch(url);
-      const data = await response.json();
-
-      return res.status(200).json(data);
-
-    } else if (req.method === 'POST') {
-      // Submit score (rate limited, secret key added server-side)
-      const clientIP = getClientIP(req);
-      const rateLimit = checkRateLimit(clientIP);
-
-      res.setHeader('X-RateLimit-Remaining', rateLimit.remaining.toString());
-
-      if (!rateLimit.allowed) {
-        return res.status(429).json({
-          error: 'Too many requests. Please wait before submitting again.'
-        });
-      }
-
-      if (!API_SECRET_KEY) {
-        return res.status(500).json({ error: 'Server not configured' });
-      }
-
-      const body = req.body;
-
-      // Add the secret key (only known server-side)
-      const payload = {
-        ...body,
-        action: 'addScore',
-        apiKey: API_SECRET_KEY
-      };
-
-      const response = await fetch(GOOGLE_SCRIPT_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+    if (!rateLimit.allowed) {
+      return res.status(429).json({
+        error: 'Too many requests. Please wait before submitting again.'
       });
-
-      const data = await response.json();
-
-      if (data.error) {
-        return res.status(400).json(data);
-      }
-
-      return res.status(200).json({ success: true });
-
-    } else {
-      return res.status(405).json({ error: 'Method not allowed' });
     }
 
+    // Check body size
+    const rawBody = JSON.stringify(req.body);
+    if (rawBody.length > MAX_BODY_SIZE) {
+      return res.status(413).json({ error: 'Request body too large' });
+    }
+
+    // Validate score data
+    const validationErrors = validateScoreData(req.body);
+    if (validationErrors.length > 0) {
+      return res.status(400).json({ error: 'Validation failed', details: validationErrors });
+    }
+
+    // Generate signature components
+    const ts = Math.floor(Date.now() / 1000).toString();
+    const nonce = crypto.randomUUID();
+    const signatureBase = `${ts}.${rawBody}`;
+    const sig = createSignature(signatureBase, SIGNING_SECRET);
+
+    // Build Apps Script URL with signature params
+    const url = new URL(GOOGLE_SCRIPT_URL);
+    url.searchParams.set('ts', ts);
+    url.searchParams.set('nonce', nonce);
+    url.searchParams.set('sig', sig);
+
+    // Forward request to Apps Script
+    const response = await fetch(url.toString(), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: rawBody
+    });
+
+    const data = await response.json();
+
+    if (data.error) {
+      console.error('[Leaderboard API] Apps Script error:', data.error);
+      return res.status(400).json(data);
+    }
+
+    return res.status(200).json({ success: true });
+
   } catch (error) {
-    console.error('Leaderboard API error:', error);
+    console.error('[Leaderboard API] Error:', error);
     return res.status(500).json({ error: 'Server error' });
   }
 }

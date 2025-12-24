@@ -107,36 +107,60 @@ Each character has a unique special ability:
 
 ## 🔧 Configuration
 
-### Environment Variables (Vercel Deploy)
+### Leaderboard Security (Vercel Proxy + Signed Requests)
 
-The app includes safe defaults, so it works out of the box. For custom deployments:
+The leaderboard uses a secure architecture:
 
-**Important:**
-- Do NOT commit a real `.env` file (it's in `.gitignore`)
-- Vite exposes `VITE_*` vars to the browser - don't store secrets there
-- Server-side vars (no `VITE_` prefix) are only available in Vercel serverless functions
+- **Writes** go through `/api/leaderboard` (Vercel serverless proxy)
+  - No secrets sent from browser
+  - Server signs requests with HMAC-SHA256
+  - Includes timestamp + nonce for replay protection
+  - Apps Script verifies signature before accepting
 
-**In Vercel Project Settings → Environment Variables, set:**
+- **Reads** go directly to Apps Script (public, fast)
+  - No sensitive data (emails/hashes) ever returned
+  - No authentication needed
+
+### Environment Variables
+
+**Do NOT commit a real `.env` file** (it's in `.gitignore`)
+
+#### Vercel Environment Variables (Server-side secrets)
+
+Set these in **Vercel Project Settings → Environment Variables**:
 
 | Variable | Value | Notes |
 |----------|-------|-------|
-| `GOOGLE_SCRIPT_URL` | `https://script.google.com/macros/s/AKfycbzuwt-0Vy9bho-clOKiXv3_5vWlLGV41ojCAhiR22x93cVoQZVUX3NIWOz5ngEg9NSM/exec` | Server-side only |
-| `API_SECRET_KEY` | Your secret key | Must match Apps Script property |
-| `VITE_BLACKBIRD_CAFE_URL` | `https://myblackbirdcafe.com/` | Optional, has default |
+| `GOOGLE_SCRIPT_URL` | `https://script.google.com/macros/s/AKfycbzuwt-0Vy9bho-clOKiXv3_5vWlLGV41ojCAhiR22x93cVoQZVUX3NIWOz5ngEg9NSM/exec` | Apps Script URL |
+| `BEANWARS_SIGNING_SECRET` | Random 32+ char string | HMAC signing key |
+
+#### Apps Script Properties (set in Apps Script editor)
+
+Go to **Project Settings → Script Properties** and add:
+
+| Property | Value | Notes |
+|----------|-------|-------|
+| `SIGNING_SECRET` | Same as `BEANWARS_SIGNING_SECRET` | Must match! |
+| `EMAIL_HASH_PEPPER` | Different random 32+ char string | For email hashing |
+
+#### Vite Environment Variables (Optional, client-side)
+
+| Variable | Value | Notes |
+|----------|-------|-------|
+| `VITE_BLACKBIRD_CAFE_URL` | `https://myblackbirdcafe.com/` | Has default |
+| `VITE_GOOGLE_SCRIPT_READ_URL` | Apps Script URL | Has default |
 
 **After adding env vars:** Redeploy for changes to take effect.
-
-**Defaults:** The app includes fallback URLs, so it works even without env vars configured.
 
 ### Google Sheets Leaderboard Setup
 
 1. Create a new Google Sheet
 2. Go to Extensions > Apps Script
 3. Paste the code from `google-apps-script/Code.gs`
-4. Add `API_SECRET_KEY` to Script Properties (Project Settings → Script Properties)
+4. Add Script Properties (see above)
 5. Click "Deploy" > "New deployment"
 6. Select type: "Web app", Execute as: "Me", Who has access: "Anyone"
-7. Copy the Web app URL for your Vercel environment
+7. Copy the Web app URL for Vercel environment variables
 
 ### Game Balance
 

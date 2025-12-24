@@ -22,7 +22,7 @@ npm install
 
 # Set up environment variables
 cp .env.example .env
-# Edit .env with your Supabase credentials
+# Edit .env with your Google Apps Script URL (see Configuration section)
 
 # Start development server
 npm run dev
@@ -58,7 +58,7 @@ bean-wars/
 │   │   └── leaderboard.js  # Score management
 │   ├── config/             # Configuration
 │   │   ├── constants.js    # Game constants
-│   │   └── supabase.js     # Database config
+│   │   └── googleSheets.js # Leaderboard config
 │   └── main.js             # App entry point
 ├── index.html              # Main HTML file
 ├── package.json            # Dependencies
@@ -107,15 +107,17 @@ Each character has a unique special ability:
 
 ## 🔧 Configuration
 
-### Supabase Setup
+### Google Sheets Leaderboard Setup
 
-1. Create a Supabase project at https://supabase.com
-2. Run the SQL from `DEPLOY.md` to create the leaderboard table
-3. Get your project URL and anon key
-4. Add to `.env`:
+1. Create a new Google Sheet
+2. Go to Extensions > Apps Script
+3. Paste the code from `google-apps-script/Code.gs`
+4. Click "Deploy" > "New deployment"
+5. Select type: "Web app", Execute as: "Me", Who has access: "Anyone"
+6. Copy the Web app URL
+7. Add to `.env`:
    ```
-   VITE_SUPABASE_URL=https://your-project.supabase.co
-   VITE_SUPABASE_ANON_KEY=your-anon-key-here
+   VITE_GOOGLE_SCRIPT_URL=https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec
    ```
 
 ### Game Balance
@@ -142,7 +144,7 @@ vercel --prod
 - **Game Engine:** Custom vanilla JavaScript
 - **Rendering:** HTML5 Canvas
 - **Build Tool:** Vite
-- **Database:** Supabase (PostgreSQL)
+- **Leaderboard:** Google Sheets + Apps Script
 - **Hosting:** Vercel
 - **Audio:** Web Audio API
 

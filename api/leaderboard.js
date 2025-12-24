@@ -43,6 +43,9 @@ function getClientIP(req) {
          'unknown';
 }
 
+// Default Apps Script URL (public endpoint, used as fallback)
+const DEFAULT_GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzuwt-0Vy9bho-clOKiXv3_5vWlLGV41ojCAhiR22x93cVoQZVUX3NIWOz5ngEg9NSM/exec';
+
 export default async function handler(req, res) {
   // CORS headers
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -54,11 +57,13 @@ export default async function handler(req, res) {
     return res.status(200).end();
   }
 
-  const GOOGLE_SCRIPT_URL = process.env.GOOGLE_SCRIPT_URL;
+  // Use env var if set, otherwise fall back to default
+  const GOOGLE_SCRIPT_URL = process.env.GOOGLE_SCRIPT_URL || DEFAULT_GOOGLE_SCRIPT_URL;
   const API_SECRET_KEY = process.env.API_SECRET_KEY;
 
   if (!GOOGLE_SCRIPT_URL) {
-    return res.status(500).json({ error: 'Server not configured' });
+    console.error('[Leaderboard API] GOOGLE_SCRIPT_URL is not configured and no default available');
+    return res.status(500).json({ error: 'Server not configured: missing GOOGLE_SCRIPT_URL' });
   }
 
   try {

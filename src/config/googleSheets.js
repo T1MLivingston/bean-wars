@@ -1,11 +1,10 @@
 // Google Sheets configuration for leaderboard
 // Requests go through Vercel serverless API for security
 
-// API endpoint - uses relative path in production, can override for dev
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
+import { API_BASE_URL, BLACKBIRD_CAFE_URL as CAFE_URL } from '../config.js';
 
-// Blackbird Cafe URL configuration
-export const BLACKBIRD_CAFE_URL = import.meta.env.VITE_BLACKBIRD_CAFE_URL || 'https://myblackbirdcafe.com/';
+// Re-export for backward compatibility
+export const BLACKBIRD_CAFE_URL = CAFE_URL;
 
 /**
  * Check if leaderboard API is available

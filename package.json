@@ -13,8 +13,5 @@
   "license": "MIT",
   "devDependencies": {
     "vite": "^5.0.0"
-  },
-  "dependencies": {
-    "@supabase/supabase-js": "^2.45.4"
   }
 }

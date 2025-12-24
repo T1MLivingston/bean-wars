@@ -4,60 +4,38 @@ This guide covers deploying Bean Wars to production and integrating it with mybl
 
 ## Prerequisites
 
-1. **Supabase Account** (for leaderboard functionality)
-   - Sign up at https://supabase.com
-   - Create a new project
-   - Get your project URL and anon key
+1. **Google Account** (for leaderboard functionality via Google Sheets)
 
 2. **Vercel Account** (for hosting)
    - Sign up at https://vercel.com
    - Link your GitHub account
 
-## Step 1: Configure Supabase
+## Step 1: Configure Google Sheets Leaderboard
 
-### Create Leaderboard Table
+### Create Google Sheet & Apps Script
 
-Run this SQL in your Supabase SQL Editor:
+1. Go to https://sheets.google.com and create a new spreadsheet
+2. Name it "Bean Wars Leaderboard" (or any name you prefer)
+3. Go to **Extensions** > **Apps Script**
+4. Delete any existing code in the editor
+5. Copy the entire contents of `google-apps-script/Code.gs` from this repo
+6. Paste it into the Apps Script editor
+7. Click the **Save** icon (or Ctrl+S)
+8. Click **Run** > **testSetup** to verify it works (authorize when prompted)
 
-```sql
-CREATE TABLE leaderboard (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  player_name TEXT NOT NULL,
-  player_email TEXT,
-  character_id TEXT NOT NULL,
-  character_name TEXT NOT NULL,
-  side TEXT NOT NULL,
-  score INTEGER NOT NULL,
-  level_reached INTEGER NOT NULL,
-  run_time INTEGER NOT NULL,
-  specials_used INTEGER NOT NULL,
-  hearts_remaining INTEGER NOT NULL,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
+### Deploy as Web App
 
--- Create index for faster queries
-CREATE INDEX idx_leaderboard_score ON leaderboard(score DESC);
-CREATE INDEX idx_leaderboard_side ON leaderboard(side);
+1. In Apps Script, click **Deploy** > **New deployment**
+2. Click the gear icon next to "Select type" and choose **Web app**
+3. Configure:
+   - **Description:** Bean Wars Leaderboard API
+   - **Execute as:** Me
+   - **Who has access:** Anyone
+4. Click **Deploy**
+5. **Authorize** the app when prompted (click through the "unsafe" warning - it's your own script)
+6. **Copy the Web app URL** - you'll need this for your `.env` file
 
--- Enable Row Level Security
-ALTER TABLE leaderboard ENABLE ROW LEVEL SECURITY;
-
--- Policy: Anyone can read leaderboard
-CREATE POLICY "Leaderboard is publicly readable"
-  ON leaderboard FOR SELECT
-  USING (true);
-
--- Policy: Anyone can insert scores
-CREATE POLICY "Anyone can insert scores"
-  ON leaderboard FOR INSERT
-  WITH CHECK (true);
-```
-
-### Get Your Credentials
-
-1. Go to Project Settings → API
-2. Copy your **Project URL**
-3. Copy your **anon/public key**
+The URL will look like: `https://script.google.com/macros/s/AKfyc.../exec`
 
 ## Step 2: Deploy to Vercel
 
@@ -80,11 +58,11 @@ vercel
 # - Override settings? No
 
 # Add environment variables
-vercel env add VITE_SUPABASE_URL
-# Paste your Supabase URL
+vercel env add VITE_GOOGLE_SCRIPT_URL
+# Paste your Google Apps Script Web app URL
 
-vercel env add VITE_SUPABASE_ANON_KEY
-# Paste your Supabase anon key
+vercel env add VITE_BLACKBIRD_CAFE_URL
+# Paste your cafe website URL (optional)
 
 # Deploy to production
 vercel --prod
@@ -99,8 +77,8 @@ vercel --prod
    - **Build Command:** `npm run build`
    - **Output Directory:** `dist`
    - **Environment Variables:**
-     - `VITE_SUPABASE_URL` = your-project-url
-     - `VITE_SUPABASE_ANON_KEY` = your-anon-key
+     - `VITE_GOOGLE_SCRIPT_URL` = your-apps-script-url
+     - `VITE_BLACKBIRD_CAFE_URL` = your-cafe-url (optional)
 4. Click **Deploy**
 
 ## Step 3: Custom Domain Setup
@@ -194,56 +172,66 @@ Create a page at myblackbirdcafe.com/play-bean-wars that redirects:
 6. ✅ Mobile/touch controls work
 7. ✅ Custom domain resolves correctly
 
-## Monitoring & Analytics
+## Managing the Leaderboard
 
-### Vercel Analytics
+### Viewing Scores
 
-Add Vercel Analytics to track usage:
+Open your Google Sheet to see all submitted scores in real-time.
 
-```bash
-npm install @vercel/analytics
-```
+### Editing/Deleting Scores
 
-In `src/main.js`:
-```javascript
-import { inject } from '@vercel/analytics';
-inject();
-```
+You can edit or delete rows directly in the Google Sheet. Changes are immediate.
 
-### Supabase Monitoring
+### Exporting Data
 
-Check leaderboard usage in Supabase Dashboard → Database → leaderboard
+Use Google Sheets export features (File > Download) to get CSV, Excel, or PDF exports.
 
 ## Troubleshooting
 
 ### Game won't load
 - Check browser console for errors
-- Verify all environment variables are set
+- Verify environment variables are set in Vercel
 - Check Vercel build logs
 
-### Leaderboard not working
-- Verify Supabase URL and key are correct
-- Check RLS policies in Supabase
-- Test API connection in browser console
+### Leaderboard not saving scores
+- Verify your Apps Script is deployed as a web app
+- Check that "Who has access" is set to "Anyone"
+- Test the URL directly in browser (should return JSON)
+- Check Apps Script execution logs (View > Executions in Apps Script)
+
+### Leaderboard not loading scores
+- Verify the VITE_GOOGLE_SCRIPT_URL is correct
+- Check browser console for CORS errors
+- Ensure the Apps Script deployment is active
 
 ### Performance issues
 - Check Vercel function logs
 - Verify CDN is serving static assets
 - Test on different devices/browsers
 
+## Updating the Apps Script
+
+If you need to update the leaderboard code:
+
+1. Edit the code in Apps Script
+2. Click **Deploy** > **Manage deployments**
+3. Click the pencil icon next to your deployment
+4. Change **Version** to "New version"
+5. Click **Deploy**
+
+Your URL stays the same, but it now runs the updated code.
+
 ## Cost Estimate
 
 - **Vercel:** Free tier (plenty for this game)
-- **Supabase:** Free tier (500MB database, 50k monthly active users)
-- **Total:** $0/month for moderate traffic
-
-Both platforms have generous free tiers that should cover initial usage.
+- **Google Sheets:** Free (part of Google account)
+- **Total:** $0/month
 
 ## Support
 
 For issues:
 1. Check Vercel deployment logs
-2. Check Supabase database logs
+2. Check Apps Script execution logs
 3. Test locally with `npm run dev`
 4. Review browser console errors
 

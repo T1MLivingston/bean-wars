@@ -1,4 +1,4 @@
-import { saveScore, getLeaderboard } from '../config/supabase.js';
+import { saveScore, getLeaderboard } from '../config/googleSheets.js';
 
 // Local storage key for offline leaderboard
 const STORAGE_KEY = 'beanwars_leaderboard';

@@ -1,90 +1,102 @@
 # Bean Wars - Deployment Guide
 
-This guide covers deploying Bean Wars to production and integrating it with myblackbirdcafe.com.
+This guide covers deploying Bean Wars to production with **secure email collection**.
+
+## Security Overview
+
+This setup protects user emails with multiple layers:
+
+1. **Emails are SHA-256 hashed** before storage (can't be reversed)
+2. **Emails are NEVER returned** in API responses
+3. **Secret API key** required for score submissions (stored server-side only)
+4. **Rate limiting** prevents spam (10 requests/minute per IP)
+5. **Input validation** blocks malicious data
 
 ## Prerequisites
 
-1. **Supabase Account** (for leaderboard functionality)
-   - Sign up at https://supabase.com
-   - Create a new project
-   - Get your project URL and anon key
-
-2. **Vercel Account** (for hosting)
+1. **Google Account** (for Google Sheets + Apps Script)
+2. **Vercel Account** (for hosting + serverless API)
    - Sign up at https://vercel.com
    - Link your GitHub account
 
-## Step 1: Configure Supabase
+---
 
-### Create Leaderboard Table
+## Step 1: Set Up Google Apps Script
 
-Run this SQL in your Supabase SQL Editor:
+### Create the Google Sheet
 
-```sql
-CREATE TABLE leaderboard (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  player_name TEXT NOT NULL,
-  player_email TEXT,
-  character_id TEXT NOT NULL,
-  character_name TEXT NOT NULL,
-  side TEXT NOT NULL,
-  score INTEGER NOT NULL,
-  level_reached INTEGER NOT NULL,
-  run_time INTEGER NOT NULL,
-  specials_used INTEGER NOT NULL,
-  hearts_remaining INTEGER NOT NULL,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
+1. Go to https://sheets.google.com
+2. Create a new spreadsheet
+3. Name it "Bean Wars Leaderboard"
 
--- Create index for faster queries
-CREATE INDEX idx_leaderboard_score ON leaderboard(score DESC);
-CREATE INDEX idx_leaderboard_side ON leaderboard(side);
+### Add the Apps Script Code
 
--- Enable Row Level Security
-ALTER TABLE leaderboard ENABLE ROW LEVEL SECURITY;
+1. Go to **Extensions > Apps Script**
+2. Delete any existing code
+3. Copy/paste the code from `google-apps-script/Code.gs`
+4. Click **Save**
 
--- Policy: Anyone can read leaderboard
-CREATE POLICY "Leaderboard is publicly readable"
-  ON leaderboard FOR SELECT
-  USING (true);
+### Configure the Secret Key
 
--- Policy: Anyone can insert scores
-CREATE POLICY "Anyone can insert scores"
-  ON leaderboard FOR INSERT
-  WITH CHECK (true);
-```
+**This is critical for security!**
 
-### Get Your Credentials
+1. In Apps Script, click the **gear icon** (Project Settings)
+2. Scroll down to **Script Properties**
+3. Click **Add script property**
+4. Set:
+   - **Property:** `API_SECRET_KEY`
+   - **Value:** Generate a random string (use https://randomkeygen.com/ - pick a 256-bit key)
+5. Click **Save**
 
-1. Go to Project Settings → API
-2. Copy your **Project URL**
-3. Copy your **anon/public key**
+**Save this key somewhere safe - you'll need it for Vercel!**
+
+### Deploy as Web App
+
+1. Click **Deploy > New deployment**
+2. Click the gear icon, select **Web app**
+3. Configure:
+   - **Description:** Bean Wars Leaderboard API
+   - **Execute as:** Me
+   - **Who has access:** Anyone
+4. Click **Deploy**
+5. Authorize when prompted
+6. **Copy the Web app URL** (you'll need this for Vercel)
+
+The URL looks like: `https://script.google.com/macros/s/AKfyc.../exec`
+
+### Verify Setup
+
+1. In Apps Script, click **Run > testSetup**
+2. Check the Execution log - it should say:
+   - "Sheet created/found: Leaderboard"
+   - "Secret key configured: YES"
+
+---
 
 ## Step 2: Deploy to Vercel
 
-### Option A: Using Vercel CLI (Recommended)
+### Option A: Using Vercel CLI
 
 ```bash
 # Install Vercel CLI
 npm install -g vercel
 
-# Login to Vercel
+# Login
 vercel login
 
-# Deploy (from project root)
+# Deploy
 vercel
 
-# Follow prompts:
-# - Link to existing project? No
-# - Project name: bean-wars
-# - Directory: ./
-# - Override settings? No
+# Add environment variables (SERVER-SIDE - these are secret!)
+vercel env add GOOGLE_SCRIPT_URL production
+# Paste your Google Apps Script URL
 
-# Add environment variables
-vercel env add VITE_SUPABASE_URL
-# Paste your Supabase URL
+vercel env add API_SECRET_KEY production
+# Paste the SAME secret key you added to Apps Script
 
-vercel env add VITE_SUPABASE_ANON_KEY
-# Paste your Supabase anon key
+# Add client-side variable (optional)
+vercel env add VITE_BLACKBIRD_CAFE_URL production
+# Paste your cafe URL
 
 # Deploy to production
 vercel --prod
@@ -98,155 +110,121 @@ vercel --prod
    - **Framework Preset:** Vite
    - **Build Command:** `npm run build`
    - **Output Directory:** `dist`
-   - **Environment Variables:**
-     - `VITE_SUPABASE_URL` = your-project-url
-     - `VITE_SUPABASE_ANON_KEY` = your-anon-key
-4. Click **Deploy**
+4. Add **Environment Variables**:
 
-## Step 3: Custom Domain Setup
+   | Name | Value | Note |
+   |------|-------|------|
+   | `GOOGLE_SCRIPT_URL` | `https://script.google.com/...` | Your Apps Script URL |
+   | `API_SECRET_KEY` | `your-secret-key` | **Same key as in Apps Script!** |
+   | `VITE_BLACKBIRD_CAFE_URL` | `https://myblackbirdcafe.com/` | Optional |
 
-### Option A: Subdomain (Recommended)
-
-Set up `game.myblackbirdcafe.com`:
-
-1. In Vercel project settings → Domains
-2. Add domain: `game.myblackbirdcafe.com`
-3. Vercel will provide DNS records
-4. In your DNS provider (where myblackbirdcafe.com is hosted):
-   - Add CNAME record: `game` → `cname.vercel-dns.com`
-5. Wait for DNS propagation (5-30 minutes)
-
-### Option B: Path-based (myblackbirdcafe.com/game)
-
-This requires configuration on your main site:
-
-**If using Nginx:**
-```nginx
-location /game {
-    proxy_pass https://your-vercel-url.vercel.app;
-    proxy_set_header Host $host;
-    proxy_set_header X-Real-IP $remote_addr;
-}
-```
-
-**If using Apache:**
-```apache
-<Location /game>
-    ProxyPass https://your-vercel-url.vercel.app
-    ProxyPassReverse https://your-vercel-url.vercel.app
-</Location>
-```
-
-## Step 4: Integration with myblackbirdcafe.com
-
-### Option 1: Direct Link (Simplest)
-
-Add a button/link on your main site:
-
-```html
-<a href="https://game.myblackbirdcafe.com"
-   class="play-button">
-  Play Bean Wars
-</a>
-```
-
-### Option 2: Iframe Embed
-
-Embed the game directly on a page:
-
-```html
-<div class="game-container">
-  <iframe
-    src="https://game.myblackbirdcafe.com"
-    width="100%"
-    height="900px"
-    frameborder="0"
-    allow="autoplay"
-    style="max-width: 400px; margin: 0 auto; display: block;">
-  </iframe>
-</div>
-```
-
-### Option 3: Full Page Redirect
-
-Create a page at myblackbirdcafe.com/play-bean-wars that redirects:
-
-```html
-<!DOCTYPE html>
-<html>
-<head>
-  <meta http-equiv="refresh" content="0;url=https://game.myblackbirdcafe.com">
-  <title>Bean Wars</title>
-</head>
-<body>
-  <p>Loading Bean Wars...</p>
-</body>
-</html>
-```
-
-## Step 5: Test Everything
-
-1. ✅ Game loads and renders correctly
-2. ✅ Character selection works
-3. ✅ Gameplay is smooth (60 FPS)
-4. ✅ Leaderboard saves and loads scores
-5. ✅ Audio works
-6. ✅ Mobile/touch controls work
-7. ✅ Custom domain resolves correctly
-
-## Monitoring & Analytics
-
-### Vercel Analytics
-
-Add Vercel Analytics to track usage:
-
-```bash
-npm install @vercel/analytics
-```
-
-In `src/main.js`:
-```javascript
-import { inject } from '@vercel/analytics';
-inject();
-```
-
-### Supabase Monitoring
-
-Check leaderboard usage in Supabase Dashboard → Database → leaderboard
-
-## Troubleshooting
-
-### Game won't load
-- Check browser console for errors
-- Verify all environment variables are set
-- Check Vercel build logs
-
-### Leaderboard not working
-- Verify Supabase URL and key are correct
-- Check RLS policies in Supabase
-- Test API connection in browser console
-
-### Performance issues
-- Check Vercel function logs
-- Verify CDN is serving static assets
-- Test on different devices/browsers
-
-## Cost Estimate
-
-- **Vercel:** Free tier (plenty for this game)
-- **Supabase:** Free tier (500MB database, 50k monthly active users)
-- **Total:** $0/month for moderate traffic
-
-Both platforms have generous free tiers that should cover initial usage.
-
-## Support
-
-For issues:
-1. Check Vercel deployment logs
-2. Check Supabase database logs
-3. Test locally with `npm run dev`
-4. Review browser console errors
+5. Click **Deploy**
 
 ---
 
-**Ready to deploy?** Run `npm install && npm run build` to test the build locally first!
+## Step 3: Custom Domain Setup (Optional)
+
+Set up `game.myblackbirdcafe.com`:
+
+1. In Vercel: Project Settings > Domains
+2. Add: `game.myblackbirdcafe.com`
+3. In your DNS provider, add CNAME: `game` → `cname.vercel-dns.com`
+
+---
+
+## Step 4: Test the Leaderboard
+
+1. Open your deployed game
+2. Play and submit a score with an email
+3. Check your Google Sheet:
+   - You should see a new row
+   - The `EmailHash` column should contain a 64-character hex string (NOT the actual email)
+4. Try fetching the leaderboard API directly:
+   ```
+   https://your-app.vercel.app/api/leaderboard
+   ```
+   - You should see scores but NO email data
+
+---
+
+## Security Checklist
+
+Before going live, verify:
+
+- [ ] Apps Script has `API_SECRET_KEY` in Script Properties
+- [ ] Vercel has `API_SECRET_KEY` environment variable (matches Apps Script)
+- [ ] Vercel has `GOOGLE_SCRIPT_URL` environment variable
+- [ ] GET `/api/leaderboard` returns scores WITHOUT any email data
+- [ ] Google Sheet shows `EmailHash` column (not plain emails)
+- [ ] Rate limiting works (try submitting 11+ scores quickly - should get "Too many requests")
+
+---
+
+## How Email Security Works
+
+### What gets stored in Google Sheets:
+```
+EmailHash: 5d41402abc4b2a76b9719d911017c592...  (SHA-256 hash)
+```
+
+### What NEVER gets stored or returned:
+```
+Email: user@example.com  (never stored in plain text, never returned in API)
+```
+
+### Why this is safe:
+- SHA-256 hashes are one-way (can't be reversed to get the email)
+- Even if someone accesses your sheet, they only see hashes
+- You can still verify if an email was used (hash it and compare)
+- The API never exposes email data in any response
+
+---
+
+## Managing the Leaderboard
+
+### View Scores
+Open your Google Sheet to see all entries with hashed emails.
+
+### Verify an Email
+To check if a specific email submitted a score:
+1. Go to https://emn178.github.io/online-tools/sha256.html
+2. Enter the email (lowercase, trimmed): `user@example.com`
+3. Compare the hash with your EmailHash column
+
+### Delete Spam
+Simply delete rows in the Google Sheet.
+
+### Export for Prizes
+If running a prize drawing, you'll need to contact winners through the game or create a separate form for winner verification.
+
+---
+
+## Troubleshooting
+
+### "Unauthorized" error on score submit
+- Verify `API_SECRET_KEY` matches in both Apps Script AND Vercel
+- Redeploy Vercel after adding env vars
+
+### Leaderboard empty
+- Check Apps Script deployment is active
+- Verify `GOOGLE_SCRIPT_URL` is correct in Vercel
+
+### "Too many requests" error
+- Rate limit is 10 submissions/minute per IP
+- This is intentional to prevent spam
+
+### Scores not appearing
+- Check Google Sheet for the new row
+- Look at Apps Script execution logs (View > Executions)
+
+---
+
+## Cost
+
+- **Vercel:** Free tier
+- **Google Sheets:** Free
+- **Total:** $0/month
+
+---
+
+**Your users' emails are now protected!**

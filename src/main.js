@@ -135,9 +135,9 @@
  * │   → Filtering by side (Cloaks/Migos/All)                               │
  * │   → Top 100 scores display                                             │
  * │                                                                         │
- * │ • src/config/supabase.js                                               │
- * │   → Supabase client initialization                                     │
- * │   → Database connection configuration                                  │
+ * │ • src/config/googleSheets.js                                           │
+ * │   → Google Sheets API integration                                      │
+ * │   → Leaderboard cloud sync configuration                               │
  * │                                                                         │
  * │ • src/game/Powerup.js                                                  │
  * │   → Powerup entity class (Bean, Heart)                                 │
@@ -225,7 +225,7 @@ import { InputManager } from './utils/input.js';
 import { audioManager } from './utils/audio.js';
 import { leaderboardManager } from './utils/leaderboard.js';
 import { CHARACTERS, GAME_STATES, BEAN_POINTS } from './config/constants.js';
-import { BLACKBIRD_CAFE_URL } from './config/supabase.js';
+import { BLACKBIRD_CAFE_URL } from './config/googleSheets.js';
 
 class BeanWarsApp {
   constructor() {

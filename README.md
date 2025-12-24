@@ -107,18 +107,36 @@ Each character has a unique special ability:
 
 ## 🔧 Configuration
 
+### Environment Variables (Vercel Deploy)
+
+The app includes safe defaults, so it works out of the box. For custom deployments:
+
+**Important:**
+- Do NOT commit a real `.env` file (it's in `.gitignore`)
+- Vite exposes `VITE_*` vars to the browser - don't store secrets there
+- Server-side vars (no `VITE_` prefix) are only available in Vercel serverless functions
+
+**In Vercel Project Settings → Environment Variables, set:**
+
+| Variable | Value | Notes |
+|----------|-------|-------|
+| `GOOGLE_SCRIPT_URL` | `https://script.google.com/macros/s/AKfycbzuwt-0Vy9bho-clOKiXv3_5vWlLGV41ojCAhiR22x93cVoQZVUX3NIWOz5ngEg9NSM/exec` | Server-side only |
+| `API_SECRET_KEY` | Your secret key | Must match Apps Script property |
+| `VITE_BLACKBIRD_CAFE_URL` | `https://myblackbirdcafe.com/` | Optional, has default |
+
+**After adding env vars:** Redeploy for changes to take effect.
+
+**Defaults:** The app includes fallback URLs, so it works even without env vars configured.
+
 ### Google Sheets Leaderboard Setup
 
 1. Create a new Google Sheet
 2. Go to Extensions > Apps Script
 3. Paste the code from `google-apps-script/Code.gs`
-4. Click "Deploy" > "New deployment"
-5. Select type: "Web app", Execute as: "Me", Who has access: "Anyone"
-6. Copy the Web app URL
-7. Add to `.env`:
-   ```
-   VITE_GOOGLE_SCRIPT_URL=https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec
-   ```
+4. Add `API_SECRET_KEY` to Script Properties (Project Settings → Script Properties)
+5. Click "Deploy" > "New deployment"
+6. Select type: "Web app", Execute as: "Me", Who has access: "Anyone"
+7. Copy the Web app URL for your Vercel environment
 
 ### Game Balance
 

@@ -513,9 +513,11 @@ class BeanWarsApp {
   selectSide(side) {
     this.selectedSide = side;
 
-    // Read name from home screen when transitioning to character select
+    // Read name and email from home screen when transitioning to character select
     const homeNameInput = document.getElementById('home-player-name-input');
+    const homeEmailInput = document.getElementById('home-player-email-input');
     if (homeNameInput) this.playerName = homeNameInput.value;
+    if (homeEmailInput) this.playerEmail = homeEmailInput.value.trim();
 
     this.showScreen('characters');
     this.renderCharacterSelect();
@@ -668,12 +670,13 @@ class BeanWarsApp {
       return;
     }
 
-    // Get player name from home screen (already captured in selectSide, but re-read to be safe)
+    // Get player name and email from home screen (already captured in selectSide, but re-read to be safe)
     const homeNameInput = document.getElementById('home-player-name-input');
+    const homeEmailInput = document.getElementById('home-player-email-input');
     if (homeNameInput) this.playerName = homeNameInput.value;
-
-    // Email will be collected at the end (game over/victory screens)
-    this.playerEmail = '';
+    if (homeEmailInput && homeEmailInput.value.trim()) {
+      this.playerEmail = homeEmailInput.value.trim();
+    }
 
     // Reset beans collected
     this.beansCollected = 0;
@@ -1033,14 +1036,20 @@ class BeanWarsApp {
     // Store which screen we're coming from
     this.recordScoreScreen = screen;
 
-    // Get email from inline input field on game over or victory screen
-    const emailInputId = screen === 'gameover' ? 'gameover-email-input' : 'victory-email-input';
-    const emailInput = document.getElementById(emailInputId);
-    const email = emailInput?.value.trim() || '';
+    // Use email from home screen (already stored in this.playerEmail)
+    // Fall back to checking the inline input on game over/victory screens
+    let email = this.playerEmail || '';
+
+    if (!email) {
+      // Check inline input as fallback
+      const emailInputId = screen === 'gameover' ? 'gameover-email-input' : 'victory-email-input';
+      const emailInput = document.getElementById(emailInputId);
+      email = emailInput?.value.trim() || '';
+    }
 
     // Email is REQUIRED to record score
     if (!email) {
-      alert('Please enter your email address to record your score to the leaderboard.');
+      alert('Please enter your email on the main menu to record your score to the leaderboard.');
       return;
     }
 
@@ -1050,7 +1059,7 @@ class BeanWarsApp {
       return;
     }
 
-    // Submit score directly with the inline email
+    // Submit score with the email
     await this.submitScore(email);
   }
 

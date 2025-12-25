@@ -46,38 +46,53 @@ export class LeaderboardManager {
   }
 
   async saveScore(scoreData) {
-    // Save locally first
+    // Save locally first (always succeeds)
     this.saveLocalScore(scoreData);
+    console.log('[Leaderboard] Score saved to localStorage');
 
-    // Try to save to Supabase
-    const result = await saveScore(scoreData);
-    return result;
+    // Try to save to cloud (Google Apps Script via Vercel proxy)
+    try {
+      console.log('[Leaderboard] Submitting score to cloud...');
+      const result = await saveScore(scoreData);
+
+      if (result.success) {
+        console.log('[Leaderboard] Score submitted to cloud successfully!');
+      } else {
+        console.error('[Leaderboard] Cloud submission failed:', result.error?.message || 'Unknown error');
+      }
+
+      return result;
+    } catch (error) {
+      console.error('[Leaderboard] Error saving to cloud:', error);
+      return { success: false, error };
+    }
   }
 
   async getScores(side = 'all') {
-    // Always try to fetch from Supabase first for global leaderboard
+    // Always try to fetch from Google Apps Script first for global leaderboard
     try {
+      console.log('[Leaderboard] Fetching scores from cloud...');
       const result = await getLeaderboard(side);
 
       if (result.success && result.data && result.data.length > 0) {
-        console.log('Loaded global leaderboard from Supabase:', result.data.length, 'scores');
+        console.log('[Leaderboard] Loaded global leaderboard:', result.data.length, 'scores');
         return result.data;
       }
 
-      // If Supabase returned empty (not an error), show empty state
+      // If cloud returned empty (not an error), show empty state
       if (result.success) {
-        console.log('Supabase connected but no scores yet');
+        console.log('[Leaderboard] Cloud connected but no scores yet - showing empty state');
         return [];
       }
 
-      // Only fall back to localStorage if Supabase failed (network error, etc.)
-      console.warn('Supabase failed, falling back to localStorage:', result.error);
+      // Only fall back to localStorage if cloud failed (network error, etc.)
+      console.warn('[Leaderboard] Cloud fetch failed:', result.error?.message || 'Unknown error');
     } catch (error) {
-      console.error('Error fetching from Supabase:', error);
+      console.error('[Leaderboard] Error fetching from cloud:', error);
     }
 
     // Fallback to local scores only on error
-    console.log('Using localStorage fallback');
+    console.log('[Leaderboard] Using localStorage fallback');
     if (side === 'all') {
       return this.localScores;
     }

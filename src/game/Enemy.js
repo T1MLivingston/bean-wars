@@ -521,6 +521,11 @@ export class Boss extends Enemy {
       this.fireRate *= 5;
     }
 
+    // Level 5 dual bosses fire slower overall (both shield and aggressive)
+    if (this.level === 5 && !this.isShieldBoss) {
+      this.fireRate *= 1.8; // Aggressive boss fires 80% slower on level 5
+    }
+
     // Load boss sprite if character provided
     if (this.bossCharacter && this.bossCharacter.sprite) {
       this.spriteImage = new Image();
@@ -823,8 +828,22 @@ export class Boss extends Enemy {
 
     let bullets;
 
+    // Beeple dogs fire single projectiles only (much easier than main Beeple)
+    if (this.isDog) {
+      bullets = [{
+        x: this.x,
+        y: this.y + this.height / 2,
+        vx: 0,
+        vy: bulletSpeed,
+        damage: 1,
+        friendly: false,
+        isBossProjectile: true,
+        sprite: this.getRandomProjectile(),
+        color: '#b966ff' // Purple like Beeple
+      }];
+    }
     // Beeple uses special firework spiral pattern (full-size Beeple only)
-    if (this.isBeeple && !this.isMini) {
+    else if (this.isBeeple && !this.isMini) {
       bullets = this.fireFireworkSpiral(bulletSpeed);
     } else {
       // Specific boss attack patterns with clear identity

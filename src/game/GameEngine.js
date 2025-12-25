@@ -413,6 +413,34 @@ export class GameEngine {
     }
   }
 
+  showLevelClearedOverlay(completedLevel, nextLevel) {
+    const overlay = document.getElementById('level-complete-overlay');
+    const titleEl = document.getElementById('level-complete-title');
+    const subtitleEl = document.getElementById('level-complete-subtitle');
+    const emojiEl = document.getElementById('level-complete-emoji');
+    const countdownEl = document.getElementById('level-complete-countdown');
+
+    if (!overlay) return;
+
+    // Update text for level cleared transition
+    if (titleEl) titleEl.textContent = 'LEVEL CLEARED!';
+    if (subtitleEl) subtitleEl.textContent = `Get ready for Level ${nextLevel}`;
+    if (emojiEl) emojiEl.textContent = '✨';
+    if (countdownEl) countdownEl.textContent = '';
+
+    // Show overlay with blur effect on canvas
+    overlay.style.display = 'block';
+    overlay.style.backdropFilter = 'blur(8px)';
+    overlay.style.webkitBackdropFilter = 'blur(8px)';
+  }
+
+  hideLevelClearedOverlay() {
+    const overlay = document.getElementById('level-complete-overlay');
+    if (overlay) {
+      overlay.style.display = 'none';
+    }
+  }
+
   showLevelCompleteOverlay(stats = null) {
     const overlay = document.getElementById('level-complete-overlay');
     const countdownEl = document.getElementById('level-complete-countdown');
@@ -850,8 +878,10 @@ export class GameEngine {
             return;
           }
         } else {
-          // Simple, clean level transition
+          // Simple, clean level transition with "Level Cleared" overlay
           console.log(`[Level Complete] Level ${this.level} complete! Starting level ${this.level + 1}...`);
+
+          const completedLevel = this.level;
 
           // Cleanup current level
           this.teardownLevel();
@@ -871,17 +901,20 @@ export class GameEngine {
           this.player.x = CANVAS_WIDTH / 2;
           this.player.y = CANVAS_HEIGHT - 60;
 
-          // Simple transition: brief pause, then show banner and start next level
+          // Show "Level Cleared" transition overlay
           this.state = 'level_transitioning';
+          this.showLevelClearedOverlay(completedLevel, this.level);
+          audioManager.levelComplete();
 
+          // After transition, start next level
           setTimeout(() => {
+            this.hideLevelClearedOverlay();
             this.state = 'countdown';
-            this.countdownStart = this.currentTime;
+            this.countdownStart = Date.now();
             this.showLevelBanner(`Level ${this.level}`);
             this.playLevelMusic();
-            audioManager.levelComplete();
             this.spawnWave();
-          }, 800); // Brief 0.8s pause for clean transition
+          }, 1800); // 1.8s for transition animation
 
           return;
         }
@@ -1176,16 +1209,8 @@ export class GameEngine {
       }
     }
 
-    // Show special hint
-    const hint = document.getElementById('special-hint');
-    if (hint) {
-      if (this.player.specialCharge >= 100 && !this.player.specialActive) {
-        hint.textContent = 'Special ready! Press E or double-tap joystick';
-        hint.classList.add('show');
-      } else {
-        hint.classList.remove('show');
-      }
-    }
+    // Special hint removed - players should just know when special is ready
+    // The "Ready" status text and meter provide sufficient feedback
   }
 
   gameOver() {

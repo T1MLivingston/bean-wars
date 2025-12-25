@@ -42,7 +42,13 @@ class AudioManager {
     const unlock = () => {
       if (this.audioUnlocked) return;
       this.audioUnlocked = true;
-      if (this.currentMusic) {
+
+      // Resume audio context
+      if (this.context && this.context.state === 'suspended') {
+        this.context.resume().catch(() => {});
+      }
+
+      if (this.currentMusic && !this.muted) {
         this.currentMusic.play().catch(() => {});
       }
       window.removeEventListener('pointerdown', unlock);
@@ -50,13 +56,26 @@ class AudioManager {
     };
     window.addEventListener('pointerdown', unlock);
     window.addEventListener('keydown', unlock);
+
+    // Mobile: keep trying to resume music on touch interactions during gameplay
+    const keepMusicAlive = () => {
+      if (this.currentMusic && this.currentMusic.paused && !this.muted && this.audioUnlocked) {
+        if (this.context && this.context.state === 'suspended') {
+          this.context.resume().catch(() => {});
+        }
+        this.currentMusic.play().catch(() => {});
+      }
+    };
+    // Listen for ongoing touch events to keep music playing on mobile
+    window.addEventListener('touchstart', keepMusicAlive, { passive: true });
+    window.addEventListener('touchend', keepMusicAlive, { passive: true });
   }
 
   playMusic(trackName) {
     const nextTrack = this.music[trackName];
     if (!nextTrack) return;
 
-    // If switching tracks, stop current music
+    // If switching tracks, stop current music completely
     if (this.currentMusic && this.currentMusic !== nextTrack) {
       this.currentMusic.pause();
       this.currentMusic.currentTime = 0;
@@ -70,16 +89,33 @@ class AudioManager {
     // Ensure loop is enabled
     this.currentMusic.loop = true;
 
+    // Reset to beginning if track was stopped
+    if (this.currentMusic.currentTime > 0 && this.currentMusic.paused) {
+      this.currentMusic.currentTime = 0;
+    }
+
     // Resume audio context if suspended (mobile browser requirement)
     if (this.context && this.context.state === 'suspended') {
       this.context.resume().catch(() => {});
     }
 
-    // Play or resume the track
-    if (this.currentMusic.paused) {
+    // Play or resume the track (with retry for mobile)
+    const playWithRetry = () => {
       this.currentMusic.play().catch(err => {
-        console.warn('Music playback failed:', err);
+        console.warn('Music playback failed, will retry on interaction:', err);
+        // On mobile, we may need user interaction - setupAudioUnlock will handle it
       });
+    };
+
+    if (this.currentMusic.paused) {
+      playWithRetry();
+
+      // Mobile fallback: retry after a short delay
+      setTimeout(() => {
+        if (this.currentMusic && this.currentMusic.paused && !this.muted) {
+          playWithRetry();
+        }
+      }, 100);
     }
   }
 

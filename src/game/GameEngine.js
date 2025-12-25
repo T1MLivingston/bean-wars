@@ -15,7 +15,8 @@ import {
   ENEMY_ROWS,
   ENEMY_COLS,
   SPECIAL_DURATION,
-  CHARACTERS
+  CHARACTERS,
+  ENEMY_TYPES
 } from '../config/constants.js';
 
 // Get explosion color based on character/enemy type
@@ -424,14 +425,53 @@ export class GameEngine {
 
     // Update text for level cleared transition
     if (titleEl) titleEl.textContent = 'LEVEL CLEARED!';
-    if (subtitleEl) subtitleEl.textContent = `Get ready for Level ${nextLevel}`;
-    if (emojiEl) emojiEl.textContent = '✨';
-    if (countdownEl) countdownEl.textContent = '';
+
+    // Get enemy sprite from the completed level
+    const levelConfig = LEVELS[completedLevel - 1];
+    const enemySprites = this.getLevelEnemySprites(levelConfig);
+    const randomSprite = enemySprites[Math.floor(Math.random() * enemySprites.length)];
+
+    // Replace emoji with enemy sprite image
+    if (emojiEl) {
+      emojiEl.innerHTML = `<img src="${randomSprite}" alt="Enemy" style="width:64px;height:64px;image-rendering:pixelated;border-radius:8px;">`;
+    }
+
+    // Add gameplay tip
+    const tips = [
+      'TIP: Press E or tap the Blackbird logo to use your Special!',
+      'TIP: Collect beans for bonus points!',
+      'TIP: Hearts restore your lives - don\'t miss them!',
+      'TIP: Dodge enemy bullets by moving side to side!',
+      'TIP: Your Special charges as you defeat enemies!',
+      'TIP: Boss enemies have health bars - keep shooting!'
+    ];
+    const randomTip = tips[Math.floor(Math.random() * tips.length)];
+
+    if (subtitleEl) subtitleEl.textContent = randomTip;
+    if (countdownEl) countdownEl.textContent = `Level ${nextLevel} starting...`;
 
     // Show overlay with blur effect on canvas
     overlay.style.display = 'block';
     overlay.style.backdropFilter = 'blur(8px)';
     overlay.style.webkitBackdropFilter = 'blur(8px)';
+  }
+
+  getLevelEnemySprites(levelConfig) {
+    // Get sprites from the level's enemy types
+    const sprites = [];
+    if (levelConfig && levelConfig.enemyTypes) {
+      for (const typeId of levelConfig.enemyTypes) {
+        const enemyType = ENEMY_TYPES[typeId.toUpperCase()];
+        if (enemyType && enemyType.sprite) {
+          sprites.push(enemyType.sprite);
+        }
+      }
+    }
+    // Fallback to basic egg if no sprites found
+    if (sprites.length === 0) {
+      sprites.push(ENEMY_TYPES.BASIC.sprite);
+    }
+    return sprites;
   }
 
   hideLevelClearedOverlay() {

@@ -116,13 +116,16 @@ export default async function handler(req, res) {
   const SIGNING_SECRET = process.env.BEANWARS_SIGNING_SECRET;
 
   if (!SIGNING_SECRET) {
-    console.error('[Leaderboard API] BEANWARS_SIGNING_SECRET not configured');
-    return res.status(500).json({ error: 'Server not configured: missing signing secret' });
+    console.error('[Leaderboard API] BEANWARS_SIGNING_SECRET not configured in Vercel environment');
+    return res.status(500).json({
+      error: 'Leaderboard not configured. Please add BEANWARS_SIGNING_SECRET to Vercel environment variables.',
+      details: 'The same value must be set as SIGNING_SECRET in the Google Apps Script properties.'
+    });
   }
 
   if (!GOOGLE_SCRIPT_URL) {
     console.error('[Leaderboard API] GOOGLE_SCRIPT_URL not configured');
-    return res.status(500).json({ error: 'Server not configured: missing script URL' });
+    return res.status(500).json({ error: 'Server not configured: missing Google Script URL' });
   }
 
   try {

@@ -1094,7 +1094,18 @@ class BeanWarsApp {
     };
 
     try {
-      await leaderboardManager.saveScore(scoreData);
+      const result = await leaderboardManager.saveScore(scoreData);
+
+      // Check if submission was successful
+      if (!result.success) {
+        console.error('Score submission failed:', result.error);
+        // Show error to user
+        const errorMsg = result.error?.message || 'Failed to save score. Please try again.';
+        alert(`Could not save score: ${errorMsg}`);
+        // Still show leaderboard so they can see their local score
+      } else {
+        console.log('Score submitted successfully!');
+      }
 
       // Hide modal
       const modal = document.getElementById('email-modal-overlay');
@@ -1103,11 +1114,8 @@ class BeanWarsApp {
       // Show leaderboard
       this.showLeaderboard();
     } catch (error) {
-      const errorDiv = document.getElementById('email-modal-error');
-      if (errorDiv) {
-        errorDiv.textContent = 'Error saving score. Please try again.';
-        errorDiv.style.display = 'block';
-      }
+      console.error('Error submitting score:', error);
+      alert('Error saving score. Please try again.');
     }
   }
 

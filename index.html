@@ -141,8 +141,8 @@
       text-align:left;
     }
     .logo-icon{
-      width:48px;
-      height:48px;
+      width:38px;
+      height:38px;
       border-radius:999px;
       background:#ffffff;
       border:1px solid var(--border);
@@ -191,6 +191,7 @@
       display:flex;
       align-items:center;
       justify-content:center;
+      margin-top:4px;
       gap:10px;
       margin:8px 0 2px;
       font-size:1.01rem; /* Reduced 20% total (15% + 5% additional) from 1.25rem */
@@ -202,8 +203,8 @@
       color:#ffffff;
     }
     .home-vs-circle{
-      width:36px; /* Reduced 10% from 40px */
-      height:36px;
+      width:30px; /* Reduced to fit with email input */
+      height:30px;
       border-radius:999px;
       border:2px solid var(--accent);
       display:flex;
@@ -384,13 +385,13 @@
     }
     .marquee-track{
       display:flex;
-      gap:28px;
+      gap:20px;
       will-change:transform;
       width:max-content;
     }
     .marquee img{
-      width:59px; /* Reduced by 10% to accommodate difficulty selector */
-      height:59px;
+      width:48px; /* Reduced to fit with email input */
+      height:48px;
       image-rendering:pixelated;
       border-radius:8px;
       border:1px solid #0d1330;
@@ -1857,16 +1858,23 @@
 
       <div class="section-label" style="margin-top:8px;font-size:0.61rem;line-height:1.3;">Enter name and pick difficulty</div>
 
-      <div class="home-name-input">
-        <label for="home-player-name-input">Your Name</label>
-        <input id="home-player-name-input" type="text" maxlength="20" placeholder="Enter your name..." required autocomplete="name" autocapitalize="words" style="touch-action:manipulation;-webkit-user-select:text;user-select:text;" />
-        <div id="name-error" style="font-size:0.65rem;color:#ff6b9d;margin-top:3px;display:none;">Please enter your name to continue</div>
+      <div class="home-name-input" style="margin-top:4px;padding:3px 6px;">
+        <label for="home-player-name-input" style="font-size:0.62rem;">Your Name</label>
+        <input id="home-player-name-input" type="text" maxlength="20" placeholder="Enter your name..." required autocomplete="name" autocapitalize="words" style="touch-action:manipulation;-webkit-user-select:text;user-select:text;padding:4px 6px;font-size:0.72rem;" />
+        <div id="name-error" style="font-size:0.6rem;color:#ff6b9d;margin-top:2px;display:none;">Please enter your name to continue</div>
+      </div>
+
+      <!-- Email input for leaderboard -->
+      <div class="home-name-input" style="margin-top:4px;padding:3px 6px;background:rgba(127,208,255,0.1);border-color:rgba(127,208,255,0.4);">
+        <label for="home-player-email-input" style="color:var(--accent);font-size:0.62rem;">Email (for prizes)</label>
+        <input id="home-player-email-input" type="email" maxlength="100" placeholder="your.email@example.com" autocomplete="email" autocapitalize="off" autocorrect="off" inputmode="email" style="touch-action:manipulation;-webkit-user-select:text;user-select:text;border-color:rgba(127,208,255,0.5);padding:4px 6px;font-size:0.72rem;" />
+        <div style="font-size:0.52rem;color:var(--muted);margin-top:1px;">Required to appear on leaderboard</div>
       </div>
 
       <!-- Difficulty Selector under name -->
-      <div style="margin-bottom:12px;">
-        <label for="difficulty-selector" style="font-size:0.7rem;color:var(--muted);font-weight:600;display:block;margin-bottom:4px;">Difficulty</label>
-        <select id="difficulty-selector" class="difficulty-select" style="width:100%;padding:10px 12px;font-size:0.8rem;cursor:pointer;background:rgba(127,208,255,0.1);border:1px solid rgba(127,208,255,0.3);color:#ffffff;border-radius:12px;font-weight:600;">
+      <div style="margin-bottom:6px;margin-top:6px;">
+        <label for="difficulty-selector" style="font-size:0.62rem;color:var(--muted);font-weight:600;display:block;margin-bottom:2px;">Difficulty</label>
+        <select id="difficulty-selector" class="difficulty-select" style="width:100%;padding:6px 8px;font-size:0.72rem;cursor:pointer;background:rgba(127,208,255,0.1);border:1px solid rgba(127,208,255,0.3);color:#ffffff;border-radius:10px;font-weight:600;">
           <option value="easy">Easy - More Hearts</option>
           <option value="medium" selected>Medium - Balanced</option>
           <option value="hard">Hard - Fewer Hearts</option>

@@ -488,6 +488,7 @@ export class Boss extends Enemy {
     this.type = 'boss';
     this.isMini = isMini; // Mini Beeple from split
     this.isDog = false; // Track if this is a spawned dog (not the main boss)
+    this.fixedProjectile = null; // Fixed projectile for dogs (assigned on creation)
     this.isShieldBoss = isShieldBoss; // Shield boss (defensive, minimal shooting)
     this.health = isMini ? 40 : (50 + level * 20); // Mini bosses have less health
     this.maxHealth = this.health;
@@ -508,6 +509,7 @@ export class Boss extends Enemy {
     // Beeple dog spawning (only for main Beeple, not mini or dogs)
     this.lastDogSpawnTime = 0;
     this.dogSpawnInterval = 5000; // Spawn a dog every 5 seconds
+    this.dogSpawnCount = 0; // Track number of dogs spawned for projectile assignment
 
     // Use character's fire rate if available (bosses fire more frequently)
     if (this.bossCharacter && this.bossCharacter.fireRate) {
@@ -829,6 +831,7 @@ export class Boss extends Enemy {
     let bullets;
 
     // Beeple dogs fire single projectiles only (much easier than main Beeple)
+    // Each dog uses its assigned fixedProjectile for consistent appearance
     if (this.isDog) {
       bullets = [{
         x: this.x,
@@ -838,7 +841,7 @@ export class Boss extends Enemy {
         damage: 1,
         friendly: false,
         isBossProjectile: true,
-        sprite: this.getRandomProjectile(),
+        sprite: this.fixedProjectile || this.getRandomProjectile(),
         color: '#b966ff' // Purple like Beeple
       }];
     }
@@ -1149,6 +1152,13 @@ export class Boss extends Enemy {
 
   // Create dog spawn data
   createDogSpawn() {
+    // Assign each dog a unique projectile by cycling through allProjectiles
+    const allProjectiles = this.bossCharacter?.allProjectiles || [];
+    const projectileIndex = this.dogSpawnCount % Math.max(allProjectiles.length, 1);
+    const dogProjectile = allProjectiles.length > 0 ? allProjectiles[projectileIndex] : this.bossCharacter?.projectile;
+
+    this.dogSpawnCount++; // Increment for next dog
+
     const beepleDogCharacter = {
       ...this.bossCharacter,
       id: 'beeple_dog',
@@ -1168,7 +1178,8 @@ export class Boss extends Enemy {
       bossCharacter: beepleDogCharacter,
       level: this.level,
       isMini: true,
-      isDog: true
+      isDog: true,
+      fixedProjectile: dogProjectile // Each dog gets a unique projectile
     };
   }
 

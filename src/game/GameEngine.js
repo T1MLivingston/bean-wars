@@ -431,9 +431,11 @@ export class GameEngine {
     const enemySprites = this.getLevelEnemySprites(levelConfig);
     const randomSprite = enemySprites[Math.floor(Math.random() * enemySprites.length)];
 
-    // Replace emoji with enemy sprite image
+    // Replace emoji with enemy sprite image (with side-appropriate background)
     if (emojiEl) {
-      emojiEl.innerHTML = `<img src="${randomSprite}" alt="Enemy" style="width:64px;height:64px;image-rendering:pixelated;border-radius:8px;">`;
+      // Use Cloak gray for Cloak side, Migo blue for Migo side
+      const bgColor = this.player && this.player.character.side === 'migo' ? '#79a4f9' : '#5b6170';
+      emojiEl.innerHTML = `<img src="${randomSprite}" alt="Enemy" style="width:64px;height:64px;image-rendering:pixelated;border-radius:8px;background-color:${bgColor};padding:4px;">`;
     }
 
     // Add gameplay tip

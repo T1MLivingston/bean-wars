@@ -684,6 +684,10 @@
       margin-right:auto;
     }
 
+    /* Container for character detail area - maintains consistent height */
+    .char-detail-area{
+      min-height:180px; /* Consistent height whether showing detail card or how-to */
+    }
     #character-detail-container{
       display:flex;
       justify-content:center;
@@ -1950,10 +1954,12 @@
 
       <div id="character-list" class="character-grid"></div>
 
-      <!-- Detail card container (outside the grid) -->
-      <div id="character-detail-container"></div>
+      <!-- Detail area wrapper - maintains consistent height -->
+      <div class="char-detail-area">
+        <!-- Detail card container (outside the grid) -->
+        <div id="character-detail-container"></div>
 
-      <div id="character-how-to-play" class="char-howto-section">
+        <div id="character-how-to-play" class="char-howto-section">
         <h3 style="font-size:0.85rem;margin:6px 0 4px;color:var(--gold);font-weight:600;">How to Play</h3>
         <div style="font-size:0.72rem;line-height:1.4;">
           <p style="margin:2px 0;"><strong>Move:</strong> Arrow keys / WASD or drag joystick</p>
@@ -1974,6 +1980,7 @@
           </div>
         </div>
       </div>
+      </div><!-- Close char-detail-area wrapper -->
 
       <div class="characters-footer">
         <button id="btn-characters-continue" type="button" disabled>Choose your character</button>

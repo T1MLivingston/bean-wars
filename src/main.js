@@ -953,15 +953,32 @@ class BeanWarsApp {
     // Play game over sound
     audioManager.gameOver();
 
-    const stats = this.gameEngine.getGameStats();
+    // Safely get stats with fallback
+    const stats = this.gameEngine ? this.gameEngine.getGameStats() : {
+      score: 0,
+      level: 1,
+      runTime: 0,
+      specialsUsed: 0,
+      heartsRemaining: 0
+    };
+
+    // Safely get character data with fallback
+    const character = this.selectedCharacter || {
+      sprite: '',
+      displayName: 'Unknown',
+      name: 'Unknown',
+      side: 'cloak'
+    };
 
     const charImg = document.getElementById('gameover-character-img');
-    if (charImg) charImg.setAttribute('src', this.selectedCharacter.sprite);
+    if (charImg && character.sprite) {
+      charImg.src = character.sprite;
+    }
 
     // Set avatar background color based on side (tint the div, not the border)
     const portraitDiv = charImg?.parentElement;
     if (portraitDiv) {
-      const sideColor = this.selectedCharacter.side === 'cloak' ? '#5b6170' : '#79a4f9';
+      const sideColor = character.side === 'cloak' ? '#5b6170' : '#79a4f9';
       portraitDiv.style.backgroundColor = sideColor;
     }
 
@@ -971,24 +988,24 @@ class BeanWarsApp {
 
     // Set character name with "Playing as:" prefix
     const charName = document.getElementById('gameover-character-name');
-    if (charName) charName.textContent = `Playing as: ${this.selectedCharacter.displayName || this.selectedCharacter.name}`;
+    if (charName) charName.textContent = `Playing as: ${character.displayName || character.name}`;
 
     // Set side label (for "Cloaks: 1234" or "Migos: 1234" format)
     const sideLabel = document.getElementById('gameover-side-label');
-    if (sideLabel) sideLabel.textContent = this.selectedCharacter.side === 'cloak' ? 'Cloaks' : 'Migos';
+    if (sideLabel) sideLabel.textContent = character.side === 'cloak' ? 'Cloaks' : 'Migos';
 
     // Set score
-    const score = document.getElementById('gameover-score');
-    if (score) score.textContent = stats.score;
+    const scoreEl = document.getElementById('gameover-score');
+    if (scoreEl) scoreEl.textContent = stats.score;
 
-    const time = document.getElementById('gameover-time');
-    if (time) time.textContent = leaderboardManager.formatTime(stats.runTime);
+    const timeEl = document.getElementById('gameover-time');
+    if (timeEl) timeEl.textContent = leaderboardManager.formatTime(stats.runTime);
 
-    const specials = document.getElementById('gameover-specials');
-    if (specials) specials.textContent = stats.specialsUsed;
+    const specialsEl = document.getElementById('gameover-specials');
+    if (specialsEl) specialsEl.textContent = stats.specialsUsed;
 
-    const hearts = document.getElementById('gameover-hearts');
-    if (hearts) hearts.textContent = stats.heartsRemaining;
+    const heartsEl = document.getElementById('gameover-hearts');
+    if (heartsEl) heartsEl.textContent = stats.heartsRemaining;
 
     this.showScreen('gameover');
 
@@ -997,15 +1014,32 @@ class BeanWarsApp {
   }
 
   showVictory() {
-    const stats = this.gameEngine.getGameStats();
+    // Safely get stats with fallback
+    const stats = this.gameEngine ? this.gameEngine.getGameStats() : {
+      score: 0,
+      level: 1,
+      runTime: 0,
+      specialsUsed: 0,
+      heartsRemaining: 0
+    };
+
+    // Safely get character data with fallback
+    const character = this.selectedCharacter || {
+      sprite: '',
+      displayName: 'Unknown',
+      name: 'Unknown',
+      side: 'cloak'
+    };
 
     const charImg = document.getElementById('victory-character-img');
-    if (charImg) charImg.setAttribute('src', this.selectedCharacter.sprite);
+    if (charImg && character.sprite) {
+      charImg.src = character.sprite;
+    }
 
     // Set avatar background color based on side (tint the div, not the border)
     const portraitDiv = charImg?.parentElement;
     if (portraitDiv) {
-      const sideColor = this.selectedCharacter.side === 'cloak' ? '#5b6170' : '#79a4f9';
+      const sideColor = character.side === 'cloak' ? '#5b6170' : '#79a4f9';
       portraitDiv.style.backgroundColor = sideColor;
     }
 
@@ -1015,24 +1049,24 @@ class BeanWarsApp {
 
     // Set character name with "Playing as:" prefix
     const charName = document.getElementById('victory-character-name');
-    if (charName) charName.textContent = `Playing as: ${this.selectedCharacter.displayName || this.selectedCharacter.name}`;
+    if (charName) charName.textContent = `Playing as: ${character.displayName || character.name}`;
 
     // Set side label (for "Cloaks: 1234" or "Migos: 1234" format)
     const sideLabel = document.getElementById('victory-side-label');
-    if (sideLabel) sideLabel.textContent = this.selectedCharacter.side === 'cloak' ? 'Cloaks' : 'Migos';
+    if (sideLabel) sideLabel.textContent = character.side === 'cloak' ? 'Cloaks' : 'Migos';
 
     // Set score
-    const score = document.getElementById('victory-score');
-    if (score) score.textContent = stats.score;
+    const scoreEl = document.getElementById('victory-score');
+    if (scoreEl) scoreEl.textContent = stats.score;
 
-    const time = document.getElementById('victory-time');
-    if (time) time.textContent = leaderboardManager.formatTime(stats.runTime);
+    const timeEl = document.getElementById('victory-time');
+    if (timeEl) timeEl.textContent = leaderboardManager.formatTime(stats.runTime);
 
-    const specials = document.getElementById('victory-specials');
-    if (specials) specials.textContent = stats.specialsUsed;
+    const specialsEl = document.getElementById('victory-specials');
+    if (specialsEl) specialsEl.textContent = stats.specialsUsed;
 
-    const hearts = document.getElementById('victory-hearts');
-    if (hearts) hearts.textContent = stats.heartsRemaining;
+    const heartsEl = document.getElementById('victory-hearts');
+    if (heartsEl) heartsEl.textContent = stats.heartsRemaining;
 
     this.showScreen('victory');
     this.startConfetti();

@@ -343,16 +343,30 @@ function getScores(side, limit) {
 
   // Check how many columns we have (handles both old 12-col and new 13-col sheets)
   const lastCol = sheet.getLastColumn();
-  const numCols = Math.min(lastCol, 13);
+  const numCols = Math.min(lastCol, 14); // Allow up to 14 to be safe
   const data = sheet.getRange(2, 1, lastRow - 1, numCols).getValues();
 
   // Detect if we have the extra Email column by checking column headers
-  // If column 3 (index 2) header is "Email" or "EmailHash" AND column 4 exists, we have 13 columns
   const headerRow = sheet.getRange(1, 1, 1, numCols).getValues()[0];
-  const hasEmailColumn = (headerRow[2] === 'Email' && headerRow[3] === 'EmailHash') || numCols === 13;
+
+  // Normalize headers for comparison (trim and lowercase)
+  const header2 = String(headerRow[2] || '').trim().toLowerCase();
+  const header3 = String(headerRow[3] || '').trim().toLowerCase();
+
+  // Check for 13-column format: Email at col C (index 2), EmailHash at col D (index 3)
+  // Also check if CharacterId is at col E (index 4) which confirms 13-col format
+  const header4 = String(headerRow[4] || '').trim().toLowerCase();
+  const hasEmailColumn = (header2 === 'email' && header3 === 'emailhash') ||
+                         (header2 === 'email' && header4 === 'characterid') ||
+                         (numCols >= 13 && header3 === 'emailhash');
+
+  // Log for debugging (visible in Apps Script execution logs)
+  Logger.log('getScores - numCols: ' + numCols + ', hasEmailColumn: ' + hasEmailColumn);
+  Logger.log('Headers[2-4]: "' + headerRow[2] + '", "' + headerRow[3] + '", "' + headerRow[4] + '"');
 
   let scores;
   if (hasEmailColumn && numCols >= 13) {
+    Logger.log('Using 13-column format');
     // 13-column format: Timestamp | PlayerName | Email | EmailHash | CharacterId | CharacterName | CharacterImage | Side | Score | LevelReached | RunTime | SpecialsUsed | HeartsRemaining
     scores = data.map(row => ({
       timestamp: row[0],
@@ -369,6 +383,7 @@ function getScores(side, limit) {
       heartsRemaining: row[12]
     }));
   } else {
+    Logger.log('Using 12-column format');
     // 12-column format: Timestamp | PlayerName | EmailHash | CharacterId | CharacterName | CharacterImage | Side | Score | LevelReached | RunTime | SpecialsUsed | HeartsRemaining
     scores = data.map(row => ({
       timestamp: row[0],

@@ -20,11 +20,11 @@ export class Enemy {
     this.vx = this.baseSpeed;
     this.vy = 0;
 
-    // Staggered firing: randomize initial fire time to prevent synchronized shooting
-    // Increased variance (1500-3500ms) for more sporadic initial firing
-    const initialDelay = 1500 + Math.random() * 2000;
-    // Each enemy also gets randomized offset within their fire rate window
-    this.lastFireTime = -Math.random() * this.typeConfig.fireRate * 2.0 - initialDelay;
+    // Staggered firing: significant initial delay to prevent enemies firing immediately at level start
+    // Each enemy gets 2000-5000ms initial delay plus randomized offset
+    const initialDelay = 2000 + Math.random() * 3000;
+    // Each enemy also gets randomized offset within their fire rate window for even more spread
+    this.lastFireTime = -Math.random() * this.typeConfig.fireRate * 3.0 - initialDelay;
     this.fireRate = this.typeConfig.fireRate;
     this.points = this.typeConfig.points;
     this.behavior = this.typeConfig.behavior;

@@ -288,6 +288,8 @@ class BeanWarsApp {
     this.tutorialShown = false; // Track if special tutorial has been shown
     this.tutorialTimer = null; // Timer for auto-hiding tutorial
     this.scoreSubmitted = false; // Prevent duplicate score submissions
+    this.cachedLeaderboard = null; // Preloaded leaderboard data
+    this.lastSubmittedScore = null; // Track last submitted score for highlighting
 
     this.initialize();
   }
@@ -297,7 +299,19 @@ class BeanWarsApp {
     this.setupEventListeners();
     this.setupMarquees();
     this.loadTheme(); // Load saved theme
+    this.preloadLeaderboard(); // Preload leaderboard data in background
     this.showScreen('home');
+  }
+
+  // Preload leaderboard data in background for faster display
+  async preloadLeaderboard() {
+    try {
+      console.log('[Leaderboard] Preloading leaderboard data...');
+      this.cachedLeaderboard = await leaderboardManager.getScores('all');
+      console.log('[Leaderboard] Preloaded', this.cachedLeaderboard?.length || 0, 'scores');
+    } catch (error) {
+      console.error('[Leaderboard] Preload failed:', error);
+    }
   }
 
   setupEventListeners() {
@@ -1280,10 +1294,33 @@ class BeanWarsApp {
         if (victoryStatus) victoryStatus.innerHTML = errorMessage;
       } else {
         console.log('Score submitted successfully!');
-        // Update status message to confirm
+
+        // Store score info for highlighting on leaderboard
+        this.lastSubmittedScore = {
+          playerName: scoreData.playerName,
+          score: scoreData.score,
+          characterId: scoreData.characterId
+        };
+
+        // Calculate placement by fetching fresh leaderboard
+        const freshScores = await leaderboardManager.getScores('all');
+        this.cachedLeaderboard = freshScores; // Update cache
+        let placement = freshScores.findIndex(s =>
+          s.player_name === scoreData.playerName && s.score === scoreData.score
+        ) + 1;
+
+        // If not found in top scores, estimate placement
+        if (placement === 0) {
+          placement = freshScores.filter(s => s.score > scoreData.score).length + 1;
+        }
+
+        // Update status message with placement
         const gameoverStatus = document.getElementById('gameover-score-status');
         const victoryStatus = document.getElementById('victory-score-status');
-        const successMessage = '<div style="font-size:0.72rem;color:var(--accent);font-weight:600;margin-bottom:2px;">Score recorded to leaderboard!</div><div style="font-size:0.64rem;color:var(--muted);line-height:1.4;">Check the leaderboard to see your ranking.</div>';
+        const placementText = placement <= 10
+          ? `You placed <strong style="color:var(--gold);">#${placement}</strong> on the leaderboard!`
+          : `You placed #${placement}. Top 10 shown on leaderboard.`;
+        const successMessage = `<div style="font-size:0.72rem;color:var(--accent);font-weight:600;margin-bottom:2px;">Score recorded! 🎉</div><div style="font-size:0.68rem;color:var(--ink);line-height:1.4;">${placementText}</div>`;
         if (gameoverStatus) gameoverStatus.innerHTML = successMessage;
         if (victoryStatus) victoryStatus.innerHTML = successMessage;
       }
@@ -1321,8 +1358,12 @@ class BeanWarsApp {
       tab.classList.toggle('active', tab.dataset.side === side);
     });
 
-    // Fetch scores
-    const scores = await leaderboardManager.getScores(side);
+    // Use cached data first for instant display, then fetch fresh data
+    let scores = this.cachedLeaderboard;
+    if (!scores || side !== 'all') {
+      scores = await leaderboardManager.getScores(side);
+      if (side === 'all') this.cachedLeaderboard = scores;
+    }
 
     const tbody = document.getElementById('leaderboard-table-body');
     const emptyEl = document.getElementById('leaderboard-empty');
@@ -1339,6 +1380,9 @@ class BeanWarsApp {
     const validScores = scores.filter(score =>
       score.player_name && score.character_image
     );
+
+    // Check if we have a recently submitted score to highlight
+    const lastScore = this.lastSubmittedScore;
 
     // Limit to top 10 rows, add side-colored backgrounds
     tbody.innerHTML = validScores.slice(0, 10).map((score, index) => {
@@ -1361,15 +1405,25 @@ class BeanWarsApp {
       // Specials used
       const specialsUsed = score.specials_used || 0;
 
+      // Check if this is the player's just-submitted score
+      const isPlayerScore = lastScore &&
+        score.player_name === lastScore.playerName &&
+        score.score === lastScore.score;
+
+      const rowClasses = [
+        isTop ? 'leaderboard-top' : '',
+        isPlayerScore ? 'leaderboard-highlight' : ''
+      ].filter(Boolean).join(' ');
+
       return `
-        <tr class="${isTop ? 'leaderboard-top' : ''}" style="background: linear-gradient(to right, ${sideColor}33 0%, transparent 100%);">
+        <tr class="${rowClasses}" style="background: linear-gradient(to right, ${sideColor}33 0%, transparent 100%);">
           <td><strong>${rank}</strong></td>
           <td>
             <div class="lb-character" style="display: inline-flex; align-items: center; justify-content: center;">
               <img src="${leaderboardImg}" alt="" class="lb-avatar" style="border-radius: 6px;" onerror="this.style.display='none'">
             </div>
           </td>
-          <td><strong>${score.player_name || 'Pilot'}</strong></td>
+          <td><strong>${score.player_name || 'Pilot'}</strong>${isPlayerScore ? ' <span style="color:var(--gold);font-size:0.65rem;">← YOU</span>' : ''}</td>
           <td>${runTime}</td>
           <td>${specialsUsed}</td>
           <td><strong>${displayScore}</strong></td>
@@ -1445,6 +1499,10 @@ class BeanWarsApp {
       // Reset selection state
       this.selectedCharacter = null;
       this.selectedSide = null;
+      // Clear score highlight for next game
+      this.lastSubmittedScore = null;
+      // Refresh leaderboard cache for next time
+      this.preloadLeaderboard();
     }
 
   }

@@ -567,7 +567,7 @@ export class GameEngine {
     // Show overlay
     overlay.style.display = 'block';
 
-    // Countdown from 3
+    // Countdown from 3 (quicker pace)
     let countdown = 3;
     if (countdownEl) countdownEl.textContent = countdown;
 
@@ -583,13 +583,13 @@ export class GameEngine {
       if (countdown < 0) {
         clearInterval(countdownInterval);
       }
-    }, 1000);
+    }, 600); // Faster countdown (600ms per number)
 
     // Hide overlay after countdown completes
     setTimeout(() => {
       clearInterval(countdownInterval);
       overlay.style.display = 'none';
-    }, 3200); // 3 seconds countdown + 200ms buffer
+    }, 2000); // 3 x 600ms + 200ms buffer
   }
 
   // Difficulty management

@@ -52,6 +52,17 @@
     body.theme-cloaks .joystick-thumb{
       background:radial-gradient(circle at 35% 30%, #f0f0f0, #d8d8d8 65%, #c0c0c0 100%);
     }
+    body.theme-cloaks .card{
+      background:radial-gradient(circle at top,#1a1d2e,#0f1118 70%);
+      border-color:rgba(180,180,200,0.5);
+    }
+    body.theme-cloaks .hud-row{
+      background:rgba(180,180,200,0.1);
+    }
+    body.theme-cloaks .btn-primary{
+      background:linear-gradient(180deg,#b0b0b0,#8a8a8a);
+      color:#1a1d2e;
+    }
 
     body.theme-migos{
       background:radial-gradient(circle at top,#141d7f,#050827 55%,#000013 100%);
@@ -62,6 +73,17 @@
     }
     body.theme-migos .joystick-thumb{
       background:radial-gradient(circle at 35% 30%, #a8c8ff, #8eb4ff 65%, #74a0ff 100%);
+    }
+    body.theme-migos .card{
+      background:radial-gradient(circle at top,#0a1050,#030520 70%);
+      border-color:rgba(121,164,249,0.6);
+    }
+    body.theme-migos .hud-row{
+      background:rgba(121,164,249,0.1);
+    }
+    body.theme-migos .btn-primary{
+      background:linear-gradient(180deg,#79a4f9,#5b88dd);
+      color:#030520;
     }
 
     #app{
@@ -725,6 +747,17 @@
         opacity:1;
         transform:scale(1.1);
       }
+    }
+    @keyframes leaderboardPulse{
+      0%, 100%{
+        box-shadow:0 0 8px rgba(127,208,255,0.4);
+      }
+      50%{
+        box-shadow:0 0 20px rgba(127,208,255,0.9), 0 0 30px rgba(255,227,143,0.5);
+      }
+    }
+    .btn-leaderboard-pulse{
+      animation:leaderboardPulse 1.5s ease-in-out infinite;
     }
     .char-portrait{
       width:100%; /* Fill the card */
@@ -1875,16 +1908,6 @@
         <input id="home-player-email-input" type="email" maxlength="100" placeholder="your.email@example.com" autocomplete="email" autocapitalize="off" autocorrect="off" inputmode="email" style="touch-action:manipulation;-webkit-user-select:text;user-select:text;border-color:rgba(127,208,255,0.5);padding:4px 6px;font-size:0.7rem;" />
       </div>
 
-      <!-- Difficulty Selector -->
-      <div style="margin-bottom:6px;margin-top:6px;">
-        <label for="difficulty-selector" style="font-size:0.6rem;color:var(--muted);font-weight:600;display:block;margin-bottom:2px;">Difficulty</label>
-        <select id="difficulty-selector" class="difficulty-select" style="width:100%;padding:5px 8px;font-size:0.7rem;cursor:pointer;background:rgba(127,208,255,0.1);border:1px solid rgba(127,208,255,0.3);color:#ffffff;border-radius:10px;font-weight:600;">
-          <option value="easy">Easy - More Hearts</option>
-          <option value="medium" selected>Medium - Balanced</option>
-          <option value="hard">Hard - Fewer Hearts</option>
-        </select>
-      </div>
-
       <!-- Cloaks section -->
       <button id="btn-home-cloaks" class="home-main-btn secondary" type="button" disabled style="margin-top:8px;">Play as Cloaks</button>
       <p style="font-size:0.58rem;color:var(--muted);margin-top:1px;margin-bottom:4px;text-align:center;font-style:italic;">Unrestricted horizontal movement</p>
@@ -1937,7 +1960,17 @@
       <p style="font-size:0.58rem;color:var(--muted);margin-top:4px;margin-bottom:1px;text-align:center;font-style:italic;">Unrestricted vertical movement</p>
       <button id="btn-home-migos" class="home-main-btn" type="button" disabled>Play as Migos</button>
 
-      <button id="btn-view-leaderboard" class="home-leaderboard-btn" type="button" style="margin-top:10px;">View Leaderboard</button>
+      <!-- Difficulty Selector (moved below side buttons) -->
+      <div style="margin-bottom:6px;margin-top:10px;">
+        <label for="difficulty-selector" style="font-size:0.6rem;color:var(--muted);font-weight:600;display:block;margin-bottom:2px;">Difficulty</label>
+        <select id="difficulty-selector" class="difficulty-select" style="width:100%;padding:5px 8px;font-size:0.7rem;cursor:pointer;background:rgba(127,208,255,0.1);border:1px solid rgba(127,208,255,0.3);color:#ffffff;border-radius:10px;font-weight:600;">
+          <option value="easy">Easy - More Hearts</option>
+          <option value="medium" selected>Medium - Balanced</option>
+          <option value="hard">Hard - Fewer Hearts</option>
+        </select>
+      </div>
+
+      <button id="btn-view-leaderboard" class="home-leaderboard-btn" type="button" style="margin-top:6px;">View Leaderboard</button>
     </div>
   </section>
 
@@ -2192,7 +2225,7 @@
       </div>
 
       <!-- Buttons -->
-      <button id="btn-gameover-leaderboard" class="btn-primary" type="button" style="background:linear-gradient(90deg,#6b7584,#8a95a5);color:#ffffff;">View Leaderboard</button>
+      <button id="btn-gameover-leaderboard" class="btn-primary btn-leaderboard-pulse" type="button" style="background:linear-gradient(90deg,#6b7584,#8a95a5);color:#ffffff;">View Leaderboard</button>
       <button id="btn-gameover-skip" class="btn-primary btn-yellow" type="button">Play Again</button>
       <button id="btn-gameover-visit-cafe" class="btn-primary btn-blue-hover-yellow" type="button">Visit Blackbird Cafe</button>
     </div>
@@ -2239,7 +2272,7 @@
         </div>
 
         <!-- Buttons -->
-        <button id="btn-victory-leaderboard" class="btn-primary" type="button" style="background:linear-gradient(90deg,#6b7584,#8a95a5);color:#ffffff;">View Leaderboard</button>
+        <button id="btn-victory-leaderboard" class="btn-primary btn-leaderboard-pulse" type="button" style="background:linear-gradient(90deg,#6b7584,#8a95a5);color:#ffffff;">View Leaderboard</button>
         <button id="btn-victory-skip" class="btn-primary btn-yellow" type="button">Play Again</button>
         <button id="btn-victory-visit-cafe" class="btn-primary btn-blue-hover-yellow" type="button">Visit Blackbird Cafe</button>
       </div>
@@ -2267,7 +2300,8 @@
             <th>#</th>
             <th>Pilot</th>
             <th>Player</th>
-            <th>Run Time</th>
+            <th>Time</th>
+            <th>Sp.</th>
             <th>Score</th>
           </tr>
           </thead>

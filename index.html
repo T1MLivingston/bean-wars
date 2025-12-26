@@ -1416,39 +1416,6 @@
       box-shadow:0 0 8px rgba(255,227,143,0.8);
     }
 
-    /* Tutorial tooltip for special ability - top center of play area */
-    .special-tutorial{
-      position:absolute;
-      top:120px;
-      left:50%;
-      transform:translateX(-50%);
-      background:rgba(2,3,20,0.95);
-      border:2px solid var(--accent);
-      border-radius:12px;
-      padding:16px 24px;
-      font-size:0.95rem;
-      font-weight:600;
-      color:var(--accent);
-      box-shadow:0 4px 20px rgba(127,208,255,0.5);
-      pointer-events:none;
-      animation:tutorialFadeIn 0.5s ease-out, tutorialBounce 2s ease-in-out infinite;
-      z-index:1000;
-      text-align:center;
-      line-height:1.5;
-      max-width:280px;
-    }
-    .special-tutorial.hidden{
-      display:none;
-    }
-    @keyframes tutorialFadeIn{
-      from{ opacity:0; transform:translate(-50%, -10px); }
-      to{ opacity:1; transform:translate(-50%, 0); }
-    }
-    @keyframes tutorialBounce{
-      0%, 100%{ transform:translate(-50%, 0); }
-      50%{ transform:translate(-50%, -5px); }
-    }
-
     /* SPECIAL BUTTON (bottom left) */
     .special-container{
       display:flex;
@@ -2088,11 +2055,6 @@
             <div class="special-light" id="light-1"></div>
             <div class="special-light" id="light-2"></div>
             <div class="special-light" id="light-3"></div>
-          </div>
-
-          <!-- Tutorial tooltip -->
-          <div id="special-tutorial" class="special-tutorial hidden">
-            Press <strong>E</strong> or tap the<br/>Blackbird logo (bottom right)<br/>to use your Special!
           </div>
         </div>
       </div>

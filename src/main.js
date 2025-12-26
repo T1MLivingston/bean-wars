@@ -239,8 +239,6 @@ class BeanWarsApp {
     this.animationFrame = null;
     this.canvas = document.getElementById('game-canvas');
     this.beansCollected = 0;
-    this.tutorialShown = false; // Track if special tutorial has been shown
-    this.tutorialTimer = null; // Timer for auto-hiding tutorial
     this.scoreSubmitted = false; // Prevent duplicate score submissions
 
     this.initialize();
@@ -372,7 +370,6 @@ class BeanWarsApp {
     addClickAndTouch('btn-special', () => {
       if (this.gameEngine && this.gameEngine.player) {
         this.gameEngine.player.activateSpecial();
-        this.hideSpecialTutorial(); // Hide tutorial on first use
       }
     });
 
@@ -726,11 +723,6 @@ class BeanWarsApp {
 
       const input = this.inputManager.getInput();
 
-      // Hide tutorial if special key was pressed
-      if (input.special) {
-        this.hideSpecialTutorial();
-      }
-
       this.gameEngine.update(input);
       this.gameEngine.render();
 
@@ -830,35 +822,6 @@ class BeanWarsApp {
         } else {
           light.classList.remove('active');
         }
-      }
-    }
-
-    // Show tutorial tooltip when special first becomes available
-    if (!this.tutorialShown && player.specialsBanked > 0) {
-      this.showSpecialTutorial();
-    }
-  }
-
-  showSpecialTutorial() {
-    const tutorial = document.getElementById('special-tutorial');
-    if (tutorial) {
-      tutorial.classList.remove('hidden');
-      this.tutorialShown = true;
-
-      // Auto-hide after 5 seconds
-      this.tutorialTimer = setTimeout(() => {
-        tutorial.classList.add('hidden');
-      }, 5000);
-    }
-  }
-
-  hideSpecialTutorial() {
-    const tutorial = document.getElementById('special-tutorial');
-    if (tutorial) {
-      tutorial.classList.add('hidden');
-      if (this.tutorialTimer) {
-        clearTimeout(this.tutorialTimer);
-        this.tutorialTimer = null;
       }
     }
   }

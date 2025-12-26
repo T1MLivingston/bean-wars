@@ -1,11 +1,12 @@
 /**
- * Bean Wars Leaderboard - Google Apps Script (SECURE VERSION v2)
+ * Bean Wars Leaderboard - Google Apps Script (SECURE VERSION v3)
  *
  * SECURITY FEATURES:
  * - HMAC-SHA256 signature verification (no plaintext secrets in requests)
  * - Timestamp verification (5 minute window)
  * - Nonce replay protection via CacheService
- * - Emails hashed with HMAC + server-side pepper (never stored plaintext)
+ * - Plain email stored for admin/prize contact (column C)
+ * - Email hash with HMAC + pepper for security (column D)
  * - Emails NEVER returned in API responses
  * - Input validation and sanitization
  *
@@ -274,11 +275,12 @@ function getOrCreateSheet() {
 
   if (!sheet) {
     sheet = ss.insertSheet(SHEET_NAME);
-    // Add headers - note EmailHash is stored but NEVER returned
+    // Add headers - Email stored for admin, EmailHash for security
     const headers = [
       'Timestamp',
       'PlayerName',
-      'EmailHash',  // HMAC hash with pepper, NOT plain email
+      'Email',       // Plain email for admin/prize contact (NEVER returned via API)
+      'EmailHash',   // HMAC hash with pepper for security
       'CharacterId',
       'CharacterName',
       'CharacterImage',
@@ -299,7 +301,7 @@ function getOrCreateSheet() {
 
 /**
  * Add a new score to the leaderboard
- * Email is hashed with HMAC+pepper before storage
+ * Stores both plain email (for admin contact) and hash (for security)
  */
 function addScore(data) {
   const sheet = getOrCreateSheet();
@@ -310,10 +312,14 @@ function addScore(data) {
   const specialsUsed = Number(data.specialsUsed);
   const heartsRemaining = Number(data.heartsRemaining);
 
+  // Store plain email for admin use, sanitized
+  const plainEmail = data.playerEmail ? sanitize(data.playerEmail.toLowerCase().trim(), 100) : '';
+
   const row = [
     new Date().toISOString(),
     sanitize(data.playerName, MAX_NAME_LENGTH),
-    hashEmail(data.playerEmail),  // Store HMAC hash, not plain email
+    plainEmail,                   // Plain email for admin/prize contact
+    hashEmail(data.playerEmail),  // HMAC hash for security
     sanitize(data.characterId, 50),
     sanitize(data.characterName, 50),
     sanitize(data.characterImage, 200),
@@ -330,7 +336,7 @@ function addScore(data) {
 
 /**
  * Get scores from the leaderboard
- * IMPORTANT: This NEVER returns email hashes or any email data
+ * IMPORTANT: This NEVER returns email or email hash data
  */
 function getScores(side, limit) {
   const sheet = getOrCreateSheet();
@@ -340,21 +346,22 @@ function getScores(side, limit) {
     return [];
   }
 
-  const data = sheet.getRange(2, 1, lastRow - 1, 12).getValues();
+  // 13 columns: Timestamp, PlayerName, Email, EmailHash, CharacterId, CharacterName, CharacterImage, Side, Score, LevelReached, RunTime, SpecialsUsed, HeartsRemaining
+  const data = sheet.getRange(2, 1, lastRow - 1, 13).getValues();
 
   let scores = data.map(row => ({
     timestamp: row[0],
-    playerName: row[1],
-    // EmailHash (row[2]) is NEVER included in response
-    characterId: row[3],
-    characterName: row[4],
-    characterImage: row[5],
-    side: row[6],
-    score: row[7],
-    levelReached: row[8],
-    runTime: row[9],
-    specialsUsed: row[10],
-    heartsRemaining: row[11]
+    player_name: row[1],
+    // Email (row[2]) and EmailHash (row[3]) are NEVER included in response
+    character_id: row[4],
+    character_name: row[5],
+    character_image: row[6],
+    side: row[7],
+    score: row[8],
+    level_reached: row[9],
+    run_time: row[10],
+    specials_used: row[11],
+    hearts_remaining: row[12]
   }));
 
   if (side && side !== 'all') {

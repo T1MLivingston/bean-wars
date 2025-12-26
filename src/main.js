@@ -227,7 +227,7 @@ import { leaderboardManager } from './utils/leaderboard.js';
 import { CHARACTERS, GAME_STATES, BEAN_POINTS } from './config/constants.js';
 import { BLACKBIRD_CAFE_URL } from './config/googleSheets.js';
 
-// Leaderboard image mapping: original character images → leaderboard-specific images with backgrounds
+/// Leaderboard image mapping: original character images → leaderboard-specific images with backgrounds
 const LEADERBOARD_IMAGE_MAP = {
   'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e19872724aa3ba4ad_N_9770.png': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4fcd62d13e75c5d526_N_9770%20Small.jpeg',
   'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ec00212b1b303ce07_N_19130.png': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4faee3726ca69abf46_N_19130%20Small.jpeg',
@@ -243,9 +243,34 @@ const LEADERBOARD_IMAGE_MAP = {
   'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ee3a8c903c6bf3ab0_c_1887.png': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9bc58e28567b381f1ce4_1887%20Small.jpeg'
 };
 
-// Helper function to get leaderboard image (with fallback to original)
-function getLeaderboardImage(originalUrl) {
-  return LEADERBOARD_IMAGE_MAP[originalUrl] || originalUrl;
+// Character ID to leaderboard image mapping (fallback when URL matching fails)
+const CHARACTER_ID_IMAGE_MAP = {
+  'c_9770': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4fcd62d13e75c5d526_N_9770%20Small.jpeg',
+  'c_19130': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4faee3726ca69abf46_N_19130%20Small.jpeg',
+  'c_17763': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4fbdd7184b657c0f77_n_17763%20Small.jpeg',
+  'c_2818': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4fbf7a8fb585fc23f0_N_2818%20Small.jpeg',
+  'c_2869': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9b2f46f39f77faade70b_2869%20Small.jpeg',
+  'c_6672': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4f73ee5ad0384b0526_n_6672%20Small.jpeg',
+  'c_19431': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4fedfae48bfb35d751_c_19431%20Small.jpeg',
+  'c_11292': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4f9b06abd73f9538c3_c_11292%20Small.jpeg',
+  'c_16564': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4f0dd4c5428bf07dc8_c_16564%20Small.jpeg',
+  'c_7130': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4f934bb3527e18427a_c_7130%20Small.jpeg',
+  'c_151': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4f3cf08f8c7a7f8df8_c_151%20Small.jpeg',
+  'c_1887': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9bc58e28567b381f1ce4_1887%20Small.jpeg'
+};
+
+// Helper function to get leaderboard image (tries URL mapping first, then character ID)
+function getLeaderboardImage(originalUrl, characterId) {
+  // Try URL mapping first
+  if (LEADERBOARD_IMAGE_MAP[originalUrl]) {
+    return LEADERBOARD_IMAGE_MAP[originalUrl];
+  }
+  // Try character ID mapping as fallback
+  if (characterId && CHARACTER_ID_IMAGE_MAP[characterId]) {
+    return CHARACTER_ID_IMAGE_MAP[characterId];
+  }
+  // Return original URL if no mapping found
+  return originalUrl;
 }
 
 class BeanWarsApp {
@@ -880,10 +905,10 @@ class BeanWarsApp {
       }
     }
 
-    // Show tutorial tooltip when special first becomes available
-    if (!this.tutorialShown && player.specialsBanked > 0) {
-      this.showSpecialTutorial();
-    }
+    // Tutorial tooltip disabled - users find it intrusive during gameplay
+    // if (!this.tutorialShown && player.specialsBanked > 0) {
+    //   this.showSpecialTutorial();
+    // }
   }
 
   showSpecialTutorial() {
@@ -1312,8 +1337,8 @@ class BeanWarsApp {
       const sideColor = score.side === 'cloak' ? '#5b6170' : '#79a4f9';
       const runTime = leaderboardManager.formatTime(score.run_time || 0);
       const rank = index + 1;
-      // Use leaderboard-specific images with built-in backgrounds (no stroke needed)
-      const leaderboardImg = getLeaderboardImage(score.character_image || '');
+      // Use leaderboard-specific images with built-in backgrounds (try URL first, then character ID)
+      const leaderboardImg = getLeaderboardImage(score.character_image || '', score.character_id || '');
 
       // Detect and fix column mismatch issue: if score is a string (like "cloak"), columns are wrong
       let displayScore = score.score;
@@ -1323,6 +1348,9 @@ class BeanWarsApp {
         displayScore = score.level_reached || 0;
         console.warn('[Leaderboard] Column mismatch detected - score contains side value. Please delete and recreate the Leaderboard sheet in Google Sheets.');
       }
+
+      // Specials used
+      const specialsUsed = score.specials_used || 0;
 
       return `
         <tr class="${isTop ? 'leaderboard-top' : ''}" style="background: linear-gradient(to right, ${sideColor}33 0%, transparent 100%);">
@@ -1334,6 +1362,7 @@ class BeanWarsApp {
           </td>
           <td><strong>${score.player_name || 'Pilot'}</strong></td>
           <td>${runTime}</td>
+          <td>${specialsUsed}</td>
           <td><strong>${displayScore}</strong></td>
         </tr>
       `;

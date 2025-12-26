@@ -531,10 +531,25 @@ class BeanWarsApp {
       const track = document.getElementById(trackId);
       if (!track) return;
 
+      // Pre-load all images to prevent mobile loading issues
+      const images = Array.from(track.children);
+      images.forEach(img => {
+        // Force eager loading on clones
+        img.loading = 'eager';
+        img.decoding = 'sync';
+        // Pre-load by creating a new Image object
+        const preload = new Image();
+        preload.src = img.src;
+      });
+
       // Duplicate images for seamless infinite scroll
       // CSS animation translates 0% to -50%, then loops seamlessly
-      const images = Array.from(track.children);
-      const clone = images.map(img => img.cloneNode(true));
+      const clone = images.map(img => {
+        const clonedImg = img.cloneNode(true);
+        clonedImg.loading = 'eager';
+        clonedImg.decoding = 'sync';
+        return clonedImg;
+      });
       clone.forEach(img => track.appendChild(img));
     };
 

@@ -683,8 +683,7 @@ class BeanWarsApp {
         </div>
       </div>
 
-      <div class="char-stats" style="margin-top:8px;padding:6px 8px;background:rgba(127,208,255,0.08);border-radius:8px;border:1px solid rgba(127,208,255,0.2);">
-        <div style="font-size:0.62rem;color:var(--accent);font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.08em;">Stats</div>
+      <div class="char-stats" style="margin-top:6px;padding:5px 8px;background:rgba(127,208,255,0.08);border-radius:8px;border:1px solid rgba(127,208,255,0.2);">
         <div class="stat-row" style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
           <span style="font-size:0.62rem;color:var(--muted);width:55px;">Speed</span>
           <div style="flex:1;height:6px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden;">
@@ -705,14 +704,9 @@ class BeanWarsApp {
         </div>
       </div>
 
-      <div class="char-detail-ability" style="margin-top:6px;">
-        <div class="ability-title">SPECIAL ABILITY</div>
-        <div class="ability-name">${character.specialName}</div>
-        <div class="ability-desc">${character.specialDescription}</div>
-      </div>
-
-      <div class="char-perk" style="margin-top:6px;font-size:0.62rem;color:var(--muted);padding:4px 6px;background:rgba(255,227,143,0.1);border-radius:6px;border:1px solid rgba(255,227,143,0.2);">
-        <strong style="color:var(--gold);">Movement:</strong> ${character.movementPerk}
+      <div class="char-detail-ability" style="margin-top:5px;">
+        <span class="ability-title" style="font-weight:700;">Special:</span>
+        <span class="ability-desc" style="margin-left:4px;">${character.specialDescription}</span>
       </div>
     `;
 

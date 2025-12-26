@@ -994,7 +994,7 @@ export class GameEngine {
           this.showLevelClearedOverlay(completedLevel, this.level);
           audioManager.levelComplete();
 
-          // After transition, start next level
+          // After transition, start next level (extended time to read crypto facts)
           setTimeout(() => {
             this.hideLevelClearedOverlay();
             this.state = 'countdown';
@@ -1002,7 +1002,7 @@ export class GameEngine {
             this.showLevelBanner(`Level ${this.level}`);
             this.playLevelMusic();
             this.spawnWave();
-          }, 1800); // 1.8s for transition animation
+          }, 4000); // 4s for transition - gives time to read facts
 
           return;
         }

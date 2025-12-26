@@ -1423,7 +1423,7 @@ class BeanWarsApp {
               <img src="${leaderboardImg}" alt="" class="lb-avatar" style="border-radius: 6px;" onerror="this.style.display='none'">
             </div>
           </td>
-          <td><strong>${score.player_name || 'Pilot'}</strong>${isPlayerScore ? ' <span style="color:var(--gold);font-size:0.65rem;">← YOU</span>' : ''}</td>
+          <td><strong>${score.player_name || 'Pilot'}</strong></td>
           <td>${runTime}</td>
           <td>${specialsUsed}</td>
           <td><strong>${displayScore}</strong></td>

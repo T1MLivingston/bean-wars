@@ -104,29 +104,29 @@
       position:relative;
     }
 
-    /* Consistent game window height across all core screens - adapts to phone viewport */
-    /* Uses flexible height with min/max to ensure content fits without scrolling */
+    /* Consistent game window height across all core screens - matches game canvas area */
+    /* Fixed height creates consistent frame size like during gameplay */
     #screen-home .card,
     #screen-characters .card,
     #screen-leaderboard .card,
     #screen-gameover .card,
     #screen-victory .card{
-      min-height:560px;
-      max-height:min(640px, calc(100vh - 30px)); /* Adapt to viewport, max 640px */
+      height:min(640px, calc(100vh - 30px)); /* Fixed height matching game screen */
+      display:flex;
+      flex-direction:column;
       overflow-y:auto; /* Fallback scroll for very small screens */
       scroll-behavior:smooth; /* Smooth scrolling on all cards */
       -webkit-overflow-scrolling:touch; /* Smooth momentum scrolling on iOS */
     }
 
-    /* On very small screens, reduce min-height to prevent scrolling */
+    /* On very small screens, adapt to viewport */
     @media (max-height: 680px) {
       #screen-home .card,
       #screen-characters .card,
       #screen-leaderboard .card,
       #screen-gameover .card,
       #screen-victory .card{
-        min-height:auto;
-        max-height:calc(100vh - 25px);
+        height:calc(100vh - 25px);
         scroll-behavior:smooth;
         -webkit-overflow-scrolling:touch;
       }
@@ -1737,6 +1737,18 @@
       color:#ffe38f;
       font-weight:600;
     }
+    /* Pulse animation for player's just-submitted score */
+    .leaderboard-table tr.leaderboard-highlight{
+      animation: scorePulse 2s ease-in-out infinite;
+    }
+    .leaderboard-table tr.leaderboard-highlight td{
+      color:#7fd0ff;
+      font-weight:700;
+    }
+    @keyframes scorePulse {
+      0%, 100% { background-color: rgba(127,208,255,0.1); }
+      50% { background-color: rgba(127,208,255,0.3); }
+    }
     .lb-pilot{
       display:flex;
       align-items:center;
@@ -1758,6 +1770,11 @@
     .big-number{
       font-size:1.6rem;
       font-weight:700;
+    }
+    /* Push bottom section to bottom of flex cards */
+    .card-bottom-section{
+      margin-top:auto;
+      padding-top:12px;
     }
     .game-footer-row{
       margin-top:8px;
@@ -2311,15 +2328,18 @@
           <tbody id="leaderboard-table-body"></tbody>
         </table>
       </div>
-      <!-- Tip jar section -->
-      <div style="background:rgba(255,227,143,0.08);border:1px solid rgba(255,227,143,0.2);border-radius:8px;padding:8px;margin-top:16px;text-align:center;">
-        <div style="font-size:0.64rem;color:var(--gold);font-weight:600;">Tip jar · cloaksvmigos.eth</div>
-        <div style="font-size:0.58rem;color:var(--muted);">Any tip is appreciated!</div>
-      </div>
+      <!-- Bottom section pushed to bottom of card -->
+      <div class="card-bottom-section">
+        <!-- Tip jar section -->
+        <div style="background:rgba(255,227,143,0.08);border:1px solid rgba(255,227,143,0.2);border-radius:8px;padding:8px;text-align:center;">
+          <div style="font-size:0.64rem;color:var(--gold);font-weight:600;">Tip jar · cloaksvmigos.eth</div>
+          <div style="font-size:0.58rem;color:var(--muted);">Any tip is appreciated!</div>
+        </div>
 
-      <div class="game-footer-row" style="margin-top:12px;">
-        <button id="btn-leaderboard-play" class="btn-yellow" type="button" style="flex:1;">Play again</button>
-        <button id="btn-leaderboard-menu" class="ghost-btn" type="button" style="flex:1;">Main menu</button>
+        <div class="game-footer-row">
+          <button id="btn-leaderboard-play" class="btn-yellow" type="button" style="flex:1;">Play again</button>
+          <button id="btn-leaderboard-menu" class="ghost-btn" type="button" style="flex:1;">Main menu</button>
+        </div>
       </div>
     </div>
   </section>

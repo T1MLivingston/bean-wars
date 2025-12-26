@@ -241,6 +241,7 @@ class BeanWarsApp {
     this.beansCollected = 0;
     this.tutorialShown = false; // Track if special tutorial has been shown
     this.tutorialTimer = null; // Timer for auto-hiding tutorial
+    this.scoreSubmitted = false; // Prevent duplicate score submissions
 
     this.initialize();
   }
@@ -423,13 +424,17 @@ class BeanWarsApp {
       window.open(BLACKBIRD_CAFE_URL, '_blank');
     });
 
-    // Victory
-    addClickAndTouch('btn-victory-record', () => {
-      this.recordScore('victory');
+    addClickAndTouch('btn-gameover-leaderboard', () => {
+      this.showLeaderboard();
     });
 
+    // Victory
     addClickAndTouch('btn-victory-skip', () => {
       this.showScreen('home');
+    });
+
+    addClickAndTouch('btn-victory-leaderboard', () => {
+      this.showLeaderboard();
     });
 
     addClickAndTouch('btn-victory-visit-cafe', () => {
@@ -678,8 +683,9 @@ class BeanWarsApp {
       this.playerEmail = homeEmailInput.value.trim();
     }
 
-    // Reset beans collected
+    // Reset beans collected and score submission flag
     this.beansCollected = 0;
+    this.scoreSubmitted = false;
 
     this.showScreen('game');
     this.initializeGame();
@@ -938,6 +944,9 @@ class BeanWarsApp {
     if (hearts) hearts.textContent = stats.heartsRemaining;
 
     this.showScreen('gameover');
+
+    // Auto-submit score if email was provided
+    this.autoSubmitScore();
   }
 
   showVictory() {
@@ -980,6 +989,9 @@ class BeanWarsApp {
 
     this.showScreen('victory');
     this.startConfetti();
+
+    // Auto-submit score if email was provided
+    this.autoSubmitScore();
   }
 
   startConfetti() {
@@ -1086,7 +1098,36 @@ class BeanWarsApp {
     await this.submitScore('');
   }
 
-  async submitScore(email) {
+  async autoSubmitScore() {
+    // Only auto-submit if email was provided and not already submitted
+    if (this.scoreSubmitted) {
+      console.log('[Leaderboard] Score already submitted, skipping auto-submit');
+      return;
+    }
+
+    // Require valid email for auto-submit
+    if (!this.playerEmail || !this.isValidEmail(this.playerEmail)) {
+      console.log('[Leaderboard] No valid email provided, skipping auto-submit');
+      // Update status message to show score not recorded
+      const gameoverStatus = document.getElementById('gameover-score-status');
+      const victoryStatus = document.getElementById('victory-score-status');
+      const noEmailMessage = '<div style="font-size:0.72rem;color:var(--muted);font-weight:600;margin-bottom:2px;">Score not recorded</div><div style="font-size:0.64rem;color:var(--muted);line-height:1.4;">Enter your email on the main menu to join the leaderboard.</div>';
+      if (gameoverStatus) gameoverStatus.innerHTML = noEmailMessage;
+      if (victoryStatus) victoryStatus.innerHTML = noEmailMessage;
+      return;
+    }
+
+    // Auto-submit the score
+    await this.submitScore(this.playerEmail, true);
+  }
+
+  async submitScore(email, isAutoSubmit = false) {
+    // Prevent duplicate submissions
+    if (this.scoreSubmitted) {
+      console.log('[Leaderboard] Score already submitted, preventing duplicate');
+      return;
+    }
+
     const stats = this.gameEngine.getGameStats();
     const scoreData = {
       playerName: this.playerName.trim(),
@@ -1102,29 +1143,49 @@ class BeanWarsApp {
       heartsRemaining: stats.heartsRemaining
     };
 
+    // Mark as submitted immediately to prevent race conditions
+    this.scoreSubmitted = true;
+
     try {
       const result = await leaderboardManager.saveScore(scoreData);
 
       // Check if submission was successful
       if (!result.success) {
         console.error('Score submission failed:', result.error);
-        // Show error to user
-        const errorMsg = result.error?.message || 'Failed to save score. Please try again.';
-        alert(`Could not save score: ${errorMsg}`);
-        // Still show leaderboard so they can see their local score
+        // Only show alert for manual submissions
+        if (!isAutoSubmit) {
+          const errorMsg = result.error?.message || 'Failed to save score. Please try again.';
+          alert(`Could not save score: ${errorMsg}`);
+        }
+        // Update status message
+        const gameoverStatus = document.getElementById('gameover-score-status');
+        const victoryStatus = document.getElementById('victory-score-status');
+        const errorMessage = '<div style="font-size:0.72rem;color:#ff6b9d;font-weight:600;margin-bottom:2px;">Could not save score</div><div style="font-size:0.64rem;color:var(--muted);line-height:1.4;">Score saved locally. Try again later.</div>';
+        if (gameoverStatus) gameoverStatus.innerHTML = errorMessage;
+        if (victoryStatus) victoryStatus.innerHTML = errorMessage;
       } else {
         console.log('Score submitted successfully!');
+        // Update status message to confirm
+        const gameoverStatus = document.getElementById('gameover-score-status');
+        const victoryStatus = document.getElementById('victory-score-status');
+        const successMessage = '<div style="font-size:0.72rem;color:var(--accent);font-weight:600;margin-bottom:2px;">Score recorded to leaderboard!</div><div style="font-size:0.64rem;color:var(--muted);line-height:1.4;">Check the leaderboard to see your ranking.</div>';
+        if (gameoverStatus) gameoverStatus.innerHTML = successMessage;
+        if (victoryStatus) victoryStatus.innerHTML = successMessage;
       }
 
-      // Hide modal
+      // Hide modal if visible
       const modal = document.getElementById('email-modal-overlay');
       if (modal) modal.classList.remove('active');
 
-      // Show leaderboard
-      this.showLeaderboard();
+      // Only navigate to leaderboard for manual submissions
+      if (!isAutoSubmit) {
+        this.showLeaderboard();
+      }
     } catch (error) {
       console.error('Error submitting score:', error);
-      alert('Error saving score. Please try again.');
+      if (!isAutoSubmit) {
+        alert('Error saving score. Please try again.');
+      }
     }
   }
 
@@ -1256,25 +1317,6 @@ class BeanWarsApp {
       this.selectedSide = null;
     }
 
-    // Auto-focus email input on end screens (especially useful for mobile)
-    if (screenId === 'gameover' || screenId === 'victory') {
-      // Use setTimeout to ensure the screen is fully shown before focusing
-      setTimeout(() => {
-        const emailInput = document.getElementById(
-          screenId === 'gameover' ? 'gameover-email-input' : 'victory-email-input'
-        );
-        if (emailInput) {
-          // Focus the input to trigger mobile keyboard
-          emailInput.focus();
-
-          // Additional mobile keyboard trigger attempts
-          // Some mobile browsers require user interaction first, but this works in many cases
-          if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-            emailInput.click();
-          }
-        }
-      }, 300); // Small delay to ensure DOM is ready
-    }
   }
 }
 

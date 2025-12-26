@@ -431,25 +431,70 @@ export class GameEngine {
     const enemySprites = this.getLevelEnemySprites(levelConfig);
     const randomSprite = enemySprites[Math.floor(Math.random() * enemySprites.length)];
 
-    // Replace emoji with enemy sprite image (with side-appropriate background)
+    // Replace emoji with enemy sprite image (no background - PNG transparency)
     if (emojiEl) {
-      // Use Cloak gray for Cloak side, Migo blue for Migo side
-      const bgColor = this.player && this.player.character.side === 'migo' ? '#79a4f9' : '#5b6170';
-      emojiEl.innerHTML = `<img src="${randomSprite}" alt="Enemy" style="width:64px;height:64px;image-rendering:pixelated;border-radius:8px;background-color:${bgColor};padding:4px;">`;
+      emojiEl.innerHTML = `<img src="${randomSprite}" alt="Enemy" style="width:64px;height:64px;image-rendering:pixelated;">`;
     }
 
-    // Add gameplay tip
-    const tips = [
-      'TIP: Press E or tap the Blackbird logo to use your Special!',
-      'TIP: Collect beans for bonus points!',
-      'TIP: Hearts restore your lives - don\'t miss them!',
-      'TIP: Dodge enemy bullets by moving side to side!',
-      'TIP: Your Special charges as you defeat enemies!',
-      'TIP: Boss enemies have health bars - keep shooting!'
+    // Crypto/NFT educational facts
+    const facts = [
+      // Bitcoin facts
+      'Bitcoin was created in 2009 by the pseudonymous Satoshi Nakamoto.',
+      'The first Bitcoin transaction was 10,000 BTC for two pizzas in 2010.',
+      'There will only ever be 21 million Bitcoin in existence.',
+      'Bitcoin\'s smallest unit (0.00000001 BTC) is called a Satoshi.',
+      'The Bitcoin whitepaper was published on October 31, 2008.',
+      'Bitcoin uses proof-of-work consensus to secure the network.',
+      'The first Bitcoin block is called the "Genesis Block".',
+      'Bitcoin halving events occur roughly every 4 years.',
+      'Bitcoin is often called "digital gold" due to its scarcity.',
+      'The Bitcoin network processes about 7 transactions per second.',
+      'Bitcoin\'s blockchain has never been hacked since its creation.',
+      'Over 19 million Bitcoin have already been mined.',
+      'Bitcoin mining difficulty adjusts every 2,016 blocks.',
+      'The first Bitcoin exchange rate was $0.0008 per BTC in 2009.',
+      'Bitcoin is legal tender in El Salvador since 2021.',
+      'The Lightning Network enables faster Bitcoin transactions.',
+      'Bitcoin\'s energy consumption rivals small countries.',
+      'Lost Bitcoin wallets hold an estimated 3-4 million BTC forever.',
+      'Bitcoin inspired over 20,000 other cryptocurrencies.',
+      'The term "HODL" originated from a 2013 Bitcoin forum typo.',
+      // Ethereum facts
+      'Ethereum was proposed by Vitalik Buterin in 2013.',
+      'Ethereum launched on July 30, 2015.',
+      'Smart contracts were popularized by Ethereum.',
+      'ETH is the native currency of the Ethereum network.',
+      'Ethereum switched from proof-of-work to proof-of-stake in 2022.',
+      'The Ethereum merge reduced energy consumption by ~99.95%.',
+      'NFTs (Non-Fungible Tokens) exploded on Ethereum in 2021.',
+      'ERC-721 is the standard for NFTs on Ethereum.',
+      'ERC-20 is the standard for fungible tokens on Ethereum.',
+      'Ethereum processes about 30 transactions per second.',
+      'Gas fees on Ethereum fluctuate based on network demand.',
+      'The Ethereum Foundation is based in Switzerland.',
+      'Ethereum enables decentralized applications (dApps).',
+      'Layer 2 solutions help scale Ethereum transactions.',
+      'Ethereum Name Service (ENS) provides .eth domain names.',
+      'DeFi (Decentralized Finance) largely runs on Ethereum.',
+      'Ethereum\'s Beacon Chain launched in December 2020.',
+      'Vitalik Buterin was 19 when he proposed Ethereum.',
+      'Ethereum has a vibrant developer community worldwide.',
+      'Staking ETH helps secure the Ethereum network.',
+      // Nakamigos & Cloaks facts
+      'Nakamigos launched in March 2023 as a free mint.',
+      'Nakamigos features 20,000 unique pixel art characters.',
+      'Nakamigos art is inspired by classic pixel game aesthetics.',
+      'Cloaks are a faction within the Nakamigos universe.',
+      'Migos are another faction in the Nakamigos world.',
+      'Nakamigos was created by HiFo Labs.',
+      'The Nakamigos community is known for its meme culture.',
+      'Nakamigos holders often display their NFTs as profile pictures.',
+      'The Nakamigos collection sold out within hours of launch.',
+      'Nakamigos represents the spirit of Web3 community building.'
     ];
-    const randomTip = tips[Math.floor(Math.random() * tips.length)];
+    const randomFact = facts[Math.floor(Math.random() * facts.length)];
 
-    if (subtitleEl) subtitleEl.textContent = randomTip;
+    if (subtitleEl) subtitleEl.textContent = randomFact;
     if (countdownEl) countdownEl.textContent = `Level ${nextLevel} starting...`;
 
     // Show overlay with blur effect on canvas
@@ -741,6 +786,7 @@ export class GameEngine {
         const dogData = this.beeple.createDogSpawn();
         const dog = new Boss(dogData.x, dogData.y, dogData.level, dogData.bossCharacter, true);
         dog.isDog = true; // Mark as spawned dog
+        dog.fixedProjectile = dogData.fixedProjectile; // Assign unique projectile to this dog
         this.enemies.push(dog);
         this.beepleDogsSpawnedTotal++; // Increment total count
         console.log(`Beeple Dog spawned (${this.beepleDogsSpawnedTotal}/${this.maxBeepleDogs} total)`);

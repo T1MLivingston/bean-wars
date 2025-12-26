@@ -227,6 +227,27 @@ import { leaderboardManager } from './utils/leaderboard.js';
 import { CHARACTERS, GAME_STATES, BEAN_POINTS } from './config/constants.js';
 import { BLACKBIRD_CAFE_URL } from './config/googleSheets.js';
 
+// Leaderboard image mapping: original character images → leaderboard-specific images with backgrounds
+const LEADERBOARD_IMAGE_MAP = {
+  'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e19872724aa3ba4ad_N_9770.png': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4fcd62d13e75c5d526_N_9770%20Small.jpeg',
+  'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ec00212b1b303ce07_N_19130.png': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4faee3726ca69abf46_N_19130%20Small.jpeg',
+  'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ee043e99baed366a1_n_17763.png': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4fbdd7184b657c0f77_n_17763%20Small.jpeg',
+  'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e7e99d28670266a13_N_2818.png': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4fbf7a8fb585fc23f0_N_2818%20Small.jpeg',
+  'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24eea51a7384061698b_c_19431.png': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4fedfae48bfb35d751_c_19431%20Small.jpeg',
+  'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e962d34eb4472da90_c_11292.png': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4f9b06abd73f9538c3_c_11292%20Small.jpeg',
+  'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24edcb42d79f6aef702_n_2869.png': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9b2f46f39f77faade70b_2869%20Small.jpeg',
+  'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e0afc9c0f75ff097c_c_16564.png': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4f0dd4c5428bf07dc8_c_16564%20Small.jpeg',
+  'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ee1e3bdf8eb1d3d97_c_7130.png': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4f934bb3527e18427a_c_7130%20Small.jpeg',
+  'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e3333bf67710ef8d0_c_151.png': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4f3cf08f8c7a7f8df8_c_151%20Small.jpeg',
+  'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24eafcfe74681d63ca1_n_6672.png': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4f73ee5ad0384b0526_n_6672%20Small.jpeg',
+  'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ee3a8c903c6bf3ab0_c_1887.png': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9bc58e28567b381f1ce4_1887%20Small.jpeg'
+};
+
+// Helper function to get leaderboard image (with fallback to original)
+function getLeaderboardImage(originalUrl) {
+  return LEADERBOARD_IMAGE_MAP[originalUrl] || originalUrl;
+}
+
 class BeanWarsApp {
   constructor() {
     this.currentScreen = 'home';
@@ -639,9 +660,15 @@ class BeanWarsApp {
       `;
     };
 
-    // Add compact detail card - no "How to Play" section to prevent scrolling
+    // Add compact detail card with stats
     const detailCard = document.createElement('div');
     detailCard.className = 'char-detail-card';
+
+    // Calculate stat percentages (max values based on character ranges)
+    const speedPercent = Math.min((character.speed / 250) * 100, 100);
+    const fireRatePercent = Math.min((character.fireRate / 5) * 100, 100);
+    const bulletSpeedPercent = Math.min((character.bulletSpeed / 360) * 100, 100);
+
     detailCard.innerHTML = `
       <div class="char-detail-header">
         <div class="char-detail-portrait">
@@ -656,10 +683,36 @@ class BeanWarsApp {
         </div>
       </div>
 
-      <div class="char-detail-ability" style="margin-top:8px;">
+      <div class="char-stats" style="margin-top:8px;padding:6px 8px;background:rgba(127,208,255,0.08);border-radius:8px;border:1px solid rgba(127,208,255,0.2);">
+        <div style="font-size:0.62rem;color:var(--accent);font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.08em;">Stats</div>
+        <div class="stat-row" style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+          <span style="font-size:0.62rem;color:var(--muted);width:55px;">Speed</span>
+          <div style="flex:1;height:6px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden;">
+            <div style="width:${speedPercent}%;height:100%;background:linear-gradient(90deg,#7fd0ff,#63b5ff);border-radius:3px;"></div>
+          </div>
+        </div>
+        <div class="stat-row" style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+          <span style="font-size:0.62rem;color:var(--muted);width:55px;">Fire Rate</span>
+          <div style="flex:1;height:6px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden;">
+            <div style="width:${fireRatePercent}%;height:100%;background:linear-gradient(90deg,#ffe38f,#ffb673);border-radius:3px;"></div>
+          </div>
+        </div>
+        <div class="stat-row" style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:0.62rem;color:var(--muted);width:55px;">Bullet Spd</span>
+          <div style="flex:1;height:6px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden;">
+            <div style="width:${bulletSpeedPercent}%;height:100%;background:linear-gradient(90deg,#ff6b9d,#ff4b6a);border-radius:3px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="char-detail-ability" style="margin-top:6px;">
         <div class="ability-title">SPECIAL ABILITY</div>
         <div class="ability-name">${character.specialName}</div>
         <div class="ability-desc">${character.specialDescription}</div>
+      </div>
+
+      <div class="char-perk" style="margin-top:6px;font-size:0.62rem;color:var(--muted);padding:4px 6px;background:rgba(255,227,143,0.1);border-radius:6px;border:1px solid rgba(255,227,143,0.2);">
+        <strong style="color:var(--gold);">Movement:</strong> ${character.movementPerk}
       </div>
     `;
 
@@ -1231,13 +1284,15 @@ class BeanWarsApp {
       const sideColor = score.side === 'cloak' ? '#5b6170' : '#79a4f9';
       const runTime = leaderboardManager.formatTime(score.run_time || 0);
       const rank = index + 1;
+      // Use leaderboard-specific images with built-in backgrounds (no stroke needed)
+      const leaderboardImg = getLeaderboardImage(score.character_image || '');
 
       return `
         <tr class="${isTop ? 'leaderboard-top' : ''}" style="background: linear-gradient(to right, ${sideColor}33 0%, transparent 100%);">
           <td><strong>${rank}</strong></td>
           <td>
-            <div class="lb-character" style="background-color: ${sideColor}; padding: 4px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;">
-              <img src="${score.character_image || ''}" alt="" class="lb-avatar" onerror="this.style.display='none'">
+            <div class="lb-character" style="display: inline-flex; align-items: center; justify-content: center;">
+              <img src="${leaderboardImg}" alt="" class="lb-avatar" style="border-radius: 6px;" onerror="this.style.display='none'">
             </div>
           </td>
           <td><strong>${score.player_name || 'Pilot'}</strong></td>

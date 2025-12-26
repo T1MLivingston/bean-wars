@@ -87,7 +87,9 @@ export const ENEMY_TYPES = {
     speed: 1.2,
     fireRate: 7000,
     points: 150,
-    behavior: 'horizontal_bounce' // Changed from zigzag to horizontal movement
+    behavior: 'horizontal_bounce', // Changed from zigzag to horizontal movement
+    hitboxWidth: 26, // Reduced hitbox for easier dodging
+    hitboxHeight: 26
   },
   CAPPUCCINO: {
     id: 'cappuccino',
@@ -153,7 +155,9 @@ export const ENEMY_TYPES = {
     speed: 0.3,
     fireRate: 6500,
     points: 350,
-    behavior: 'splitter'
+    behavior: 'splitter',
+    hitboxWidth: 26, // Reduced hitbox for easier dodging
+    hitboxHeight: 26
   },
   FROG: {
     id: 'frog',

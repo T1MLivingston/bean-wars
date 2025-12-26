@@ -436,8 +436,8 @@ export class GameEngine {
       emojiEl.innerHTML = `<img src="${randomSprite}" alt="Enemy" style="width:64px;height:64px;image-rendering:pixelated;">`;
     }
 
-    // Crypto/NFT educational facts
-    const facts = [
+    // Common Bitcoin & Ethereum educational facts
+    const commonFacts = [
       // Bitcoin facts
       'Bitcoin was created in 2009 by the pseudonymous Satoshi Nakamoto.',
       'The first Bitcoin transaction was 10,000 BTC for two pizzas in 2010.',
@@ -455,7 +455,6 @@ export class GameEngine {
       'The first Bitcoin exchange rate was $0.0008 per BTC in 2009.',
       'Bitcoin is legal tender in El Salvador since 2021.',
       'The Lightning Network enables faster Bitcoin transactions.',
-      'Bitcoin\'s energy consumption rivals small countries.',
       'Lost Bitcoin wallets hold an estimated 3-4 million BTC forever.',
       'Bitcoin inspired over 20,000 other cryptocurrencies.',
       'The term "HODL" originated from a 2013 Bitcoin forum typo.',
@@ -479,20 +478,53 @@ export class GameEngine {
       'Ethereum\'s Beacon Chain launched in December 2020.',
       'Vitalik Buterin was 19 when he proposed Ethereum.',
       'Ethereum has a vibrant developer community worldwide.',
-      'Staking ETH helps secure the Ethereum network.',
-      // Nakamigos & Cloaks facts
+      'Staking ETH helps secure the Ethereum network.'
+    ];
+
+    // Cloaks-specific facts
+    const cloaksFacts = [
+      'Cloaks are the mysterious faction within the Nakamigos universe.',
+      'Cloaks represent the shadowy side of the Nakamigos world.',
+      'Cloaks have horizontal movement freedom in Bean Wars!',
+      'The Cloak faction is known for their stealth abilities.',
+      'Cloaks emerged from the pixel art depths of Web3.',
+      'Cloak holders are part of an elite Nakamigos community.',
+      'The Cloaks aesthetic features darker, mysterious tones.',
+      'Cloaks vs Migos is the ultimate Nakamigos showdown.',
+      'Cloaks were part of the original Nakamigos free mint.',
+      'The Cloak faction brings balance to the Nakamigos ecosystem.'
+    ];
+
+    // Migos-specific facts
+    const migosFacts = [
+      'Migos are the vibrant faction within the Nakamigos universe.',
+      'Migos represent the colorful side of the Nakamigos world.',
+      'Migos have vertical movement freedom in Bean Wars!',
+      'The Migo faction is known for their bold personalities.',
+      'Migos emerged from the pixel art creativity of Web3.',
+      'Migo holders are part of the spirited Nakamigos community.',
+      'The Migos aesthetic features bright, energetic colors.',
+      'Migos vs Cloaks is the ultimate Nakamigos showdown.',
+      'Migos were part of the original Nakamigos free mint.',
+      'The Migo faction brings energy to the Nakamigos ecosystem.'
+    ];
+
+    // General Nakamigos facts (shown for both sides)
+    const nakamigosCommon = [
       'Nakamigos launched in March 2023 as a free mint.',
       'Nakamigos features 20,000 unique pixel art characters.',
       'Nakamigos art is inspired by classic pixel game aesthetics.',
-      'Cloaks are a faction within the Nakamigos universe.',
-      'Migos are another faction in the Nakamigos world.',
       'Nakamigos was created by HiFo Labs.',
       'The Nakamigos community is known for its meme culture.',
       'Nakamigos holders often display their NFTs as profile pictures.',
       'The Nakamigos collection sold out within hours of launch.',
       'Nakamigos represents the spirit of Web3 community building.'
     ];
-    const randomFact = facts[Math.floor(Math.random() * facts.length)];
+
+    // Combine facts based on player's side (70% common Bitcoin/ETH, 30% side-specific)
+    const sideFacts = this.character?.side === 'migo' ? migosFacts : cloaksFacts;
+    const allFacts = [...commonFacts, ...nakamigosCommon, ...sideFacts, ...sideFacts]; // Double side facts for higher chance
+    const randomFact = allFacts[Math.floor(Math.random() * allFacts.length)];
 
     if (subtitleEl) subtitleEl.textContent = randomFact;
     if (countdownEl) countdownEl.textContent = `Level ${nextLevel} starting...`;
@@ -828,10 +860,26 @@ export class GameEngine {
                   console.log('[Boss Death] Boss killed, starting 1.2s death sequence');
                   this.bossIsDying = true; // Prevent level completion checks
                   this.bossDeathTimer = 0; // Reset death timer
+
+                  // Spawn 2 hearts when main boss dies (levels 1-4 bosses)
+                  if (!enemy.isBeeple && !enemy.isDog && !enemy.isMini) {
+                    for (let h = 0; h < 2; h++) {
+                      const heartX = enemy.x + (h === 0 ? -20 : 20);
+                      const heartY = enemy.y;
+                      this.powerups.push(new Powerup(heartX, heartY, POWERUP_TYPES.HEART));
+                    }
+                    console.log('[Boss Death] Spawned 2 hearts from boss death');
+                  }
                 } else {
                   // Multiple bosses dying - reset timer to ensure full animation for last boss
                   console.log('[Boss Death] Additional boss killed, resetting death timer');
                   this.bossDeathTimer = 0;
+                }
+
+                // Spawn 1 heart when Beeple dogs die
+                if (enemy.isDog) {
+                  this.powerups.push(new Powerup(enemy.x, enemy.y, POWERUP_TYPES.HEART));
+                  console.log('[Boss Death] Spawned 1 heart from Beeple dog death');
                 }
               }
 

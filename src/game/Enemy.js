@@ -4,14 +4,16 @@ export class Enemy {
   constructor(x, y, typeId = 'basic', levelMultiplier = 1) {
     this.x = x;
     this.y = y;
-    this.width = 29; // Increased by 5% from 28px (28 * 1.05 = 29.4 → 29)
-    this.height = 29; // Increased by 5% from 28px (28 * 1.05 = 29.4 → 29)
 
     // Get enemy type configuration
     const typeKey = Object.keys(ENEMY_TYPES).find(
       key => ENEMY_TYPES[key].id === typeId
     );
     this.typeConfig = typeKey ? ENEMY_TYPES[typeKey] : ENEMY_TYPES.BASIC;
+
+    // Use custom hitbox sizes if defined, otherwise default to 29x29
+    this.width = this.typeConfig.hitboxWidth || 29;
+    this.height = this.typeConfig.hitboxHeight || 29;
 
     this.type = this.typeConfig.id;
     this.health = Math.floor(this.typeConfig.health * levelMultiplier);
@@ -20,11 +22,15 @@ export class Enemy {
     this.vx = this.baseSpeed;
     this.vy = 0;
 
-    // Staggered firing: significant initial delay to prevent enemies firing immediately at level start
-    // Each enemy gets 2000-5000ms initial delay plus randomized offset
-    const initialDelay = 2000 + Math.random() * 3000;
-    // Each enemy also gets randomized offset within their fire rate window for even more spread
-    this.lastFireTime = -Math.random() * this.typeConfig.fireRate * 3.0 - initialDelay;
+    // Staggered firing: each enemy has a "firing enabled" time that must pass before they can shoot
+    // Only 2-3 enemies can fire in the first 2 seconds - most must wait 3-8 seconds
+    // 20% of enemies can fire early (1.5-3s), 80% must wait longer (3-8s)
+    const isEarlyShooter = Math.random() < 0.2; // Only 20% can be early shooters
+    this.firingEnabledTime = isEarlyShooter
+      ? (1500 + Math.random() * 1500)  // Early: 1.5-3 seconds
+      : (3000 + Math.random() * 5000); // Late: 3-8 seconds
+    this.gameStartTime = Date.now(); // Track when this enemy was created
+    this.lastFireTime = 0;
     this.fireRate = this.typeConfig.fireRate;
     this.points = this.typeConfig.points;
     this.behavior = this.typeConfig.behavior;
@@ -274,6 +280,12 @@ export class Enemy {
   }
 
   canFire(currentTime) {
+    // Check if firing is enabled yet (staggered start)
+    const timeSinceSpawn = Date.now() - this.gameStartTime;
+    if (timeSinceSpawn < this.firingEnabledTime) {
+      return false; // Can't fire until enabled time passes
+    }
+
     const timeSinceFire = currentTime - this.lastFireTime;
 
     // Different fire probabilities for different types

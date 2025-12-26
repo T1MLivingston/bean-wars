@@ -331,6 +331,7 @@ function addScore(data) {
 /**
  * Get scores from the leaderboard
  * IMPORTANT: This NEVER returns email hashes or any email data
+ * Handles both 12-column (no Email) and 13-column (with Email) sheets
  */
 function getScores(side, limit) {
   const sheet = getOrCreateSheet();
@@ -340,22 +341,50 @@ function getScores(side, limit) {
     return [];
   }
 
-  const data = sheet.getRange(2, 1, lastRow - 1, 12).getValues();
+  // Check how many columns we have (handles both old 12-col and new 13-col sheets)
+  const lastCol = sheet.getLastColumn();
+  const numCols = Math.min(lastCol, 13);
+  const data = sheet.getRange(2, 1, lastRow - 1, numCols).getValues();
 
-  let scores = data.map(row => ({
-    timestamp: row[0],
-    playerName: row[1],
-    // EmailHash (row[2]) is NEVER included in response
-    characterId: row[3],
-    characterName: row[4],
-    characterImage: row[5],
-    side: row[6],
-    score: row[7],
-    levelReached: row[8],
-    runTime: row[9],
-    specialsUsed: row[10],
-    heartsRemaining: row[11]
-  }));
+  // Detect if we have the extra Email column by checking column headers
+  // If column 3 (index 2) header is "Email" or "EmailHash" AND column 4 exists, we have 13 columns
+  const headerRow = sheet.getRange(1, 1, 1, numCols).getValues()[0];
+  const hasEmailColumn = (headerRow[2] === 'Email' && headerRow[3] === 'EmailHash') || numCols === 13;
+
+  let scores;
+  if (hasEmailColumn && numCols >= 13) {
+    // 13-column format: Timestamp | PlayerName | Email | EmailHash | CharacterId | CharacterName | CharacterImage | Side | Score | LevelReached | RunTime | SpecialsUsed | HeartsRemaining
+    scores = data.map(row => ({
+      timestamp: row[0],
+      playerName: row[1],
+      // Email (row[2]) and EmailHash (row[3]) are NEVER included in response
+      characterId: row[4],
+      characterName: row[5],
+      characterImage: row[6],
+      side: row[7],
+      score: row[8],
+      levelReached: row[9],
+      runTime: row[10],
+      specialsUsed: row[11],
+      heartsRemaining: row[12]
+    }));
+  } else {
+    // 12-column format: Timestamp | PlayerName | EmailHash | CharacterId | CharacterName | CharacterImage | Side | Score | LevelReached | RunTime | SpecialsUsed | HeartsRemaining
+    scores = data.map(row => ({
+      timestamp: row[0],
+      playerName: row[1],
+      // EmailHash (row[2]) is NEVER included in response
+      characterId: row[3],
+      characterName: row[4],
+      characterImage: row[5],
+      side: row[6],
+      score: row[7],
+      levelReached: row[8],
+      runTime: row[9],
+      specialsUsed: row[10],
+      heartsRemaining: row[11]
+    }));
+  }
 
   if (side && side !== 'all') {
     scores = scores.filter(s => s.side === side);

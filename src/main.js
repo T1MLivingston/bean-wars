@@ -1315,6 +1315,15 @@ class BeanWarsApp {
       // Use leaderboard-specific images with built-in backgrounds (no stroke needed)
       const leaderboardImg = getLeaderboardImage(score.character_image || '');
 
+      // Detect and fix column mismatch issue: if score is a string (like "cloak"), columns are wrong
+      let displayScore = score.score;
+      if (typeof displayScore === 'string' && ['cloak', 'migo'].includes(displayScore)) {
+        // Column mismatch detected - score column contains side value
+        // Try to use level_reached as fallback or show 0
+        displayScore = score.level_reached || 0;
+        console.warn('[Leaderboard] Column mismatch detected - score contains side value. Please delete and recreate the Leaderboard sheet in Google Sheets.');
+      }
+
       return `
         <tr class="${isTop ? 'leaderboard-top' : ''}" style="background: linear-gradient(to right, ${sideColor}33 0%, transparent 100%);">
           <td><strong>${rank}</strong></td>
@@ -1325,7 +1334,7 @@ class BeanWarsApp {
           </td>
           <td><strong>${score.player_name || 'Pilot'}</strong></td>
           <td>${runTime}</td>
-          <td><strong>${score.score}</strong></td>
+          <td><strong>${displayScore}</strong></td>
         </tr>
       `;
     }).join('');

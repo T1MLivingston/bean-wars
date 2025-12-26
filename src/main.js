@@ -525,27 +525,21 @@ class BeanWarsApp {
   }
 
   setupMarquees() {
-    // Animate marquees
-    const animateMarquee = (trackId, speed) => {
+    // Setup marquees - duplicate content for seamless CSS animation loop
+    // CSS handles the actual animation (smoother than JS setInterval)
+    const setupMarquee = (trackId) => {
       const track = document.getElementById(trackId);
       if (!track) return;
 
+      // Duplicate images for seamless infinite scroll
+      // CSS animation translates 0% to -50%, then loops seamlessly
       const images = Array.from(track.children);
       const clone = images.map(img => img.cloneNode(true));
       clone.forEach(img => track.appendChild(img));
-
-      let position = 0;
-      setInterval(() => {
-        position -= speed;
-        track.style.transform = `translateX(${position}px)`;
-        if (Math.abs(position) >= track.scrollWidth / 2) {
-          position = 0;
-        }
-      }, 16);
     };
 
-    animateMarquee('marquee-cloaks', 0.5);
-    animateMarquee('marquee-migos', 0.5);
+    setupMarquee('marquee-cloaks');
+    setupMarquee('marquee-migos');
   }
 
   validateName() {

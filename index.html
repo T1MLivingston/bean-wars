@@ -114,6 +114,8 @@
       min-height:560px;
       max-height:min(640px, calc(100vh - 30px)); /* Adapt to viewport, max 640px */
       overflow-y:auto; /* Fallback scroll for very small screens */
+      scroll-behavior:smooth; /* Smooth scrolling on all cards */
+      -webkit-overflow-scrolling:touch; /* Smooth momentum scrolling on iOS */
     }
 
     /* On very small screens, reduce min-height to prevent scrolling */
@@ -125,6 +127,8 @@
       #screen-victory .card{
         min-height:auto;
         max-height:calc(100vh - 25px);
+        scroll-behavior:smooth;
+        -webkit-overflow-scrolling:touch;
       }
     }
 
@@ -431,20 +435,24 @@
     /* Seamless infinite scroll with duplicated content for smooth looping */
     #marquee-cloaks{
       animation: scrollLeft 30s linear infinite;
+      will-change: transform; /* GPU acceleration for smooth scrolling */
+      backface-visibility: hidden; /* Prevent flickering on some browsers */
     }
     #marquee-migos{
       animation: scrollRight 30s linear infinite;
+      will-change: transform; /* GPU acceleration for smooth scrolling */
+      backface-visibility: hidden; /* Prevent flickering on some browsers */
     }
 
     /* Perfectly smooth infinite scroll - content is duplicated so we translate exactly half */
     @keyframes scrollLeft {
-      from { transform: translateX(0%); }
-      to { transform: translateX(-50%); }
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(-50%, 0, 0); }
     }
 
     @keyframes scrollRight {
-      from { transform: translateX(-50%); }
-      to { transform: translateX(0%); }
+      from { transform: translate3d(-50%, 0, 0); }
+      to { transform: translate3d(0, 0, 0); }
     }
 
     .view-on{
@@ -750,14 +758,14 @@
     }
     @keyframes leaderboardPulse{
       0%, 100%{
-        box-shadow:0 0 8px rgba(127,208,255,0.4);
+        transform:scale(1);
       }
       50%{
-        box-shadow:0 0 20px rgba(127,208,255,0.9), 0 0 30px rgba(255,227,143,0.5);
+        transform:scale(1.05);
       }
     }
     .btn-leaderboard-pulse{
-      animation:leaderboardPulse 1.5s ease-in-out infinite;
+      animation:leaderboardPulse 2s ease-in-out infinite;
     }
     .char-portrait{
       width:100%; /* Fill the card */

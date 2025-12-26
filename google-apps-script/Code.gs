@@ -1,17 +1,15 @@
 /**
- * Bean Wars Leaderboard - Google Apps Script (SECURE VERSION v2)
+ * Bean Wars Leaderboard - Google Apps Script (SECURE VERSION v3)
  *
  * SECURITY FEATURES:
  * - HMAC-SHA256 signature verification (no plaintext secrets in requests)
  * - Timestamp verification (5 minute window)
  * - Nonce replay protection via CacheService
- * - Emails hashed with HMAC + server-side pepper (never stored plaintext)
- * - Emails NEVER returned in API responses
+ * - Emails stored for business use but NEVER returned in API responses
  * - Input validation and sanitization
  *
  * REQUIRED SCRIPT PROPERTIES:
  *   SIGNING_SECRET   - Must match BEANWARS_SIGNING_SECRET in Vercel
- *   EMAIL_HASH_PEPPER - Random string for email hashing (different from signing secret)
  *
  * SETUP INSTRUCTIONS:
  * 1. Create a new Google Sheet
@@ -21,7 +19,6 @@
  *    - Click the gear icon (Project Settings)
  *    - Scroll to "Script Properties"
  *    - Add: SIGNING_SECRET = (same value as BEANWARS_SIGNING_SECRET in Vercel)
- *    - Add: EMAIL_HASH_PEPPER = (different random 32+ char string)
  * 5. Click "Deploy" > "New deployment"
  * 6. Select type: "Web app"
  * 7. Set "Execute as": "Me"
@@ -274,11 +271,11 @@ function getOrCreateSheet() {
 
   if (!sheet) {
     sheet = ss.insertSheet(SHEET_NAME);
-    // Add headers - note EmailHash is stored but NEVER returned
+    // Add headers - Email is stored but NEVER returned in API responses
     const headers = [
       'Timestamp',
       'PlayerName',
-      'EmailHash',  // HMAC hash with pepper, NOT plain email
+      'Email',  // Plain email for business use (never returned in API)
       'CharacterId',
       'CharacterName',
       'CharacterImage',
@@ -299,7 +296,7 @@ function getOrCreateSheet() {
 
 /**
  * Add a new score to the leaderboard
- * Email is hashed with HMAC+pepper before storage
+ * Email is stored for business use but NEVER returned in API responses
  */
 function addScore(data) {
   const sheet = getOrCreateSheet();
@@ -310,10 +307,13 @@ function addScore(data) {
   const specialsUsed = Number(data.specialsUsed);
   const heartsRemaining = Number(data.heartsRemaining);
 
+  // Sanitize and normalize email
+  const email = data.playerEmail ? String(data.playerEmail).toLowerCase().trim().slice(0, 100) : '';
+
   const row = [
     new Date().toISOString(),
     sanitize(data.playerName, MAX_NAME_LENGTH),
-    hashEmail(data.playerEmail),  // Store HMAC hash, not plain email
+    email,  // Store plain email (never returned in API responses)
     sanitize(data.characterId, 50),
     sanitize(data.characterName, 50),
     sanitize(data.characterImage, 200),
@@ -330,8 +330,8 @@ function addScore(data) {
 
 /**
  * Get scores from the leaderboard
- * IMPORTANT: This NEVER returns email hashes or any email data
- * Handles both 12-column (no Email) and 13-column (with Email) sheets
+ * IMPORTANT: This NEVER returns emails in API responses (for privacy)
+ * Handles both 12-column and 13-column sheet formats
  */
 function getScores(side, limit) {
   const sheet = getOrCreateSheet();
@@ -416,14 +416,12 @@ function getScores(side, limit) {
 function testSetup() {
   const sheet = getOrCreateSheet();
   const signingSecret = getScriptProperty('SIGNING_SECRET');
-  const emailPepper = getScriptProperty('EMAIL_HASH_PEPPER');
 
   Logger.log('=== Bean Wars Leaderboard Setup Check ===');
   Logger.log('');
   Logger.log('Sheet: ' + (sheet ? sheet.getName() : 'ERROR - could not create'));
   Logger.log('');
   Logger.log('SIGNING_SECRET configured: ' + (signingSecret ? 'YES ✓' : 'NO ✗ - REQUIRED!'));
-  Logger.log('EMAIL_HASH_PEPPER configured: ' + (emailPepper ? 'YES ✓' : 'NO ✗ - RECOMMENDED!'));
   Logger.log('');
 
   if (!signingSecret) {
@@ -434,15 +432,7 @@ function testSetup() {
     Logger.log('2. Scroll to "Script Properties"');
     Logger.log('3. Click "Add script property"');
     Logger.log('4. Add SIGNING_SECRET = (same value as BEANWARS_SIGNING_SECRET in Vercel)');
-    Logger.log('5. Add EMAIL_HASH_PEPPER = (a different random 32+ char string)');
-  }
-
-  if (!emailPepper) {
-    Logger.log('WARNING: EMAIL_HASH_PEPPER not set - emails will use plain SHA-256');
-    Logger.log('This is less secure. Please add EMAIL_HASH_PEPPER to Script Properties.');
-  }
-
-  if (signingSecret && emailPepper) {
+  } else {
     Logger.log('All required properties configured! ✓');
     Logger.log('');
     Logger.log('Ready to deploy as web app.');

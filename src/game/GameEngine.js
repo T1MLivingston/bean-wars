@@ -708,12 +708,12 @@ export class GameEngine {
       return;
     }
 
-    // Handle boss death timer (1.2 second delay before level completion)
+    // Handle boss death timer (3.2 second delay before level completion - gives time to collect hearts)
     if (this.bossIsDying) {
       this.bossDeathTimer += deltaTime;
-      // Boss death sequence complete after 1200ms
-      if (this.bossDeathTimer >= 1200) {
-        console.log('[Boss Death] Death sequence complete, clearing guard flag');
+      // Boss death sequence complete after 3200ms (2 extra seconds to collect hearts/powerups)
+      if (this.bossDeathTimer >= 3200) {
+        console.log('[Boss Death] Death sequence complete (3.2s), clearing guard flag');
         this.bossIsDying = false; // Clear the guard flag
         this.bossDeathTimer = 0;
         // Level completion will be checked on next frame

@@ -423,6 +423,9 @@
       border:1px solid #0d1330;
       flex-shrink:0;
       transform:scale(1.1);
+      /* Mobile optimization - prevent image unloading during scroll */
+      content-visibility:visible;
+      contain:none;
     }
     .marquee-top img {
       background: #d3d3d3;
@@ -437,11 +440,17 @@
       animation: scrollLeft 30s linear infinite;
       will-change: transform; /* GPU acceleration for smooth scrolling */
       backface-visibility: hidden; /* Prevent flickering on some browsers */
+      -webkit-backface-visibility: hidden;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
     }
     #marquee-migos{
       animation: scrollRight 30s linear infinite;
       will-change: transform; /* GPU acceleration for smooth scrolling */
       backface-visibility: hidden; /* Prevent flickering on some browsers */
+      -webkit-backface-visibility: hidden;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
     }
 
     /* Perfectly smooth infinite scroll - content is duplicated so we translate exactly half */
@@ -1922,19 +1931,12 @@
 
       <div class="marquee marquee-top">
         <div class="marquee-track" id="marquee-cloaks">
-          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e3333bf67710ef8d0_c_151.png" alt="Cloak 151">
-          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ee1e3bdf8eb1d3d97_c_7130.png" alt="Cloak 7130">
-          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e962d34eb4472da90_c_11292.png" alt="Cloak 11292">
-          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e0afc9c0f75ff097c_c_16564.png" alt="Cloak 16564">
-          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24eea51a7384061698b_c_19431.png" alt="Cloak 19431">
-          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ee3a8c903c6bf3ab0_c_1887.png" alt="Cloak 1887">
-          <!-- Duplicate for seamless loop -->
-          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e3333bf67710ef8d0_c_151.png" alt="Cloak 151">
-          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ee1e3bdf8eb1d3d97_c_7130.png" alt="Cloak 7130">
-          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e962d34eb4472da90_c_11292.png" alt="Cloak 11292">
-          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e0afc9c0f75ff097c_c_16564.png" alt="Cloak 16564">
-          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24eea51a7384061698b_c_19431.png" alt="Cloak 19431">
-          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ee3a8c903c6bf3ab0_c_1887.png" alt="Cloak 1887">
+          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e3333bf67710ef8d0_c_151.png" alt="Cloak 151" loading="eager" decoding="sync">
+          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ee1e3bdf8eb1d3d97_c_7130.png" alt="Cloak 7130" loading="eager" decoding="sync">
+          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e962d34eb4472da90_c_11292.png" alt="Cloak 11292" loading="eager" decoding="sync">
+          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e0afc9c0f75ff097c_c_16564.png" alt="Cloak 16564" loading="eager" decoding="sync">
+          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24eea51a7384061698b_c_19431.png" alt="Cloak 19431" loading="eager" decoding="sync">
+          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ee3a8c903c6bf3ab0_c_1887.png" alt="Cloak 1887" loading="eager" decoding="sync">
         </div>
       </div>
 
@@ -1949,19 +1951,12 @@
 
       <div class="marquee marquee-bottom">
         <div class="marquee-track" id="marquee-migos">
-          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e7e99d28670266a13_N_2818.png" alt="Migo 2818">
-          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24eafcfe74681d63ca1_n_6672.png" alt="Migo 6672">
-          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e19872724aa3ba4ad_N_9770.png" alt="Migo 9770">
-          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ee043e99baed366a1_n_17763.png" alt="Migo 17763">
-          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ec00212b1b303ce07_N_19130.png" alt="Migo 19130">
-          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24edcb42d79f6aef702_n_2869.png" alt="Migo 2869">
-          <!-- Duplicate for seamless loop -->
-          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e7e99d28670266a13_N_2818.png" alt="Migo 2818">
-          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24eafcfe74681d63ca1_n_6672.png" alt="Migo 6672">
-          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e19872724aa3ba4ad_N_9770.png" alt="Migo 9770">
-          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ee043e99baed366a1_n_17763.png" alt="Migo 17763">
-          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ec00212b1b303ce07_N_19130.png" alt="Migo 19130">
-          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24edcb42d79f6aef702_n_2869.png" alt="Migo 2869">
+          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e7e99d28670266a13_N_2818.png" alt="Migo 2818" loading="eager" decoding="sync">
+          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24eafcfe74681d63ca1_n_6672.png" alt="Migo 6672" loading="eager" decoding="sync">
+          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24e19872724aa3ba4ad_N_9770.png" alt="Migo 9770" loading="eager" decoding="sync">
+          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ee043e99baed366a1_n_17763.png" alt="Migo 17763" loading="eager" decoding="sync">
+          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24ec00212b1b303ce07_N_19130.png" alt="Migo 19130" loading="eager" decoding="sync">
+          <img src="https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/691be24edcb42d79f6aef702_n_2869.png" alt="Migo 2869" loading="eager" decoding="sync">
         </div>
       </div>
 

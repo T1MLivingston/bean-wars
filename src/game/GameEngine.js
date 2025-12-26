@@ -436,8 +436,8 @@ export class GameEngine {
       emojiEl.innerHTML = `<img src="${randomSprite}" alt="Enemy" style="width:64px;height:64px;image-rendering:pixelated;">`;
     }
 
-    // Common Bitcoin & Ethereum educational facts
-    const commonFacts = [
+    // Bitcoin & Ethereum educational facts
+    const cryptoFacts = [
       // Bitcoin facts
       'Bitcoin was created in 2009 by the pseudonymous Satoshi Nakamoto.',
       'The first Bitcoin transaction was 10,000 BTC for two pizzas in 2010.',
@@ -458,6 +458,11 @@ export class GameEngine {
       'Lost Bitcoin wallets hold an estimated 3-4 million BTC forever.',
       'Bitcoin inspired over 20,000 other cryptocurrencies.',
       'The term "HODL" originated from a 2013 Bitcoin forum typo.',
+      'Bitcoin miners receive block rewards for validating transactions.',
+      'The Genesis Block contains a message about bank bailouts.',
+      'Bitcoin transactions are irreversible once confirmed.',
+      'A Bitcoin node can run on a Raspberry Pi computer.',
+      'Bitcoin\'s total supply cap makes it deflationary by design.',
       // Ethereum facts
       'Ethereum was proposed by Vitalik Buterin in 2013.',
       'Ethereum launched on July 30, 2015.',
@@ -478,53 +483,15 @@ export class GameEngine {
       'Ethereum\'s Beacon Chain launched in December 2020.',
       'Vitalik Buterin was 19 when he proposed Ethereum.',
       'Ethereum has a vibrant developer community worldwide.',
-      'Staking ETH helps secure the Ethereum network.'
+      'Staking ETH helps secure the Ethereum network.',
+      'Ethereum supports Turing-complete programming.',
+      'The EVM (Ethereum Virtual Machine) runs smart contracts.',
+      'Ethereum\'s native programming language is Solidity.',
+      'Ethereum 2.0 validators need 32 ETH to stake.',
+      'Ethereum burns a portion of transaction fees since EIP-1559.'
     ];
 
-    // Cloaks-specific facts
-    const cloaksFacts = [
-      'Cloaks are the mysterious faction within the Nakamigos universe.',
-      'Cloaks represent the shadowy side of the Nakamigos world.',
-      'Cloaks have horizontal movement freedom in Bean Wars!',
-      'The Cloak faction is known for their stealth abilities.',
-      'Cloaks emerged from the pixel art depths of Web3.',
-      'Cloak holders are part of an elite Nakamigos community.',
-      'The Cloaks aesthetic features darker, mysterious tones.',
-      'Cloaks vs Migos is the ultimate Nakamigos showdown.',
-      'Cloaks were part of the original Nakamigos free mint.',
-      'The Cloak faction brings balance to the Nakamigos ecosystem.'
-    ];
-
-    // Migos-specific facts
-    const migosFacts = [
-      'Migos are the vibrant faction within the Nakamigos universe.',
-      'Migos represent the colorful side of the Nakamigos world.',
-      'Migos have vertical movement freedom in Bean Wars!',
-      'The Migo faction is known for their bold personalities.',
-      'Migos emerged from the pixel art creativity of Web3.',
-      'Migo holders are part of the spirited Nakamigos community.',
-      'The Migos aesthetic features bright, energetic colors.',
-      'Migos vs Cloaks is the ultimate Nakamigos showdown.',
-      'Migos were part of the original Nakamigos free mint.',
-      'The Migo faction brings energy to the Nakamigos ecosystem.'
-    ];
-
-    // General Nakamigos facts (shown for both sides)
-    const nakamigosCommon = [
-      'Nakamigos launched in March 2023 as a free mint.',
-      'Nakamigos features 20,000 unique pixel art characters.',
-      'Nakamigos art is inspired by classic pixel game aesthetics.',
-      'Nakamigos was created by HiFo Labs.',
-      'The Nakamigos community is known for its meme culture.',
-      'Nakamigos holders often display their NFTs as profile pictures.',
-      'The Nakamigos collection sold out within hours of launch.',
-      'Nakamigos represents the spirit of Web3 community building.'
-    ];
-
-    // Combine facts based on player's side (70% common Bitcoin/ETH, 30% side-specific)
-    const sideFacts = this.character?.side === 'migo' ? migosFacts : cloaksFacts;
-    const allFacts = [...commonFacts, ...nakamigosCommon, ...sideFacts, ...sideFacts]; // Double side facts for higher chance
-    const randomFact = allFacts[Math.floor(Math.random() * allFacts.length)];
+    const randomFact = cryptoFacts[Math.floor(Math.random() * cryptoFacts.length)];
 
     if (subtitleEl) subtitleEl.textContent = randomFact;
     if (countdownEl) countdownEl.textContent = `Level ${nextLevel} starting...`;

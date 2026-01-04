@@ -88,16 +88,20 @@ export async function saveScore(scoreData) {
  *
  * @param {string} side - 'cloak', 'migo', or 'all'
  * @param {number} limit - Max scores to return
+ * @param {boolean} verified - If true, only return scores with email (eligible for prizes)
  * @returns {Promise<{success: boolean, data: Array, error?: Error}>}
  */
-export async function getLeaderboard(side = 'all', limit = 100) {
+export async function getLeaderboard(side = 'all', limit = 100, verified = false) {
   if (!GOOGLE_SCRIPT_READ_URL) {
     console.error('GOOGLE_SCRIPT_READ_URL not configured');
     return { success: false, error: new Error('Leaderboard not configured'), data: [] };
   }
 
   try {
-    const url = `${GOOGLE_SCRIPT_READ_URL}?action=getScores&side=${encodeURIComponent(side)}&limit=${Math.min(limit, 100)}`;
+    let url = `${GOOGLE_SCRIPT_READ_URL}?action=getScores&side=${encodeURIComponent(side)}&limit=${Math.min(limit, 100)}`;
+    if (verified) {
+      url += '&verified=true';
+    }
 
     const response = await fetch(url, {
       method: 'GET',
@@ -120,6 +124,8 @@ export async function getLeaderboard(side = 'all', limit = 100) {
     const normalizedData = (data.scores || []).map(score => ({
       player_name: score.playerName,
       // Note: emails are NEVER returned from the API
+      // But hasEmail boolean indicates if entry is verified for prizes
+      has_email: score.hasEmail || false,
       character_id: score.characterId,
       character_name: score.characterName,
       character_image: score.characterImage,
@@ -132,7 +138,7 @@ export async function getLeaderboard(side = 'all', limit = 100) {
       created_at: score.timestamp
     }));
 
-    console.log('Fetched leaderboard:', normalizedData.length, 'entries');
+    console.log('Fetched leaderboard:', normalizedData.length, 'entries', verified ? '(verified only)' : '');
     return { success: true, data: normalizedData };
   } catch (error) {
     console.error('Error fetching leaderboard:', error);

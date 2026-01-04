@@ -195,9 +195,10 @@ function doGet(e) {
     const action = e.parameter.action || 'getScores';
     const side = e.parameter.side || 'all';
     const limit = Math.min(parseInt(e.parameter.limit) || 100, 100);
+    const verified = e.parameter.verified === 'true'; // Filter for entries with email
 
     if (action === 'getScores') {
-      const scores = getScores(side, limit);
+      const scores = getScores(side, limit, verified);
       return ContentService
         .createTextOutput(JSON.stringify({ success: true, scores: scores }))
         .setMimeType(ContentService.MimeType.JSON);
@@ -332,8 +333,11 @@ function addScore(data) {
  * Get scores from the leaderboard
  * IMPORTANT: This NEVER returns emails in API responses (for privacy)
  * Handles both 12-column and 13-column sheet formats
+ * @param {string} side - 'cloak', 'migo', or 'all'
+ * @param {number} limit - Max scores to return
+ * @param {boolean} verified - If true, only return scores with email (for prizes)
  */
-function getScores(side, limit) {
+function getScores(side, limit, verified) {
   const sheet = getOrCreateSheet();
   const lastRow = sheet.getLastRow();
 
@@ -361,48 +365,72 @@ function getScores(side, limit) {
                          (numCols >= 13 && header3 === 'emailhash');
 
   // Log for debugging (visible in Apps Script execution logs)
-  Logger.log('getScores - numCols: ' + numCols + ', hasEmailColumn: ' + hasEmailColumn);
+  Logger.log('getScores - numCols: ' + numCols + ', hasEmailColumn: ' + hasEmailColumn + ', verified: ' + verified);
   Logger.log('Headers[2-4]: "' + headerRow[2] + '", "' + headerRow[3] + '", "' + headerRow[4] + '"');
 
   let scores;
   if (hasEmailColumn && numCols >= 13) {
     Logger.log('Using 13-column format');
     // 13-column format: Timestamp | PlayerName | Email | EmailHash | CharacterId | CharacterName | CharacterImage | Side | Score | LevelReached | RunTime | SpecialsUsed | HeartsRemaining
-    scores = data.map(row => ({
-      timestamp: row[0],
-      playerName: row[1],
-      // Email (row[2]) and EmailHash (row[3]) are NEVER included in response
-      characterId: row[4],
-      characterName: row[5],
-      characterImage: row[6],
-      side: row[7],
-      score: row[8],
-      levelReached: row[9],
-      runTime: row[10],
-      specialsUsed: row[11],
-      heartsRemaining: row[12]
-    }));
+    scores = data.map(row => {
+      const email = String(row[2] || '').trim();
+      return {
+        timestamp: row[0],
+        playerName: row[1],
+        // Email (row[2]) and EmailHash (row[3]) are NEVER included in response
+        // But we include hasEmail boolean for filtering
+        hasEmail: email.length > 0 && email.includes('@'),
+        characterId: row[4],
+        characterName: row[5],
+        characterImage: row[6],
+        side: row[7],
+        score: row[8],
+        levelReached: row[9],
+        runTime: row[10],
+        specialsUsed: row[11],
+        heartsRemaining: row[12]
+      };
+    });
   } else {
     Logger.log('Using 12-column format');
-    // 12-column format: Timestamp | PlayerName | EmailHash | CharacterId | CharacterName | CharacterImage | Side | Score | LevelReached | RunTime | SpecialsUsed | HeartsRemaining
-    scores = data.map(row => ({
-      timestamp: row[0],
-      playerName: row[1],
-      // EmailHash (row[2]) is NEVER included in response
-      characterId: row[3],
-      characterName: row[4],
-      characterImage: row[5],
-      side: row[6],
-      score: row[7],
-      levelReached: row[8],
-      runTime: row[9],
-      specialsUsed: row[10],
-      heartsRemaining: row[11]
-    }));
+    // 12-column format: Timestamp | PlayerName | Email | CharacterId | CharacterName | CharacterImage | Side | Score | LevelReached | RunTime | SpecialsUsed | HeartsRemaining
+    // Check if column 2 is Email (has @ sign) or EmailHash (hex string)
+    const col2Sample = String(data[0] ? data[0][2] : '').trim();
+    const col2IsEmail = col2Sample.includes('@');
+
+    scores = data.map(row => {
+      const emailOrHash = String(row[2] || '').trim();
+      // Determine if this entry has an email
+      const hasEmailValue = col2IsEmail
+        ? (emailOrHash.length > 0 && emailOrHash.includes('@'))
+        : (emailOrHash.length > 0); // For hash, assume any value means email was provided
+
+      return {
+        timestamp: row[0],
+        playerName: row[1],
+        // EmailHash (row[2]) is NEVER included in response
+        hasEmail: hasEmailValue,
+        characterId: row[3],
+        characterName: row[4],
+        characterImage: row[5],
+        side: row[6],
+        score: row[7],
+        levelReached: row[8],
+        runTime: row[9],
+        specialsUsed: row[10],
+        heartsRemaining: row[11]
+      };
+    });
   }
 
+  // Filter by side if specified
   if (side && side !== 'all') {
     scores = scores.filter(s => s.side === side);
+  }
+
+  // Filter by verified (has email) if requested
+  if (verified) {
+    scores = scores.filter(s => s.hasEmail);
   }
 
   scores.sort((a, b) => b.score - a.score);

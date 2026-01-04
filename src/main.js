@@ -513,8 +513,8 @@ class BeanWarsApp {
     // Leaderboard tabs
     document.querySelectorAll('.lb-tab').forEach(tab => {
       const handler = (e) => {
-        const side = e.target.dataset.side;
-        this.filterLeaderboard(side);
+        const filter = e.target.dataset.filter;
+        this.filterLeaderboard(filter);
       };
       tab.addEventListener('click', handler);
       tab.addEventListener('touchend', (e) => {
@@ -1228,26 +1228,27 @@ class BeanWarsApp {
   }
 
   async autoSubmitScore() {
-    // Only auto-submit if email was provided and not already submitted
+    // Only auto-submit if not already submitted
     if (this.scoreSubmitted) {
       console.log('[Leaderboard] Score already submitted, skipping auto-submit');
       return;
     }
 
-    // Require valid email for auto-submit
-    if (!this.playerEmail || !this.isValidEmail(this.playerEmail)) {
-      console.log('[Leaderboard] No valid email provided, skipping auto-submit');
-      // Update status message to show score not recorded
+    // Check if player has a name (required for leaderboard)
+    if (!this.playerName || !this.playerName.trim()) {
+      console.log('[Leaderboard] No player name provided, skipping auto-submit');
       const gameoverStatus = document.getElementById('gameover-score-status');
       const victoryStatus = document.getElementById('victory-score-status');
-      const noEmailMessage = '<div style="font-size:0.72rem;color:var(--muted);font-weight:600;margin-bottom:2px;">Score not recorded</div><div style="font-size:0.64rem;color:var(--muted);line-height:1.4;">Enter your email on the main menu to join the leaderboard.</div>';
-      if (gameoverStatus) gameoverStatus.innerHTML = noEmailMessage;
-      if (victoryStatus) victoryStatus.innerHTML = noEmailMessage;
+      const noNameMessage = '<div style="font-size:0.72rem;color:var(--muted);font-weight:600;margin-bottom:2px;">Score not recorded</div><div style="font-size:0.64rem;color:var(--muted);line-height:1.4;">Enter your name on the main menu to join the leaderboard.</div>';
+      if (gameoverStatus) gameoverStatus.innerHTML = noNameMessage;
+      if (victoryStatus) victoryStatus.innerHTML = noNameMessage;
       return;
     }
 
-    // Auto-submit the score
-    await this.submitScore(this.playerEmail, true);
+    // Auto-submit the score (with or without email)
+    // Email is optional - scores without email appear on "Overall" but not "Prizes"
+    const email = this.playerEmail && this.isValidEmail(this.playerEmail) ? this.playerEmail : '';
+    await this.submitScore(email, true);
   }
 
   async submitScore(email, isAutoSubmit = false) {
@@ -1320,7 +1321,11 @@ class BeanWarsApp {
         const placementText = placement <= 10
           ? `You placed <strong style="color:var(--gold);">#${placement}</strong> on the leaderboard!`
           : `You placed #${placement}. Top 10 shown on leaderboard.`;
-        const successMessage = `<div style="font-size:0.72rem;color:var(--accent);font-weight:600;margin-bottom:2px;">Score recorded! 🎉</div><div style="font-size:0.68rem;color:var(--ink);line-height:1.4;">${placementText}</div>`;
+        const prizeEligible = email && this.isValidEmail(email);
+        const prizeText = prizeEligible
+          ? '<div style="font-size:0.62rem;color:var(--gold);margin-top:2px;">Eligible for prizes!</div>'
+          : '<div style="font-size:0.62rem;color:var(--muted);margin-top:2px;">Add email on main menu for prize eligibility.</div>';
+        const successMessage = `<div style="font-size:0.72rem;color:var(--accent);font-weight:600;margin-bottom:2px;">Score recorded!</div><div style="font-size:0.68rem;color:var(--ink);line-height:1.4;">${placementText}</div>${prizeText}`;
         if (gameoverStatus) gameoverStatus.innerHTML = successMessage;
         if (victoryStatus) victoryStatus.innerHTML = successMessage;
       }
@@ -1349,21 +1354,30 @@ class BeanWarsApp {
 
   async showLeaderboard() {
     this.showScreen('leaderboard');
-    this.filterLeaderboard('all');
+    // Default to "verified" (prizes) if player has email, otherwise "all" (overall)
+    const defaultFilter = this.playerEmail && this.isValidEmail(this.playerEmail) ? 'verified' : 'all';
+    this.filterLeaderboard(defaultFilter);
   }
 
-  async filterLeaderboard(side) {
+  async filterLeaderboard(filter) {
     // Update tab UI
     document.querySelectorAll('.lb-tab').forEach(tab => {
-      tab.classList.toggle('active', tab.dataset.side === side);
+      tab.classList.toggle('active', tab.dataset.filter === filter);
     });
 
-    // Use cached data first for instant display, then fetch fresh data
-    let scores = this.cachedLeaderboard;
-    if (!scores || side !== 'all') {
-      scores = await leaderboardManager.getScores(side);
-      if (side === 'all') this.cachedLeaderboard = scores;
+    // Update header text
+    const label = document.getElementById('leaderboard-side-label');
+    if (label) {
+      label.textContent = filter === 'verified' ? 'Prize-eligible scores' : 'All scores';
     }
+
+    // Determine if we need verified-only filtering
+    const verified = filter === 'verified';
+
+    // Fetch scores with appropriate filter
+    const scores = await leaderboardManager.getScores('all', verified);
+    // Cache "all" scores for quick switching
+    if (!verified) this.cachedLeaderboard = scores;
 
     const tbody = document.getElementById('leaderboard-table-body');
     const emptyEl = document.getElementById('leaderboard-empty');

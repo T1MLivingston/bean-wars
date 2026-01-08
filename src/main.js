@@ -280,6 +280,7 @@ class BeanWarsApp {
     this.selectedCharacter = null;
     this.playerName = '';
     this.playerEmail = '';
+    this.playerWallet = '';
     this.gameEngine = null;
     this.inputManager = null;
     this.animationFrame = null;
@@ -587,11 +588,13 @@ class BeanWarsApp {
   selectSide(side) {
     this.selectedSide = side;
 
-    // Read name and email from home screen when transitioning to character select
+    // Read name, email, and wallet from home screen when transitioning to character select
     const homeNameInput = document.getElementById('home-player-name-input');
     const homeEmailInput = document.getElementById('home-player-email-input');
+    const homeWalletInput = document.getElementById('home-player-wallet-input');
     if (homeNameInput) this.playerName = homeNameInput.value;
     if (homeEmailInput) this.playerEmail = homeEmailInput.value.trim();
+    if (homeWalletInput) this.playerWallet = homeWalletInput.value.trim();
 
     this.showScreen('characters');
     this.renderCharacterSelect();
@@ -770,12 +773,16 @@ class BeanWarsApp {
       return;
     }
 
-    // Get player name and email from home screen (already captured in selectSide, but re-read to be safe)
+    // Get player name, email, and wallet from home screen (already captured in selectSide, but re-read to be safe)
     const homeNameInput = document.getElementById('home-player-name-input');
     const homeEmailInput = document.getElementById('home-player-email-input');
+    const homeWalletInput = document.getElementById('home-player-wallet-input');
     if (homeNameInput) this.playerName = homeNameInput.value;
     if (homeEmailInput && homeEmailInput.value.trim()) {
       this.playerEmail = homeEmailInput.value.trim();
+    }
+    if (homeWalletInput && homeWalletInput.value.trim()) {
+      this.playerWallet = homeWalletInput.value.trim();
     }
 
     // Reset beans collected and score submission flag
@@ -1177,37 +1184,21 @@ class BeanWarsApp {
     // Store which screen we're coming from
     this.recordScoreScreen = screen;
 
-    // Use email from home screen (already stored in this.playerEmail)
-    // Fall back to checking the inline input on game over/victory screens
-    let email = this.playerEmail || '';
+    // Use email/wallet from home screen (already stored in this.playerEmail/playerWallet)
+    const email = this.playerEmail && this.isValidEmail(this.playerEmail) ? this.playerEmail : '';
+    const wallet = this.playerWallet && this.isValidWallet(this.playerWallet) ? this.playerWallet : '';
 
-    if (!email) {
-      // Check inline input as fallback
-      const emailInputId = screen === 'gameover' ? 'gameover-email-input' : 'victory-email-input';
-      const emailInput = document.getElementById(emailInputId);
-      email = emailInput?.value.trim() || '';
-    }
-
-    // Email is REQUIRED to record score
-    if (!email) {
-      alert('Please enter your email on the main menu to record your score to the leaderboard.');
-      return;
-    }
-
-    // Validate email format
-    if (!this.isValidEmail(email)) {
-      alert('Please enter a valid email address.');
-      return;
-    }
-
-    // Submit score with the email
-    await this.submitScore(email);
+    // Either email or wallet is required for prize eligibility, but we'll submit anyway
+    // Submit score with email and wallet
+    await this.submitScore(email, wallet);
   }
 
   async submitScoreWithEmail() {
     const emailInput = document.getElementById('email-modal-input');
+    const walletInput = document.getElementById('wallet-modal-input');
     const errorDiv = document.getElementById('email-modal-error');
     const email = emailInput?.value.trim() || '';
+    const wallet = walletInput?.value.trim() || '';
 
     // Validate email if provided
     if (email && !this.isValidEmail(email)) {
@@ -1218,13 +1209,26 @@ class BeanWarsApp {
       return;
     }
 
+    // Validate wallet if provided
+    if (wallet && !this.isValidWallet(wallet)) {
+      if (errorDiv) {
+        errorDiv.textContent = 'Please enter a valid Ethereum wallet address (0x...) or leave blank to skip.';
+        errorDiv.style.display = 'block';
+      }
+      return;
+    }
+
+    // Store wallet for this submission
+    if (wallet) this.playerWallet = wallet;
+    if (email) this.playerEmail = email;
+
     // Submit score
-    await this.submitScore(email);
+    await this.submitScore(email, wallet);
   }
 
   async submitScoreWithoutEmail() {
-    // Submit score without email
-    await this.submitScore('');
+    // Submit score without email or wallet
+    await this.submitScore('', '');
   }
 
   async autoSubmitScore() {
@@ -1245,13 +1249,14 @@ class BeanWarsApp {
       return;
     }
 
-    // Auto-submit the score (with or without email)
-    // Email is optional - scores without email appear on "Overall" but not "Prizes"
+    // Auto-submit the score (with or without email/wallet)
+    // Email/wallet is optional - scores without either appear on "Overall" but not "Prizes"
     const email = this.playerEmail && this.isValidEmail(this.playerEmail) ? this.playerEmail : '';
-    await this.submitScore(email, true);
+    const wallet = this.playerWallet && this.isValidWallet(this.playerWallet) ? this.playerWallet : '';
+    await this.submitScore(email, wallet, true);
   }
 
-  async submitScore(email, isAutoSubmit = false) {
+  async submitScore(email, wallet = '', isAutoSubmit = false) {
     // Prevent duplicate submissions
     if (this.scoreSubmitted) {
       console.log('[Leaderboard] Score already submitted, preventing duplicate');
@@ -1262,6 +1267,7 @@ class BeanWarsApp {
     const scoreData = {
       playerName: this.playerName.trim(),
       playerEmail: email,
+      playerWallet: wallet,
       characterId: this.selectedCharacter.id,
       characterName: this.selectedCharacter.name,
       characterImage: this.selectedCharacter.sprite, // Store character sprite URL
@@ -1321,10 +1327,12 @@ class BeanWarsApp {
         const placementText = placement <= 10
           ? `You placed <strong style="color:var(--gold);">#${placement}</strong> on the leaderboard!`
           : `You placed #${placement}. Top 10 shown on leaderboard.`;
-        const prizeEligible = email && this.isValidEmail(email);
+        const hasEmail = email && this.isValidEmail(email);
+        const hasWallet = wallet && this.isValidWallet(wallet);
+        const prizeEligible = hasEmail || hasWallet;
         const prizeText = prizeEligible
           ? '<div style="font-size:0.62rem;color:var(--gold);margin-top:2px;">Eligible for prizes!</div>'
-          : '<div style="font-size:0.62rem;color:var(--muted);margin-top:2px;">Add email on main menu for prize eligibility.</div>';
+          : '<div style="font-size:0.62rem;color:var(--muted);margin-top:2px;">Add email or wallet on main menu for prize eligibility.</div>';
         const successMessage = `<div style="font-size:0.72rem;color:var(--accent);font-weight:600;margin-bottom:2px;">Score recorded!</div><div style="font-size:0.68rem;color:var(--ink);line-height:1.4;">${placementText}</div>${prizeText}`;
         if (gameoverStatus) gameoverStatus.innerHTML = successMessage;
         if (victoryStatus) victoryStatus.innerHTML = successMessage;
@@ -1352,10 +1360,23 @@ class BeanWarsApp {
     return re.test(email);
   }
 
+  isValidWallet(wallet) {
+    // Ethereum wallet address validation (0x followed by 40 hex characters)
+    const re = /^0x[a-fA-F0-9]{40}$/;
+    return re.test(wallet);
+  }
+
+  isPrizeEligible() {
+    // Check if player has valid email OR valid wallet for prize eligibility
+    const hasEmail = this.playerEmail && this.isValidEmail(this.playerEmail);
+    const hasWallet = this.playerWallet && this.isValidWallet(this.playerWallet);
+    return hasEmail || hasWallet;
+  }
+
   async showLeaderboard() {
     this.showScreen('leaderboard');
-    // Default to "verified" (prizes) if player has email, otherwise "all" (overall)
-    const defaultFilter = this.playerEmail && this.isValidEmail(this.playerEmail) ? 'verified' : 'all';
+    // Default to "verified" (prizes) if player has email OR wallet, otherwise "all" (overall)
+    const defaultFilter = this.isPrizeEligible() ? 'verified' : 'all';
     this.filterLeaderboard(defaultFilter);
   }
 

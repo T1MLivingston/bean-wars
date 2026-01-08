@@ -21,10 +21,15 @@ export class LeaderboardManager {
   saveLocalScore(scoreData) {
     try {
       // Convert to snake_case to match Supabase format
+      const hasEmail = !!(scoreData.playerEmail && scoreData.playerEmail.includes('@'));
+      const hasWallet = !!(scoreData.playerWallet && scoreData.playerWallet.startsWith('0x'));
       const normalizedScore = {
         player_name: scoreData.playerName,
         player_email: scoreData.playerEmail,
-        has_email: !!(scoreData.playerEmail && scoreData.playerEmail.includes('@')),
+        player_wallet: scoreData.playerWallet,
+        has_email: hasEmail,
+        has_wallet: hasWallet,
+        prize_eligible: hasEmail || hasWallet,
         character_id: scoreData.characterId,
         character_name: scoreData.characterName,
         character_image: scoreData.characterImage,
@@ -101,7 +106,7 @@ export class LeaderboardManager {
     }
 
     if (verified) {
-      scores = scores.filter(score => score.has_email);
+      scores = scores.filter(score => score.prize_eligible || score.has_email || score.has_wallet);
     }
 
     return scores;

@@ -48,6 +48,7 @@ export async function saveScore(scoreData) {
       action: 'addScore',
       playerName: scoreData.playerName,
       playerEmail: scoreData.playerEmail || '',
+      playerWallet: scoreData.playerWallet || '',
       characterId: scoreData.characterId,
       characterName: scoreData.characterName,
       characterImage: scoreData.characterImage,
@@ -123,9 +124,11 @@ export async function getLeaderboard(side = 'all', limit = 100, verified = false
     // Normalize the data to match expected format (snake_case)
     const normalizedData = (data.scores || []).map(score => ({
       player_name: score.playerName,
-      // Note: emails are NEVER returned from the API
-      // But hasEmail boolean indicates if entry is verified for prizes
+      // Note: emails/wallets are NEVER returned from the API
+      // But hasEmail/hasWallet booleans indicate if entry is verified for prizes
       has_email: score.hasEmail || false,
+      has_wallet: score.hasWallet || false,
+      prize_eligible: score.hasEmail || score.hasWallet || false,
       character_id: score.characterId,
       character_name: score.characterName,
       character_image: score.characterImage,

@@ -110,7 +110,8 @@
     #screen-characters .card,
     #screen-leaderboard .card,
     #screen-gameover .card,
-    #screen-victory .card{
+    #screen-victory .card,
+    #screen-tos .card{
       height:min(640px, calc(100vh - 30px)); /* Fixed height matching game screen */
       display:flex;
       flex-direction:column;
@@ -125,7 +126,8 @@
       #screen-characters .card,
       #screen-leaderboard .card,
       #screen-gameover .card,
-      #screen-victory .card{
+      #screen-victory .card,
+      #screen-tos .card{
         height:calc(100vh - 25px);
         scroll-behavior:smooth;
         -webkit-overflow-scrolling:touch;
@@ -618,6 +620,54 @@
     .ghost-btn:hover{
       background:rgba(18,30,70,0.8);
       color:var(--ink);
+    }
+
+    /* ToS Link */
+    .tos-link{
+      font-size:0.62rem;
+      color:var(--muted);
+      text-decoration:none;
+      transition:color 0.2s;
+    }
+    .tos-link:hover{
+      color:var(--accent);
+      text-decoration:underline;
+    }
+
+    /* ToS Screen */
+    .tos-content{
+      flex:1;
+      overflow-y:auto;
+      padding:8px 4px;
+      font-size:0.72rem;
+      line-height:1.5;
+      color:var(--ink);
+    }
+    .tos-content h3{
+      font-size:0.82rem;
+      color:var(--accent);
+      margin:12px 0 6px;
+    }
+    .tos-content h3:first-child{
+      margin-top:0;
+    }
+    .tos-content p{
+      margin:0 0 8px;
+      color:var(--ink);
+      font-size:0.7rem;
+    }
+    .tos-content ul{
+      margin:0 0 8px;
+      padding-left:16px;
+    }
+    .tos-content li{
+      margin:4px 0;
+      font-size:0.68rem;
+      color:var(--muted);
+    }
+    .tos-footer{
+      margin-top:auto;
+      padding-top:8px;
     }
 
     /* CHARACTER SELECT */
@@ -1998,6 +2048,9 @@
       </div>
 
       <button id="btn-view-leaderboard" class="home-leaderboard-btn" type="button" style="margin-top:6px;">View Leaderboard</button>
+      <div class="tos-link-container" style="margin-top:8px;text-align:center;">
+        <a href="#" id="btn-view-tos" class="tos-link">Terms of Service</a>
+      </div>
     </div>
   </section>
 
@@ -2382,6 +2435,64 @@
       <div id="email-modal-error" style="display:none;margin-top:6px;padding:6px;background:rgba(255,75,106,0.2);border:1px solid #ff4b6a;border-radius:8px;font-size:0.7rem;color:#ff6b9d;"></div>
     </div>
   </div>
+
+  <!-- TERMS OF SERVICE -->
+  <section id="screen-tos" class="screen">
+    <div class="card">
+      <div class="section-label">Bean Wars</div>
+      <h2 style="font-size:0.95rem;margin-bottom:8px;">Terms of Service</h2>
+
+      <div class="tos-content">
+        <p style="color:var(--muted);font-style:italic;">Last updated: January 2025</p>
+
+        <h3>1. Acceptance of Terms</h3>
+        <p>By accessing or playing Bean Wars ("the Game"), you agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use the Game.</p>
+
+        <h3>2. Description of Service</h3>
+        <p>Bean Wars is a free-to-play browser-based arcade game provided for entertainment purposes. The Game is provided "as is" without warranties of any kind.</p>
+
+        <h3>3. User Conduct</h3>
+        <p>You agree not to:</p>
+        <ul>
+          <li>Use automated scripts, bots, or cheats to manipulate gameplay or scores</li>
+          <li>Attempt to exploit bugs or vulnerabilities in the Game</li>
+          <li>Submit false or misleading information to the leaderboard</li>
+          <li>Interfere with other users' enjoyment of the Game</li>
+          <li>Use the Game for any illegal purpose</li>
+        </ul>
+
+        <h3>4. Leaderboard & Prizes</h3>
+        <p>Participation in the leaderboard is optional. Prize eligibility requires a valid email address or Ethereum wallet address. We reserve the right to:</p>
+        <ul>
+          <li>Disqualify entries that appear fraudulent or manipulated</li>
+          <li>Modify or discontinue prizes at any time</li>
+          <li>Verify identity before distributing prizes</li>
+        </ul>
+
+        <h3>5. Personal Information</h3>
+        <p>We collect only the information you voluntarily provide (name, email, wallet address). This information is used solely for leaderboard functionality and prize distribution. We do not sell or share your information with third parties.</p>
+
+        <h3>6. Intellectual Property</h3>
+        <p>All game content, including graphics, sounds, and code, is protected by copyright. The Nakamigos-inspired artwork is used with respect to the original creators. You may not copy, modify, or distribute game content without permission.</p>
+
+        <h3>7. Disclaimer of Warranties</h3>
+        <p>THE GAME IS PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND. WE DO NOT GUARANTEE UNINTERRUPTED ACCESS, ERROR-FREE OPERATION, OR THAT SCORES WILL BE PRESERVED.</p>
+
+        <h3>8. Limitation of Liability</h3>
+        <p>IN NO EVENT SHALL WE BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, OR CONSEQUENTIAL DAMAGES ARISING FROM YOUR USE OF THE GAME.</p>
+
+        <h3>9. Changes to Terms</h3>
+        <p>We may update these terms at any time. Continued use of the Game after changes constitutes acceptance of the new terms.</p>
+
+        <h3>10. Contact</h3>
+        <p>For questions about these terms, visit Blackbird Cafe or reach out through official channels.</p>
+      </div>
+
+      <div class="tos-footer">
+        <button id="btn-tos-back" class="btn-primary btn-blue-hover-yellow" type="button" style="width:100%;">Back to Main Menu</button>
+      </div>
+    </div>
+  </section>
 
 </div>
 

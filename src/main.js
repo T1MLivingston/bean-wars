@@ -364,6 +364,15 @@ class BeanWarsApp {
       this.showLeaderboard();
     });
 
+    addClickAndTouch('btn-view-tos', (e) => {
+      e.preventDefault();
+      this.showScreen('tos');
+    });
+
+    addClickAndTouch('btn-tos-back', () => {
+      this.showScreen('home');
+    });
+
     addClickAndTouch('btn-mute-home', () => {
       this.toggleMute('btn-mute-home');
     });

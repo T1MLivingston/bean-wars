@@ -272,18 +272,17 @@ const CHARACTER_ID_IMAGE_MAP = {
 // ═══════════════════════════════════════════════════════════════════════════
 
 const WEEKLY_WINNERS = [
-  // Week 1 — Jan 19–25, 2026
-  // TODO: Fill in Week 1 winner data (Tom?)
-  // {
-  //   weekNumber: 1,
-  //   weekStart: '2026-01-19',
-  //   weekEnd: '2026-01-25',
-  //   playerName: 'Tom',
-  //   score: 0,          // ← fill in actual score
-  //   characterName: '',  // ← fill in character name
-  //   characterId: '',    // ← fill in character id (e.g. 'c_9770')
-  //   side: 'cloak',      // ← 'cloak' or 'migo'
-  // },
+  // Week 1 — Jan 19–25, 2026 — Winner: Tom (47,810)
+  {
+    weekNumber: 1,
+    weekStart: '2026-01-19',
+    weekEnd: '2026-01-25',
+    playerName: 'Tom',
+    score: 47810,
+    characterName: 'Cloak #16564',
+    characterId: 'c_16564',
+    side: 'cloak',
+  },
 ];
 
 /**

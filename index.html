@@ -1749,6 +1749,38 @@
       0%, 100% { background-color: rgba(127,208,255,0.1); }
       50% { background-color: rgba(127,208,255,0.3); }
     }
+    /* Weekly Winners cards */
+    .weekly-winner-card{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      background:rgba(4,7,24,0.85);
+      border:1px solid var(--border);
+      border-radius:10px;
+      padding:10px 12px;
+      margin-bottom:8px;
+    }
+    .weekly-winner-card.gold-border{
+      border-color:rgba(255,227,143,0.5);
+    }
+    .weekly-winner-avatar{
+      width:42px;height:42px;border-radius:6px;flex-shrink:0;
+    }
+    .weekly-winner-info{
+      flex:1;min-width:0;
+    }
+    .weekly-winner-week{
+      font-size:0.58rem;color:var(--muted);margin-bottom:2px;
+    }
+    .weekly-winner-name{
+      font-size:0.78rem;font-weight:700;color:var(--ink);
+    }
+    .weekly-winner-details{
+      font-size:0.62rem;color:var(--muted);margin-top:2px;
+    }
+    .weekly-winner-score{
+      font-size:0.85rem;font-weight:700;color:#ffe38f;text-align:right;flex-shrink:0;
+    }
     .lb-pilot{
       display:flex;
       align-items:center;
@@ -2312,11 +2344,11 @@
       <div class="section-label">Bean Wars · Leaderboard</div>
       <h2 id="leaderboard-side-label">Top scores</h2>
       <p style="font-size:0.68rem;color:var(--muted);margin-bottom:4px;">
-        Add email or wallet address to join the Prizes leaderboard!
+        Leaderboard resets every Monday. Add email or wallet to win prizes!
       </p>
       <!-- Prize structure info -->
       <div style="background:rgba(255,227,143,0.08);border:1px solid rgba(255,227,143,0.2);border-radius:8px;padding:6px 8px;margin-bottom:8px;">
-        <div style="font-size:0.62rem;color:var(--gold);font-weight:600;margin-bottom:2px;">Weekly Prize (1st Place)</div>
+        <div style="font-size:0.62rem;color:var(--gold);font-weight:600;margin-bottom:2px;">Weekly Prize (1st Place) — Resets Every Monday</div>
         <div style="font-size:0.58rem;color:var(--ink);line-height:1.4;">
           🏆 <strong>$25 in ETH</strong> to your wallet address<br/>
           <span style="color:var(--muted);font-size:0.54rem;">— OR —</span><br/>
@@ -2325,11 +2357,15 @@
         </div>
       </div>
       <div class="leaderboard-tabs">
-        <button type="button" class="lb-tab active" data-filter="verified">Prizes</button>
+        <button type="button" class="lb-tab active" data-filter="verified">This Week</button>
         <button type="button" class="lb-tab" data-filter="all">Overall</button>
+        <button type="button" class="lb-tab" data-filter="winners">Winners</button>
       </div>
+      <!-- Current week date range indicator -->
+      <div id="leaderboard-week-range" style="font-size:0.58rem;color:var(--muted);margin-bottom:6px;text-align:center;display:none;"></div>
       <div id="leaderboard-empty" class="leaderboard-empty">No scores yet. Play a round to claim the top spot.</div>
-      <div class="leaderboard-table-wrap">
+      <!-- Score table (shown for This Week / Overall tabs) -->
+      <div id="leaderboard-table-section" class="leaderboard-table-wrap">
         <table class="leaderboard-table">
           <thead>
           <tr>
@@ -2343,6 +2379,11 @@
           </thead>
           <tbody id="leaderboard-table-body"></tbody>
         </table>
+      </div>
+      <!-- Weekly Winners section (shown for Winners tab) -->
+      <div id="leaderboard-winners-section" style="display:none;">
+        <div id="leaderboard-winners-list"></div>
+        <div id="leaderboard-winners-empty" class="leaderboard-empty" style="display:none;">No weekly winners recorded yet. Check back after the first week!</div>
       </div>
       <!-- Bottom section pushed to bottom of card -->
       <div class="card-bottom-section">

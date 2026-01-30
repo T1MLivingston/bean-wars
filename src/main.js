@@ -259,6 +259,65 @@ const CHARACTER_ID_IMAGE_MAP = {
   'c_1887': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9bc58e28567b381f1ce4_1887%20Small.jpeg'
 };
 
+// ═══════════════════════════════════════════════════════════════════════════
+// WEEKLY LEADERBOARD SYSTEM
+// ═══════════════════════════════════════════════════════════════════════════
+// Weeks run Monday 00:00 UTC → Sunday 23:59 UTC.
+// Each Monday the "Prizes" tab resets to show only the new week's scores.
+// Past winners are recorded here for the "Winners" tab.
+//
+// TO ADD A NEW WINNER: Add an entry to WEEKLY_WINNERS with:
+//   weekNumber, weekStart (Monday), weekEnd (Sunday), playerName, score,
+//   characterName, characterId, side
+// ═══════════════════════════════════════════════════════════════════════════
+
+const WEEKLY_WINNERS = [
+  // Week 1 — Jan 19–25, 2026
+  // TODO: Fill in Week 1 winner data (Tom?)
+  // {
+  //   weekNumber: 1,
+  //   weekStart: '2026-01-19',
+  //   weekEnd: '2026-01-25',
+  //   playerName: 'Tom',
+  //   score: 0,          // ← fill in actual score
+  //   characterName: '',  // ← fill in character name
+  //   characterId: '',    // ← fill in character id (e.g. 'c_9770')
+  //   side: 'cloak',      // ← 'cloak' or 'migo'
+  // },
+];
+
+/**
+ * Get the Monday 00:00 UTC of the week containing the given date.
+ */
+function getWeekStartMonday(date = new Date()) {
+  const d = new Date(date);
+  d.setUTCHours(0, 0, 0, 0);
+  const day = d.getUTCDay(); // 0=Sun, 1=Mon, ...
+  const diff = day === 0 ? 6 : day - 1; // days since Monday
+  d.setUTCDate(d.getUTCDate() - diff);
+  return d;
+}
+
+/**
+ * Get the Sunday 23:59:59 UTC of the week containing the given date.
+ */
+function getWeekEndSunday(date = new Date()) {
+  const monday = getWeekStartMonday(date);
+  const sunday = new Date(monday);
+  sunday.setUTCDate(sunday.getUTCDate() + 6);
+  sunday.setUTCHours(23, 59, 59, 999);
+  return sunday;
+}
+
+/**
+ * Format a date as "Mon DD" (e.g. "Jan 19")
+ */
+function formatShortDate(dateStr) {
+  const d = new Date(dateStr);
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${months[d.getUTCMonth()]} ${d.getUTCDate()}`;
+}
+
 // Helper function to get leaderboard image (tries URL mapping first, then character ID)
 function getLeaderboardImage(originalUrl, characterId) {
   // Try URL mapping first
@@ -1375,7 +1434,7 @@ class BeanWarsApp {
 
   async showLeaderboard() {
     this.showScreen('leaderboard');
-    // Default to "verified" (prizes) if player has email OR wallet, otherwise "all" (overall)
+    // Default to "verified" (this week's prizes) if player has email OR wallet, otherwise "all" (overall)
     const defaultFilter = this.isPrizeEligible() ? 'verified' : 'all';
     this.filterLeaderboard(defaultFilter);
   }
@@ -1388,8 +1447,38 @@ class BeanWarsApp {
 
     // Update header text
     const label = document.getElementById('leaderboard-side-label');
-    if (label) {
-      label.textContent = filter === 'verified' ? 'Prize-eligible scores' : 'All scores';
+    const weekRangeEl = document.getElementById('leaderboard-week-range');
+    const tableSection = document.getElementById('leaderboard-table-section');
+    const winnersSection = document.getElementById('leaderboard-winners-section');
+    const emptyEl = document.getElementById('leaderboard-empty');
+
+    // Show/hide sections based on tab
+    if (filter === 'winners') {
+      if (label) label.textContent = 'Weekly Winners';
+      if (weekRangeEl) weekRangeEl.style.display = 'none';
+      if (tableSection) tableSection.style.display = 'none';
+      if (winnersSection) winnersSection.style.display = 'block';
+      if (emptyEl) emptyEl.style.display = 'none';
+      this.renderWeeklyWinners();
+      return;
+    }
+
+    // Score table tabs (This Week / Overall)
+    if (tableSection) tableSection.style.display = '';
+    if (winnersSection) winnersSection.style.display = 'none';
+
+    if (filter === 'verified') {
+      if (label) label.textContent = 'This Week — Prizes';
+      // Show current week date range
+      const weekStart = getWeekStartMonday();
+      const weekEnd = getWeekEndSunday();
+      if (weekRangeEl) {
+        weekRangeEl.textContent = `${formatShortDate(weekStart)} – ${formatShortDate(weekEnd)}`;
+        weekRangeEl.style.display = 'block';
+      }
+    } else {
+      if (label) label.textContent = 'All-time scores';
+      if (weekRangeEl) weekRangeEl.style.display = 'none';
     }
 
     // Determine if we need verified-only filtering
@@ -1400,19 +1489,35 @@ class BeanWarsApp {
     // Cache "all" scores for quick switching
     if (!verified) this.cachedLeaderboard = scores;
 
-    const tbody = document.getElementById('leaderboard-table-body');
-    const emptyEl = document.getElementById('leaderboard-empty');
+    let filteredScores = scores || [];
 
-    if (!scores || scores.length === 0) {
+    // For "This Week" tab: filter by current week (Monday–Sunday UTC)
+    if (filter === 'verified' && filteredScores.length > 0) {
+      const weekStart = getWeekStartMonday();
+      filteredScores = filteredScores.filter(score => {
+        if (!score.created_at) return false;
+        const scoreDate = new Date(score.created_at);
+        return scoreDate >= weekStart;
+      });
+    }
+
+    const tbody = document.getElementById('leaderboard-table-body');
+
+    if (!filteredScores || filteredScores.length === 0) {
       if (tbody) tbody.innerHTML = '';
-      if (emptyEl) emptyEl.style.display = 'block';
+      if (emptyEl) {
+        emptyEl.style.display = 'block';
+        emptyEl.textContent = filter === 'verified'
+          ? 'No scores this week yet. Play a round to claim the top spot!'
+          : 'No scores yet. Play a round to claim the top spot.';
+      }
       return;
     }
 
     if (emptyEl) emptyEl.style.display = 'none';
 
     // Filter to only show entries with complete data (non-null character_image and player_name)
-    const validScores = scores.filter(score =>
+    const validScores = filteredScores.filter(score =>
       score.player_name && score.character_image
     );
 
@@ -1463,6 +1568,43 @@ class BeanWarsApp {
           <td>${specialsUsed}</td>
           <td><strong>${displayScore}</strong></td>
         </tr>
+      `;
+    }).join('');
+  }
+
+  renderWeeklyWinners() {
+    const listEl = document.getElementById('leaderboard-winners-list');
+    const emptyEl = document.getElementById('leaderboard-winners-empty');
+
+    if (!listEl) return;
+
+    if (WEEKLY_WINNERS.length === 0) {
+      listEl.innerHTML = '';
+      if (emptyEl) emptyEl.style.display = 'block';
+      return;
+    }
+
+    if (emptyEl) emptyEl.style.display = 'none';
+
+    // Render winner cards (most recent first)
+    listEl.innerHTML = [...WEEKLY_WINNERS].reverse().map((winner, idx) => {
+      const weekLabel = `Week ${winner.weekNumber}`;
+      const dateRange = `${formatShortDate(winner.weekStart)} – ${formatShortDate(winner.weekEnd)}`;
+      const leaderboardImg = winner.characterId
+        ? getLeaderboardImage('', winner.characterId)
+        : '';
+      const sideLabel = winner.side === 'cloak' ? 'Cloaks' : 'Migos';
+
+      return `
+        <div class="weekly-winner-card gold-border">
+          ${leaderboardImg ? `<img src="${leaderboardImg}" alt="" class="weekly-winner-avatar" onerror="this.style.display='none'">` : ''}
+          <div class="weekly-winner-info">
+            <div class="weekly-winner-week">${weekLabel} · ${dateRange}</div>
+            <div class="weekly-winner-name">${winner.playerName}</div>
+            <div class="weekly-winner-details">${winner.characterName ? winner.characterName + ' · ' : ''}${sideLabel}</div>
+          </div>
+          <div class="weekly-winner-score">${winner.score.toLocaleString()}</div>
+        </div>
       `;
     }).join('');
   }

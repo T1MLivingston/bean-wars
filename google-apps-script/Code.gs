@@ -313,10 +313,11 @@ function addScore(data) {
   const email = data.playerEmail ? String(data.playerEmail).toLowerCase().trim().slice(0, 100) : '';
 
   // Sanitize and validate wallet address
-  // Valid EVM wallet: 0x followed by 40 hex characters; otherwise store empty string
-  const rawWallet = data.playerWallet ? String(data.playerWallet).trim() : '';
-  const walletRegex = /^0x[a-fA-F0-9]{40}$/;
-  const wallet = walletRegex.test(rawWallet) ? rawWallet : '';
+  // Valid: 0x + 40 hex chars (EVM address) OR *.eth (ENS name)
+  const rawWallet = data.playerWallet ? String(data.playerWallet).trim().slice(0, 100) : '';
+  const isEVM = /^0x[a-fA-F0-9]{40}$/.test(rawWallet);
+  const isENS = /^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?\.eth$/.test(rawWallet);
+  const wallet = (isEVM || isENS) ? rawWallet : '';
 
   // Detect sheet format: check if WalletAddress column exists
   const lastCol = sheet.getLastColumn();
@@ -424,7 +425,7 @@ function getScores(side, limit, verified) {
         timestamp: row[0],
         playerName: row[1],
         hasEmail: email.length > 0 && email.includes('@'),
-        hasWallet: wallet.length > 0 && wallet.startsWith('0x'),
+        hasWallet: wallet.length > 0 && (wallet.startsWith('0x') || wallet.endsWith('.eth')),
         characterId: row[iCharId],
         characterName: row[iCharName],
         characterImage: row[iCharImg],

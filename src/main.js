@@ -244,19 +244,22 @@ const LEADERBOARD_IMAGE_MAP = {
 };
 
 // Character ID to leaderboard image mapping (fallback when URL matching fails)
+// Keys are lowercase — lookup normalizes to lowercase for case-insensitive matching
 const CHARACTER_ID_IMAGE_MAP = {
-  'c_9770': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4fcd62d13e75c5d526_N_9770%20Small.jpeg',
-  'c_19130': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4faee3726ca69abf46_N_19130%20Small.jpeg',
-  'c_17763': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4fbdd7184b657c0f77_n_17763%20Small.jpeg',
-  'c_2818': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4fbf7a8fb585fc23f0_N_2818%20Small.jpeg',
-  'c_2869': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9b2f46f39f77faade70b_2869%20Small.jpeg',
-  'c_6672': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4f73ee5ad0384b0526_n_6672%20Small.jpeg',
-  'c_19431': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4fedfae48bfb35d751_c_19431%20Small.jpeg',
+  // Cloaks
+  'c_151': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4f3cf08f8c7a7f8df8_c_151%20Small.jpeg',
+  'c_7130': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4f934bb3527e18427a_c_7130%20Small.jpeg',
   'c_11292': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4f9b06abd73f9538c3_c_11292%20Small.jpeg',
   'c_16564': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4f0dd4c5428bf07dc8_c_16564%20Small.jpeg',
-  'c_7130': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4f934bb3527e18427a_c_7130%20Small.jpeg',
-  'c_151': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4f3cf08f8c7a7f8df8_c_151%20Small.jpeg',
-  'c_1887': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9bc58e28567b381f1ce4_1887%20Small.jpeg'
+  'c_19431': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4fedfae48bfb35d751_c_19431%20Small.jpeg',
+  'c_1887': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9bc58e28567b381f1ce4_1887%20Small.jpeg',
+  // Migos
+  'n_17763': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4fbdd7184b657c0f77_n_17763%20Small.jpeg',
+  'n_2818': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4fbf7a8fb585fc23f0_N_2818%20Small.jpeg',
+  'n_6672': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4f73ee5ad0384b0526_n_6672%20Small.jpeg',
+  'n_9770': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4fcd62d13e75c5d526_N_9770%20Small.jpeg',
+  'n_19130': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9a4faee3726ca69abf46_N_19130%20Small.jpeg',
+  'n_2869': 'https://cdn.prod.website-files.com/64aa957da446d8dc44869f81/694e9b2f46f39f77faade70b_2869%20Small.jpeg',
 };
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -346,9 +349,12 @@ function getLeaderboardImage(originalUrl, characterId) {
   if (LEADERBOARD_IMAGE_MAP[originalUrl]) {
     return LEADERBOARD_IMAGE_MAP[originalUrl];
   }
-  // Try character ID mapping as fallback
-  if (characterId && CHARACTER_ID_IMAGE_MAP[characterId]) {
-    return CHARACTER_ID_IMAGE_MAP[characterId];
+  // Try character ID mapping as fallback (case-insensitive)
+  if (characterId) {
+    const normalizedId = characterId.toLowerCase();
+    if (CHARACTER_ID_IMAGE_MAP[normalizedId]) {
+      return CHARACTER_ID_IMAGE_MAP[normalizedId];
+    }
   }
   // Return original URL if no mapping found
   return originalUrl;
@@ -1444,9 +1450,10 @@ class BeanWarsApp {
   }
 
   isValidWallet(wallet) {
-    // Ethereum wallet address validation (0x followed by 40 hex characters)
-    const re = /^0x[a-fA-F0-9]{40}$/;
-    return re.test(wallet);
+    // Ethereum wallet address (0x + 40 hex chars) or ENS name (*.eth)
+    if (/^0x[a-fA-F0-9]{40}$/.test(wallet)) return true;
+    if (/^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?\.eth$/.test(wallet)) return true;
+    return false;
   }
 
   isPrizeEligible() {
@@ -1539,6 +1546,9 @@ class BeanWarsApp {
     }
 
     if (emptyEl) emptyEl.style.display = 'none';
+
+    // Sort by score descending (safety net in case API returns unsorted data)
+    filteredScores.sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
 
     // Filter to only show entries with complete data (non-null character_image and player_name)
     const validScores = filteredScores.filter(score =>

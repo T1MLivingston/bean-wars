@@ -1308,8 +1308,10 @@ class BeanWarsApp {
   }
 
   async submitScoreWithoutEmail() {
-    // Submit score without email or wallet
-    await this.submitScore('', '');
+    // Submit score without modal email/wallet, but still use home screen values if available
+    const email = this.playerEmail && this.isValidEmail(this.playerEmail) ? this.playerEmail : '';
+    const wallet = this.playerWallet && this.isValidWallet(this.playerWallet) ? this.playerWallet : '';
+    await this.submitScore(email, wallet);
   }
 
   async autoSubmitScore() {
@@ -1550,7 +1552,6 @@ class BeanWarsApp {
     tbody.innerHTML = validScores.slice(0, 10).map((score, index) => {
       const isTop = index < 3;
       const sideColor = score.side === 'cloak' ? '#5b6170' : '#79a4f9';
-      const runTime = leaderboardManager.formatTime(score.run_time || 0);
       const rank = index + 1;
       // Use leaderboard-specific images with built-in backgrounds (try URL first, then character ID)
       const leaderboardImg = getLeaderboardImage(score.character_image || '', score.character_id || '');
@@ -1586,7 +1587,6 @@ class BeanWarsApp {
             </div>
           </td>
           <td><strong>${score.player_name || 'Pilot'}</strong></td>
-          <td>${runTime}</td>
           <td>${specialsUsed}</td>
           <td><strong>${displayScore}</strong></td>
         </tr>

@@ -1634,27 +1634,47 @@ class BeanWarsApp {
 
     if (emptyEl) emptyEl.style.display = 'none';
 
-    // Render winner cards (most recent first)
-    listEl.innerHTML = [...WEEKLY_WINNERS].reverse().map((winner, idx) => {
-      const weekLabel = `Week ${winner.weekNumber}`;
-      const dateRange = `${formatShortDate(winner.weekStart)} – ${formatShortDate(winner.weekEnd)}`;
-      const leaderboardImg = winner.characterId
-        ? getLeaderboardImage('', winner.characterId)
-        : '';
-      const sideLabel = winner.side === 'cloak' ? 'Cloaks' : 'Migos';
+    // Show last 5 winners, most recent first
+    const recent = [...WEEKLY_WINNERS].reverse().slice(0, 5);
+    const [latest, ...previous] = recent;
 
-      return `
-        <div class="weekly-winner-card gold-border">
-          ${leaderboardImg ? `<img src="${leaderboardImg}" alt="" class="weekly-winner-avatar" onerror="this.style.display='none'">` : ''}
-          <div class="weekly-winner-info">
-            <div class="weekly-winner-week">${weekLabel} · ${dateRange}</div>
-            <div class="weekly-winner-name">${winner.playerName}</div>
-            <div class="weekly-winner-details">${winner.characterName ? winner.characterName + ' · ' : ''}${sideLabel}</div>
+    // Featured card for last week's winner (big)
+    const latestImg = latest.characterId ? getLeaderboardImage('', latest.characterId) : '';
+    const latestSide = latest.side === 'cloak' ? 'Cloaks' : 'Migos';
+    const latestDate = `${formatShortDate(latest.weekStart)} – ${formatShortDate(latest.weekEnd)}`;
+
+    let html = `
+      <div class="winner-featured gold-border">
+        ${latestImg ? `<img src="${latestImg}" alt="" class="winner-featured-avatar" onerror="this.style.display='none'">` : ''}
+        <div class="winner-featured-label">Last Week's Champion</div>
+        <div class="winner-featured-name">${latest.playerName}</div>
+        <div class="winner-featured-score">${latest.score.toLocaleString()}</div>
+        <div class="winner-featured-details">Week ${latest.weekNumber} · ${latestDate}</div>
+        <div class="winner-featured-details">${latest.characterName ? latest.characterName + ' · ' : ''}${latestSide}</div>
+      </div>
+    `;
+
+    // Compact cards for previous winners
+    if (previous.length > 0) {
+      html += `<div class="winner-previous-label">Previous Winners</div>`;
+      html += previous.map(winner => {
+        const img = winner.characterId ? getLeaderboardImage('', winner.characterId) : '';
+        const sideLabel = winner.side === 'cloak' ? 'Cloaks' : 'Migos';
+        const dateRange = `${formatShortDate(winner.weekStart)} – ${formatShortDate(winner.weekEnd)}`;
+        return `
+          <div class="winner-compact">
+            ${img ? `<img src="${img}" alt="" class="winner-compact-avatar" onerror="this.style.display='none'">` : ''}
+            <div class="winner-compact-info">
+              <div class="winner-compact-name">${winner.playerName}</div>
+              <div class="winner-compact-meta">Week ${winner.weekNumber} · ${dateRange} · ${sideLabel}</div>
+            </div>
+            <div class="winner-compact-score">${winner.score.toLocaleString()}</div>
           </div>
-          <div class="weekly-winner-score">${winner.score.toLocaleString()}</div>
-        </div>
-      `;
-    }).join('');
+        `;
+      }).join('');
+    }
+
+    listEl.innerHTML = html;
   }
 
   toggleMute(buttonId) {

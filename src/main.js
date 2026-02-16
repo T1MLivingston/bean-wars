@@ -1646,15 +1646,16 @@ class BeanWarsApp {
     let html = `
       <div class="winner-featured gold-border">
         ${latestImg ? `<img src="${latestImg}" alt="" class="winner-featured-avatar" onerror="this.style.display='none'">` : ''}
-        <div class="winner-featured-label">Last Week's Champion</div>
-        <div class="winner-featured-name">${latest.playerName}</div>
-        <div class="winner-featured-score">${latest.score.toLocaleString()}</div>
-        <div class="winner-featured-details">Week ${latest.weekNumber} · ${latestDate}</div>
-        <div class="winner-featured-details">${latest.characterName ? latest.characterName + ' · ' : ''}${latestSide}</div>
-        <div class="winner-share-btns">
-          <button type="button" class="btn-share" onclick="window.beanWarsApp.generateWinnerGraphic('landscape')">Save 17:11</button>
-          <button type="button" class="btn-share" onclick="window.beanWarsApp.generateWinnerGraphic('square')">Save IG</button>
+        <div class="winner-featured-info">
+          <div class="winner-featured-label">Last Week's Champion</div>
+          <div class="winner-featured-name">${latest.playerName}</div>
+          <div class="winner-featured-score">${latest.score.toLocaleString()}</div>
+          <div class="winner-featured-details">Week ${latest.weekNumber} · ${latestDate}</div>
+          <div class="winner-featured-details">${latest.characterName ? latest.characterName + ' · ' : ''}${latestSide}</div>
         </div>
+      </div>
+      <div class="winner-tip-jar">
+        <span class="winner-tip-label">Tip jar · cloaksvmigos.eth</span>
       </div>
     `;
 
@@ -1681,208 +1682,6 @@ class BeanWarsApp {
     }
 
     listEl.innerHTML = html;
-  }
-
-  /**
-   * Generate a social media graphic for the latest weekly winner.
-   * @param {'landscape'|'square'} format - 'landscape' = 17:11, 'square' = 1:1 Instagram
-   */
-  async generateWinnerGraphic(format = 'landscape') {
-    const latest = [...WEEKLY_WINNERS].reverse()[0];
-    if (!latest) return;
-
-    const isLandscape = format === 'landscape';
-    const W = isLandscape ? 1700 : 1080;
-    const H = isLandscape ? 1100 : 1080;
-
-    const canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext('2d');
-
-    // Background gradient
-    const bg = ctx.createRadialGradient(W / 2, H * 0.3, 0, W / 2, H * 0.3, W * 0.8);
-    bg.addColorStop(0, '#0a1248');
-    bg.addColorStop(1, '#020314');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-
-    // Gold accent line at top
-    ctx.fillStyle = '#ffe38f';
-    ctx.fillRect(0, 0, W, 4);
-
-    // Helper to load images
-    const loadImg = (src) => new Promise((resolve) => {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => resolve(img);
-      img.onerror = () => resolve(null);
-      img.src = src;
-    });
-
-    // Load assets in parallel
-    const logoUrl = 'https://cdn.prod.website-files.com/687d960560ee14f74b3f0f52/69223d4039c1d4d4da41d036_qt%3Dq_95.webp';
-    const charImg = latest.characterId ? getLeaderboardImage('', latest.characterId) : '';
-    const [logo, pilot] = await Promise.all([
-      loadImg(logoUrl),
-      charImg ? loadImg(charImg) : Promise.resolve(null),
-    ]);
-
-    if (isLandscape) {
-      // ---- LANDSCAPE 17:11 ----
-
-      // Blackbird logo top-left
-      if (logo) {
-        const lh = 48;
-        const lw = lh * (logo.width / logo.height);
-        ctx.drawImage(logo, 50, 36, lw, lh);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '600 22px system-ui, sans-serif';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('Blackbird Cafe presents', 50 + lw + 14, 60);
-      }
-
-      // "BEAN WARS" title
-      ctx.fillStyle = '#ffe38f';
-      ctx.font = '800 60px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('BEAN WARS', W / 2, 150);
-
-      // "LAST WEEK'S CHAMPION" label
-      ctx.fillStyle = '#ffe38f';
-      ctx.font = '600 24px system-ui, sans-serif';
-      ctx.letterSpacing = '3px';
-      ctx.fillText('LAST WEEK\'S CHAMPION', W / 2, 210);
-
-      // Pilot image (centered, big)
-      if (pilot) {
-        const ps = 280;
-        const px = (W - ps) / 2;
-        const py = 250;
-        ctx.save();
-        ctx.beginPath();
-        ctx.roundRect(px, py, ps, ps, 18);
-        ctx.clip();
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(pilot, px, py, ps, ps);
-        ctx.restore();
-        // Border
-        ctx.strokeStyle = 'rgba(255,227,143,0.6)';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.roundRect(px, py, ps, ps, 18);
-        ctx.stroke();
-      }
-
-      // Winner name
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 72px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(latest.playerName, W / 2, 600);
-
-      // Score
-      ctx.fillStyle = '#ffe38f';
-      ctx.font = '800 96px system-ui, sans-serif';
-      ctx.fillText(latest.score.toLocaleString(), W / 2, 710);
-
-      // Details
-      const latestSide = latest.side === 'cloak' ? 'Cloaks' : 'Migos';
-      const latestDate = `${formatShortDate(latest.weekStart)} – ${formatShortDate(latest.weekEnd)}`;
-      ctx.fillStyle = 'rgba(255,255,255,0.6)';
-      ctx.font = '500 28px system-ui, sans-serif';
-      ctx.fillText(`Week ${latest.weekNumber} · ${latestDate}`, W / 2, 770);
-      ctx.fillText(`${latest.characterName || ''} · ${latestSide}`, W / 2, 808);
-
-      // Bottom bar
-      ctx.fillStyle = 'rgba(255,227,143,0.08)';
-      ctx.fillRect(0, H - 80, W, 80);
-      ctx.fillStyle = '#ffe38f';
-      ctx.fillRect(0, H - 80, W, 2);
-      ctx.fillStyle = 'rgba(255,227,143,0.7)';
-      ctx.font = '600 26px system-ui, sans-serif';
-      ctx.fillText('beanwars.blackbirdcafe.com', W / 2, H - 36);
-
-    } else {
-      // ---- SQUARE 1:1 (Instagram) ----
-
-      // Blackbird logo top center
-      if (logo) {
-        const lh = 44;
-        const lw = lh * (logo.width / logo.height);
-        ctx.drawImage(logo, (W - lw) / 2, 32, lw, lh);
-      }
-
-      // "BEAN WARS" title
-      ctx.fillStyle = '#ffe38f';
-      ctx.font = '800 48px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('BEAN WARS', W / 2, 130);
-
-      // "LAST WEEK'S CHAMPION"
-      ctx.fillStyle = '#ffe38f';
-      ctx.font = '600 20px system-ui, sans-serif';
-      ctx.fillText('LAST WEEK\'S CHAMPION', W / 2, 175);
-
-      // Pilot image
-      if (pilot) {
-        const ps = 240;
-        const px = (W - ps) / 2;
-        const py = 210;
-        ctx.save();
-        ctx.beginPath();
-        ctx.roundRect(px, py, ps, ps, 16);
-        ctx.clip();
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(pilot, px, py, ps, ps);
-        ctx.restore();
-        ctx.strokeStyle = 'rgba(255,227,143,0.6)';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.roundRect(px, py, ps, ps, 16);
-        ctx.stroke();
-      }
-
-      // Winner name
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 60px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(latest.playerName, W / 2, 530);
-
-      // Score
-      ctx.fillStyle = '#ffe38f';
-      ctx.font = '800 80px system-ui, sans-serif';
-      ctx.fillText(latest.score.toLocaleString(), W / 2, 630);
-
-      // Details
-      const latestSide = latest.side === 'cloak' ? 'Cloaks' : 'Migos';
-      const latestDate = `${formatShortDate(latest.weekStart)} – ${formatShortDate(latest.weekEnd)}`;
-      ctx.fillStyle = 'rgba(255,255,255,0.6)';
-      ctx.font = '500 24px system-ui, sans-serif';
-      ctx.fillText(`Week ${latest.weekNumber} · ${latestDate}`, W / 2, 690);
-      ctx.fillText(`${latest.characterName || ''} · ${latestSide}`, W / 2, 724);
-
-      // Bottom bar
-      ctx.fillStyle = 'rgba(255,227,143,0.08)';
-      ctx.fillRect(0, H - 70, W, 70);
-      ctx.fillStyle = '#ffe38f';
-      ctx.fillRect(0, H - 70, W, 2);
-      ctx.fillStyle = 'rgba(255,227,143,0.7)';
-      ctx.font = '600 22px system-ui, sans-serif';
-      ctx.fillText('beanwars.blackbirdcafe.com', W / 2, H - 30);
-    }
-
-    // Download
-    canvas.toBlob((blob) => {
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `bean-wars-winner-wk${latest.weekNumber}-${format}.png`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }, 'image/png');
   }
 
   toggleMute(buttonId) {
@@ -1963,5 +1762,5 @@ class BeanWarsApp {
 
 // Initialize app when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
-  window.beanWarsApp = new BeanWarsApp();
+  new BeanWarsApp();
 });

@@ -319,10 +319,13 @@ function addScore(data) {
   const isENS = /^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?\.eth$/.test(rawWallet);
   const wallet = (isEVM || isENS) ? rawWallet : '';
 
-  // Detect sheet format: check if WalletAddress column exists
+  // Detect sheet format: check if a wallet column exists (flexible header matching)
   const lastCol = sheet.getLastColumn();
   const headers = lastCol > 0 ? sheet.getRange(1, 1, 1, lastCol).getValues()[0] : [];
-  const hasWalletCol = headers.some(h => String(h).trim().toLowerCase() === 'walletaddress');
+  const hasWalletCol = headers.some(function(h) {
+    var normalized = String(h).trim().toLowerCase().replace(/[\s_]+/g, '');
+    return normalized === 'walletaddress' || normalized === 'wallet';
+  });
 
   let row;
   if (hasWalletCol) {
@@ -371,9 +374,8 @@ function addScore(data) {
 /**
  * Get scores from the leaderboard
  * IMPORTANT: This NEVER returns emails or wallets in API responses (for privacy)
- * Handles multiple sheet formats via header detection:
- *   - 13-col (new):  Timestamp | PlayerName | Email | WalletAddress | CharacterId | ... | HeartsRemaining
- *   - 12-col (legacy): Timestamp | PlayerName | Email | CharacterId | ... | HeartsRemaining
+ * Uses header-based column detection — works regardless of column order or
+ * whether the WalletAddress column exists. Handles any sheet layout.
  * @param {string} side - 'cloak', 'migo', or 'all'
  * @param {number} limit - Max scores to return
  * @param {boolean} verified - If true, only return scores with email or wallet (for prizes)
@@ -392,91 +394,76 @@ function getScores(side, limit, verified) {
   const headerRow = sheet.getRange(1, 1, 1, numCols).getValues()[0];
 
   // Build a header index map (lowercase trimmed header → column index)
-  const headerIndex = {};
-  for (let i = 0; i < headerRow.length; i++) {
-    headerIndex[String(headerRow[i] || '').trim().toLowerCase()] = i;
+  var headerIndex = {};
+  for (var i = 0; i < headerRow.length; i++) {
+    var key = String(headerRow[i] || '').trim().toLowerCase().replace(/[\s_]+/g, '');
+    headerIndex[key] = i;
   }
 
-  const hasWalletCol = 'walletaddress' in headerIndex;
-
-  Logger.log('getScores - numCols: ' + numCols + ', hasWalletCol: ' + hasWalletCol + ', verified: ' + verified);
+  Logger.log('getScores - numCols: ' + numCols + ', verified: ' + verified);
   Logger.log('Headers: ' + JSON.stringify(headerRow));
+  Logger.log('Normalized header keys: ' + JSON.stringify(Object.keys(headerIndex)));
 
-  let scores;
-
-  if (hasWalletCol) {
-    // 13-column format: Timestamp | PlayerName | Email | WalletAddress | CharacterId | ...
-    const iEmail = headerIndex['email'];
-    const iWallet = headerIndex['walletaddress'];
-    const iCharId = headerIndex['characterid'];
-    const iCharName = headerIndex['charactername'];
-    const iCharImg = headerIndex['characterimage'];
-    const iSide = headerIndex['side'];
-    const iScore = headerIndex['score'];
-    const iLevel = headerIndex['levelreached'];
-    const iRunTime = headerIndex['runtime'];
-    const iSpecials = headerIndex['specialsused'];
-    const iHearts = headerIndex['heartsremaining'];
-
-    scores = data.map(row => {
-      const email = String(row[iEmail] || '').trim();
-      const wallet = String(row[iWallet] || '').trim();
-      return {
-        timestamp: row[0],
-        playerName: row[1],
-        hasEmail: email.length > 0 && email.includes('@'),
-        hasWallet: wallet.length > 0 && (wallet.startsWith('0x') || wallet.endsWith('.eth')),
-        characterId: row[iCharId],
-        characterName: row[iCharName],
-        characterImage: row[iCharImg],
-        side: row[iSide],
-        score: row[iScore],
-        levelReached: row[iLevel],
-        runTime: row[iRunTime],
-        specialsUsed: row[iSpecials],
-        heartsRemaining: row[iHearts]
-      };
-    });
-  } else {
-    // Legacy 12-column format: Timestamp | PlayerName | Email | CharacterId | ...
-    const col2Sample = String(data[0] ? data[0][2] : '').trim();
-    const col2IsEmail = col2Sample.includes('@');
-
-    scores = data.map(row => {
-      const emailOrHash = String(row[2] || '').trim();
-      const hasEmailValue = col2IsEmail
-        ? (emailOrHash.length > 0 && emailOrHash.includes('@'))
-        : (emailOrHash.length > 0);
-
-      return {
-        timestamp: row[0],
-        playerName: row[1],
-        hasEmail: hasEmailValue,
-        hasWallet: false,
-        characterId: row[3],
-        characterName: row[4],
-        characterImage: row[5],
-        side: row[6],
-        score: row[7],
-        levelReached: row[8],
-        runTime: row[9],
-        specialsUsed: row[10],
-        heartsRemaining: row[11]
-      };
-    });
+  // Find column indices by flexible header name matching
+  // Each column is searched with multiple possible header name variants
+  function findCol() {
+    for (var a = 0; a < arguments.length; a++) {
+      var name = arguments[a].toLowerCase().replace(/[\s_]+/g, '');
+      if (name in headerIndex) return headerIndex[name];
+    }
+    return -1;
   }
+
+  var iTimestamp    = findCol('timestamp');
+  var iPlayerName   = findCol('playername', 'player name', 'name');
+  var iEmail        = findCol('email', 'playeremail', 'emailhash');
+  var iWallet       = findCol('walletaddress', 'wallet address', 'wallet', 'playerwalletaddress');
+  var iCharId       = findCol('characterid', 'charid');
+  var iCharName     = findCol('charactername', 'charname');
+  var iCharImg      = findCol('characterimage', 'charimage');
+  var iSide         = findCol('side');
+  var iScore        = findCol('score');
+  var iLevel        = findCol('levelreached', 'level');
+  var iRunTime      = findCol('runtime', 'time');
+  var iSpecials     = findCol('specialsused', 'specials');
+  var iHearts       = findCol('heartsremaining', 'hearts');
+
+  Logger.log('Column indices - email:' + iEmail + ' wallet:' + iWallet + ' charId:' + iCharId +
+    ' charImg:' + iCharImg + ' side:' + iSide + ' score:' + iScore +
+    ' specials:' + iSpecials + ' runtime:' + iRunTime);
+
+  var scores = data.map(function(row) {
+    var email  = iEmail >= 0 ? String(row[iEmail] || '').trim() : '';
+    var wallet = iWallet >= 0 ? String(row[iWallet] || '').trim() : '';
+
+    return {
+      timestamp:       iTimestamp >= 0 ? row[iTimestamp] : row[0],
+      playerName:      iPlayerName >= 0 ? row[iPlayerName] : row[1],
+      hasEmail:        email.length > 0 && email.includes('@'),
+      hasWallet:       wallet.length > 0 && (wallet.startsWith('0x') || wallet.endsWith('.eth')),
+      characterId:     iCharId >= 0 ? row[iCharId] : '',
+      characterName:   iCharName >= 0 ? row[iCharName] : '',
+      characterImage:  iCharImg >= 0 ? row[iCharImg] : '',
+      side:            iSide >= 0 ? row[iSide] : '',
+      score:           iScore >= 0 ? Number(row[iScore]) || 0 : 0,
+      levelReached:    iLevel >= 0 ? row[iLevel] : 0,
+      runTime:         iRunTime >= 0 ? row[iRunTime] : 0,
+      specialsUsed:    iSpecials >= 0 ? row[iSpecials] : 0,
+      heartsRemaining: iHearts >= 0 ? row[iHearts] : 0
+    };
+  });
 
   // Filter by side
   if (side && side !== 'all') {
-    scores = scores.filter(s => s.side === side);
+    scores = scores.filter(function(s) { return s.side === side; });
   }
 
   // Filter by verified (has email OR wallet) for prize eligibility
   if (verified) {
-    scores = scores.filter(s => s.hasEmail || s.hasWallet);
+    scores = scores.filter(function(s) { return s.hasEmail || s.hasWallet; });
   }
 
-  scores.sort((a, b) => b.score - a.score);
+  scores.sort(function(a, b) { return b.score - a.score; });
 
   return scores.slice(0, limit);
 }

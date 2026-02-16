@@ -1749,6 +1749,13 @@
       0%, 100% { background-color: rgba(127,208,255,0.1); }
       50% { background-color: rgba(127,208,255,0.3); }
     }
+    /* Winners section fills available space */
+    #leaderboard-winners-section{
+      flex:1;min-height:0;display:flex;flex-direction:column;
+    }
+    #leaderboard-winners-list{
+      flex:1;min-height:0;display:flex;flex-direction:column;
+    }
     /* Featured winner (last week — big card) */
     .winner-featured{
       display:flex;
@@ -1757,61 +1764,76 @@
       text-align:center;
       background:rgba(4,7,24,0.9);
       border:2px solid rgba(255,227,143,0.6);
-      border-radius:14px;
-      padding:18px 16px 14px;
-      margin-bottom:14px;
+      border-radius:12px;
+      padding:10px 12px 8px;
+      margin-bottom:8px;
+      flex-shrink:0;
     }
     .winner-featured.gold-border{
-      box-shadow:0 0 18px rgba(255,227,143,0.15);
+      box-shadow:0 0 14px rgba(255,227,143,0.12);
     }
     .winner-featured-avatar{
-      width:72px;height:72px;border-radius:10px;margin-bottom:10px;
+      width:56px;height:56px;border-radius:8px;margin-bottom:6px;
       image-rendering:pixelated;
     }
     .winner-featured-label{
-      font-size:0.58rem;text-transform:uppercase;letter-spacing:0.08em;
-      color:#ffe38f;margin-bottom:4px;
+      font-size:0.52rem;text-transform:uppercase;letter-spacing:0.08em;
+      color:#ffe38f;margin-bottom:2px;
     }
     .winner-featured-name{
-      font-size:1.05rem;font-weight:800;color:var(--ink);
+      font-size:0.9rem;font-weight:800;color:var(--ink);
     }
     .winner-featured-score{
-      font-size:1.3rem;font-weight:800;color:#ffe38f;margin:4px 0;
+      font-size:1.1rem;font-weight:800;color:#ffe38f;margin:2px 0;
     }
     .winner-featured-details{
-      font-size:0.6rem;color:var(--muted);line-height:1.4;
+      font-size:0.54rem;color:var(--muted);line-height:1.3;
     }
+    .winner-share-btns{
+      display:flex;gap:6px;margin-top:6px;
+    }
+    .btn-share{
+      font-size:0.5rem;font-weight:600;
+      padding:3px 10px;border-radius:5px;border:1px solid rgba(255,227,143,0.4);
+      background:rgba(255,227,143,0.1);color:#ffe38f;cursor:pointer;
+    }
+    .btn-share:active{background:rgba(255,227,143,0.25);}
     /* Previous winners label */
     .winner-previous-label{
-      font-size:0.6rem;text-transform:uppercase;letter-spacing:0.06em;
-      color:var(--muted);margin-bottom:6px;padding-left:2px;
+      font-size:0.54rem;text-transform:uppercase;letter-spacing:0.06em;
+      color:var(--muted);margin-bottom:4px;padding-left:2px;flex-shrink:0;
+    }
+    /* Scrollable previous winners container */
+    .winner-previous-scroll{
+      flex:1;min-height:0;overflow-y:auto;
+      -webkit-overflow-scrolling:touch;
     }
     /* Compact previous winner rows */
     .winner-compact{
       display:flex;
       align-items:center;
-      gap:8px;
+      gap:6px;
       background:rgba(4,7,24,0.7);
       border:1px solid var(--border);
-      border-radius:8px;
-      padding:7px 10px;
-      margin-bottom:5px;
+      border-radius:6px;
+      padding:4px 8px;
+      margin-bottom:3px;
     }
     .winner-compact-avatar{
-      width:30px;height:30px;border-radius:5px;flex-shrink:0;
+      width:24px;height:24px;border-radius:4px;flex-shrink:0;
       image-rendering:pixelated;
     }
     .winner-compact-info{
       flex:1;min-width:0;
     }
     .winner-compact-name{
-      font-size:0.7rem;font-weight:700;color:var(--ink);
+      font-size:0.62rem;font-weight:700;color:var(--ink);
     }
     .winner-compact-meta{
-      font-size:0.52rem;color:var(--muted);margin-top:1px;
+      font-size:0.48rem;color:var(--muted);margin-top:1px;
     }
     .winner-compact-score{
-      font-size:0.72rem;font-weight:700;color:#ffe38f;text-align:right;flex-shrink:0;
+      font-size:0.62rem;font-weight:700;color:#ffe38f;text-align:right;flex-shrink:0;
     }
     .lb-pilot{
       display:flex;
@@ -2414,7 +2436,7 @@
       <!-- Weekly Winners section (shown for Winners tab) -->
       <div id="leaderboard-winners-section" style="display:none;">
         <div id="leaderboard-winners-list"></div>
-        <div id="leaderboard-winners-empty" class="leaderboard-empty" style="display:none;">No weekly winners recorded yet. Check back after the first week!</div>
+        <div id="leaderboard-winners-empty" class="leaderboard-empty" style="display:none;">No winners recorded yet.</div>
       </div>
       <!-- Bottom section pushed to bottom of card -->
       <div class="card-bottom-section">

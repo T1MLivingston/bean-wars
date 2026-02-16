@@ -276,8 +276,7 @@ const CHARACTER_ID_IMAGE_MAP = {
 //   Data source:    Google Sheets via Apps Script (run logs exported to
 //                   data/runs.csv for offline winner computation).
 //   Computation:    scripts/compute-winners.js
-//   Weeks 2-3 (Jan 26 – Feb 8) are TBD — run data for those weeks was
-//   not included in the provided export. Fill in once full data is available.
+//   All weeks computed from full dataset (129 runs, Dec 26 2025 – Feb 16 2026).
 //
 // TO ADD A NEW WINNER: Add an entry to WEEKLY_WINNERS with:
 //   weekNumber, weekStart (Monday), weekEnd (Sunday), playerName, score,
@@ -296,8 +295,28 @@ const WEEKLY_WINNERS = [
     characterId: 'c_16564',
     side: 'cloak',
   },
-  // Week 2 — Jan 26 – Feb 1, 2026 — Winner: TBD (run data not available in export)
-  // Week 3 — Feb 2–8, 2026 — Winner: TBD (run data not available in export)
+  // Week 2 — Jan 26 – Feb 1, 2026 — Winner: . (46,710)
+  {
+    weekNumber: 2,
+    weekStart: '2026-01-26',
+    weekEnd: '2026-02-01',
+    playerName: '.',
+    score: 46710,
+    characterName: 'Cloak #16564',
+    characterId: 'c_16564',
+    side: 'cloak',
+  },
+  // Week 3 — Feb 2–8, 2026 — Winner: Rudy (46,510)
+  {
+    weekNumber: 3,
+    weekStart: '2026-02-02',
+    weekEnd: '2026-02-08',
+    playerName: 'Rudy',
+    score: 46510,
+    characterName: 'Cloak #16564',
+    characterId: 'c_16564',
+    side: 'cloak',
+  },
   // Week 4 — Feb 9–15, 2026 — Winner: Eichehuehnchen (45,470)
   {
     weekNumber: 4,

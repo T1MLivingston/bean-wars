@@ -122,24 +122,49 @@ export async function getLeaderboard(side = 'all', limit = 100, verified = false
     }
 
     // Normalize the data to match expected format (snake_case)
-    const normalizedData = (data.scores || []).map(score => ({
-      player_name: score.playerName,
-      // Note: emails/wallets are NEVER returned from the API
-      // But hasEmail/hasWallet booleans indicate if entry is verified for prizes
-      has_email: score.hasEmail || false,
-      has_wallet: score.hasWallet || false,
-      prize_eligible: score.hasEmail || score.hasWallet || false,
-      character_id: score.characterId,
-      character_name: score.characterName,
-      character_image: score.characterImage,
-      side: score.side,
-      score: score.score,
-      level_reached: score.levelReached,
-      run_time: score.runTime,
-      specials_used: score.specialsUsed,
-      hearts_remaining: score.heartsRemaining,
-      created_at: score.timestamp
-    }));
+    const normalizedData = (data.scores || []).map(score => {
+      const entry = {
+        player_name: score.playerName,
+        // Note: emails/wallets are NEVER returned from the API
+        // But hasEmail/hasWallet booleans indicate if entry is verified for prizes
+        has_email: score.hasEmail || false,
+        has_wallet: score.hasWallet || false,
+        prize_eligible: score.hasEmail || score.hasWallet || false,
+        character_id: score.characterId,
+        character_name: score.characterName,
+        character_image: score.characterImage,
+        side: score.side,
+        score: score.score,
+        level_reached: score.levelReached,
+        run_time: score.runTime,
+        specials_used: score.specialsUsed,
+        hearts_remaining: score.heartsRemaining,
+        created_at: score.timestamp
+      };
+
+      // Detect column-shift: if score is "cloak"/"migo" string, the WalletAddress
+      // column shifted all fields right by one. Remap to correct positions.
+      // Old mapping (shifted):  characterId=wallet, characterName=charId,
+      //   characterImage=charName, side=charImage, score=side, levelReached=score,
+      //   runTime=levelReached, specialsUsed=runTime, heartsRemaining=specials
+      if (typeof entry.score === 'string' && ['cloak', 'migo'].includes(entry.score)) {
+        console.warn('[Leaderboard] Column shift detected — remapping fields');
+        const shifted = {
+          character_id: score.characterName || '',
+          character_name: score.characterImage || '',
+          character_image: score.side || '',
+          side: score.score || '',
+          score: Number(score.levelReached) || 0,
+          level_reached: Number(score.runTime) || 0,
+          run_time: Number(score.specialsUsed) || 0,
+          specials_used: Number(score.heartsRemaining) || 0,
+          hearts_remaining: 0
+        };
+        Object.assign(entry, shifted);
+      }
+
+      return entry;
+    });
 
     console.log('Fetched leaderboard:', normalizedData.length, 'entries', verified ? '(verified only)' : '');
     return { success: true, data: normalizedData };

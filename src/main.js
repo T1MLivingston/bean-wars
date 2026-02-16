@@ -1531,13 +1531,10 @@ class BeanWarsApp {
       if (weekRangeEl) weekRangeEl.style.display = 'none';
     }
 
-    // Determine if we need verified-only filtering
-    const verified = filter === 'verified';
-
-    // Fetch scores with appropriate filter
-    const scores = await leaderboardManager.getScores('all', verified);
-    // Cache "all" scores for quick switching
-    if (!verified) this.cachedLeaderboard = scores;
+    // Always fetch ALL scores — "This Week" filters by date client-side,
+    // not by verified status, so all players are shown regardless of email/wallet.
+    const scores = await leaderboardManager.getScores('all', false);
+    this.cachedLeaderboard = scores;
 
     let filteredScores = scores || [];
 

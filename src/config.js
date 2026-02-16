@@ -11,7 +11,7 @@
  */
 
 // Default Apps Script URL (public endpoint for reads)
-const DEFAULT_GOOGLE_SCRIPT_READ_URL = 'https://script.google.com/macros/s/AKfycbzuwt-0Vy9bho-clOKiXv3_5vWlLGV41ojCAhiR22x93cVoQZVUX3NIWOz5ngEg9NSM/exec';
+const DEFAULT_GOOGLE_SCRIPT_READ_URL = 'https://script.google.com/macros/s/AKfycbzNKHWWTSStyNdB3kRf5z9I-GFR5ITbHdt63lEBvzsGTYzngACg_tQ9YdZmYVexRgtq/exec';
 
 // Default Blackbird Cafe URL
 const DEFAULT_BLACKBIRD_CAFE_URL = 'https://myblackbirdcafe.com/';

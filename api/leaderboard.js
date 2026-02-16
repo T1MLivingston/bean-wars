@@ -27,7 +27,7 @@ const RATE_LIMIT_MAX_REQUESTS = 10; // max 10 submissions per minute per IP
 const MAX_BODY_SIZE = 10 * 1024;
 
 // Default Apps Script URL (fallback)
-const DEFAULT_GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzuwt-0Vy9bho-clOKiXv3_5vWlLGV41ojCAhiR22x93cVoQZVUX3NIWOz5ngEg9NSM/exec';
+const DEFAULT_GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzNKHWWTSStyNdB3kRf5z9I-GFR5ITbHdt63lEBvzsGTYzngACg_tQ9YdZmYVexRgtq/exec';
 
 /**
  * Simple rate limiting by IP

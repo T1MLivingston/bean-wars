@@ -266,6 +266,16 @@ const CHARACTER_ID_IMAGE_MAP = {
 // Each Monday the "Prizes" tab resets to show only the new week's scores.
 // Past winners are recorded here for the "Winners" tab.
 //
+// AUDIT NOTES (updated 2026-02-16):
+//   Week boundary:  Monday 00:00:00 UTC → Sunday 23:59:59 UTC
+//   Tie-break:      Highest score wins. If tied, earliest timestamp wins.
+//   Exclusions:     None — all submitted runs are eligible.
+//   Data source:    Google Sheets via Apps Script (run logs exported to
+//                   data/runs.csv for offline winner computation).
+//   Computation:    scripts/compute-winners.js
+//   Weeks 2-3 (Jan 26 – Feb 8) are TBD — run data for those weeks was
+//   not included in the provided export. Fill in once full data is available.
+//
 // TO ADD A NEW WINNER: Add an entry to WEEKLY_WINNERS with:
 //   weekNumber, weekStart (Monday), weekEnd (Sunday), playerName, score,
 //   characterName, characterId, side
@@ -282,6 +292,19 @@ const WEEKLY_WINNERS = [
     characterName: 'Cloak #16564',
     characterId: 'c_16564',
     side: 'cloak',
+  },
+  // Week 2 — Jan 26 – Feb 1, 2026 — Winner: TBD (run data not available in export)
+  // Week 3 — Feb 2–8, 2026 — Winner: TBD (run data not available in export)
+  // Week 4 — Feb 9–15, 2026 — Winner: Eichehuehnchen (45,470)
+  {
+    weekNumber: 4,
+    weekStart: '2026-02-09',
+    weekEnd: '2026-02-15',
+    playerName: 'Eichehuehnchen',
+    score: 45470,
+    characterName: 'Migo #19130',
+    characterId: 'N_19130',
+    side: 'migo',
   },
 ];
 

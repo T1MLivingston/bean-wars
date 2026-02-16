@@ -272,11 +272,12 @@ function getOrCreateSheet() {
 
   if (!sheet) {
     sheet = ss.insertSheet(SHEET_NAME);
-    // Add headers - Email is stored but NEVER returned in API responses
+    // Add headers - Email/Wallet stored but NEVER returned in API responses
     const headers = [
       'Timestamp',
       'PlayerName',
-      'Email',  // Plain email for business use (never returned in API)
+      'Email',           // Plain email for business use (never returned in API)
+      'WalletAddress',   // Ethereum wallet address (never returned in API)
       'CharacterId',
       'CharacterName',
       'CharacterImage',
@@ -297,7 +298,7 @@ function getOrCreateSheet() {
 
 /**
  * Add a new score to the leaderboard
- * Email is stored for business use but NEVER returned in API responses
+ * Email and wallet stored for business use but NEVER returned in API responses
  */
 function addScore(data) {
   const sheet = getOrCreateSheet();
@@ -311,31 +312,70 @@ function addScore(data) {
   // Sanitize and normalize email
   const email = data.playerEmail ? String(data.playerEmail).toLowerCase().trim().slice(0, 100) : '';
 
-  const row = [
-    new Date().toISOString(),
-    sanitize(data.playerName, MAX_NAME_LENGTH),
-    email,  // Store plain email (never returned in API responses)
-    sanitize(data.characterId, 50),
-    sanitize(data.characterName, 50),
-    sanitize(data.characterImage, 200),
-    data.side,
-    Number.isFinite(score) ? Math.min(Math.max(0, Math.floor(score)), MAX_SCORE) : 0,
-    Number.isFinite(levelReached) ? Math.min(Math.max(1, Math.floor(levelReached)), 10) : 1,
-    Number.isFinite(runTime) ? Math.min(Math.max(0, Math.floor(runTime)), 86400) : 0,
-    Number.isFinite(specialsUsed) ? Math.min(Math.max(0, Math.floor(specialsUsed)), 1000) : 0,
-    Number.isFinite(heartsRemaining) ? Math.min(Math.max(0, Math.floor(heartsRemaining)), 10) : 0
-  ];
+  // Sanitize and validate wallet address
+  // Valid EVM wallet: 0x followed by 40 hex characters; otherwise store empty string
+  const rawWallet = data.playerWallet ? String(data.playerWallet).trim() : '';
+  const walletRegex = /^0x[a-fA-F0-9]{40}$/;
+  const wallet = walletRegex.test(rawWallet) ? rawWallet : '';
+
+  // Detect sheet format: check if WalletAddress column exists
+  const lastCol = sheet.getLastColumn();
+  const headers = lastCol > 0 ? sheet.getRange(1, 1, 1, lastCol).getValues()[0] : [];
+  const hasWalletCol = headers.some(h => String(h).trim().toLowerCase() === 'walletaddress');
+
+  let row;
+  if (hasWalletCol) {
+    // 13-column format with WalletAddress
+    row = [
+      new Date().toISOString(),
+      sanitize(data.playerName, MAX_NAME_LENGTH),
+      email,   // Store plain email (never returned in API responses)
+      wallet,  // Store wallet address (never returned in API responses)
+      sanitize(data.characterId, 50),
+      sanitize(data.characterName, 50),
+      sanitize(data.characterImage, 200),
+      data.side,
+      Number.isFinite(score) ? Math.min(Math.max(0, Math.floor(score)), MAX_SCORE) : 0,
+      Number.isFinite(levelReached) ? Math.min(Math.max(1, Math.floor(levelReached)), 10) : 1,
+      Number.isFinite(runTime) ? Math.min(Math.max(0, Math.floor(runTime)), 86400) : 0,
+      Number.isFinite(specialsUsed) ? Math.min(Math.max(0, Math.floor(specialsUsed)), 1000) : 0,
+      Number.isFinite(heartsRemaining) ? Math.min(Math.max(0, Math.floor(heartsRemaining)), 10) : 0
+    ];
+  } else {
+    // Legacy 12-column format (no WalletAddress column yet) — add header + write 13 cols
+    // Insert WalletAddress header at column D (index 4), shifting existing cols right
+    sheet.insertColumnAfter(3); // Insert after column C (Email)
+    sheet.getRange(1, 4).setValue('WalletAddress').setFontWeight('bold');
+
+    row = [
+      new Date().toISOString(),
+      sanitize(data.playerName, MAX_NAME_LENGTH),
+      email,
+      wallet,
+      sanitize(data.characterId, 50),
+      sanitize(data.characterName, 50),
+      sanitize(data.characterImage, 200),
+      data.side,
+      Number.isFinite(score) ? Math.min(Math.max(0, Math.floor(score)), MAX_SCORE) : 0,
+      Number.isFinite(levelReached) ? Math.min(Math.max(1, Math.floor(levelReached)), 10) : 1,
+      Number.isFinite(runTime) ? Math.min(Math.max(0, Math.floor(runTime)), 86400) : 0,
+      Number.isFinite(specialsUsed) ? Math.min(Math.max(0, Math.floor(specialsUsed)), 1000) : 0,
+      Number.isFinite(heartsRemaining) ? Math.min(Math.max(0, Math.floor(heartsRemaining)), 10) : 0
+    ];
+  }
 
   sheet.appendRow(row);
 }
 
 /**
  * Get scores from the leaderboard
- * IMPORTANT: This NEVER returns emails in API responses (for privacy)
- * Handles both 12-column and 13-column sheet formats
+ * IMPORTANT: This NEVER returns emails or wallets in API responses (for privacy)
+ * Handles multiple sheet formats via header detection:
+ *   - 13-col (new):  Timestamp | PlayerName | Email | WalletAddress | CharacterId | ... | HeartsRemaining
+ *   - 12-col (legacy): Timestamp | PlayerName | Email | CharacterId | ... | HeartsRemaining
  * @param {string} side - 'cloak', 'migo', or 'all'
  * @param {number} limit - Max scores to return
- * @param {boolean} verified - If true, only return scores with email (for prizes)
+ * @param {boolean} verified - If true, only return scores with email or wallet (for prizes)
  */
 function getScores(side, limit, verified) {
   const sheet = getOrCreateSheet();
@@ -345,71 +385,73 @@ function getScores(side, limit, verified) {
     return [];
   }
 
-  // Check how many columns we have (handles both old 12-col and new 13-col sheets)
   const lastCol = sheet.getLastColumn();
-  const numCols = Math.min(lastCol, 14); // Allow up to 14 to be safe
+  const numCols = Math.min(lastCol, 15);
   const data = sheet.getRange(2, 1, lastRow - 1, numCols).getValues();
-
-  // Detect if we have the extra Email column by checking column headers
   const headerRow = sheet.getRange(1, 1, 1, numCols).getValues()[0];
 
-  // Normalize headers for comparison (trim and lowercase)
-  const header2 = String(headerRow[2] || '').trim().toLowerCase();
-  const header3 = String(headerRow[3] || '').trim().toLowerCase();
+  // Build a header index map (lowercase trimmed header → column index)
+  const headerIndex = {};
+  for (let i = 0; i < headerRow.length; i++) {
+    headerIndex[String(headerRow[i] || '').trim().toLowerCase()] = i;
+  }
 
-  // Check for 13-column format: Email at col C (index 2), EmailHash at col D (index 3)
-  // Also check if CharacterId is at col E (index 4) which confirms 13-col format
-  const header4 = String(headerRow[4] || '').trim().toLowerCase();
-  const hasEmailColumn = (header2 === 'email' && header3 === 'emailhash') ||
-                         (header2 === 'email' && header4 === 'characterid') ||
-                         (numCols >= 13 && header3 === 'emailhash');
+  const hasWalletCol = 'walletaddress' in headerIndex;
 
-  // Log for debugging (visible in Apps Script execution logs)
-  Logger.log('getScores - numCols: ' + numCols + ', hasEmailColumn: ' + hasEmailColumn + ', verified: ' + verified);
-  Logger.log('Headers[2-4]: "' + headerRow[2] + '", "' + headerRow[3] + '", "' + headerRow[4] + '"');
+  Logger.log('getScores - numCols: ' + numCols + ', hasWalletCol: ' + hasWalletCol + ', verified: ' + verified);
+  Logger.log('Headers: ' + JSON.stringify(headerRow));
 
   let scores;
-  if (hasEmailColumn && numCols >= 13) {
-    Logger.log('Using 13-column format');
-    // 13-column format: Timestamp | PlayerName | Email | EmailHash | CharacterId | CharacterName | CharacterImage | Side | Score | LevelReached | RunTime | SpecialsUsed | HeartsRemaining
+
+  if (hasWalletCol) {
+    // 13-column format: Timestamp | PlayerName | Email | WalletAddress | CharacterId | ...
+    const iEmail = headerIndex['email'];
+    const iWallet = headerIndex['walletaddress'];
+    const iCharId = headerIndex['characterid'];
+    const iCharName = headerIndex['charactername'];
+    const iCharImg = headerIndex['characterimage'];
+    const iSide = headerIndex['side'];
+    const iScore = headerIndex['score'];
+    const iLevel = headerIndex['levelreached'];
+    const iRunTime = headerIndex['runtime'];
+    const iSpecials = headerIndex['specialsused'];
+    const iHearts = headerIndex['heartsremaining'];
+
     scores = data.map(row => {
-      const email = String(row[2] || '').trim();
+      const email = String(row[iEmail] || '').trim();
+      const wallet = String(row[iWallet] || '').trim();
       return {
         timestamp: row[0],
         playerName: row[1],
-        // Email (row[2]) and EmailHash (row[3]) are NEVER included in response
-        // But we include hasEmail boolean for filtering
         hasEmail: email.length > 0 && email.includes('@'),
-        characterId: row[4],
-        characterName: row[5],
-        characterImage: row[6],
-        side: row[7],
-        score: row[8],
-        levelReached: row[9],
-        runTime: row[10],
-        specialsUsed: row[11],
-        heartsRemaining: row[12]
+        hasWallet: wallet.length > 0 && wallet.startsWith('0x'),
+        characterId: row[iCharId],
+        characterName: row[iCharName],
+        characterImage: row[iCharImg],
+        side: row[iSide],
+        score: row[iScore],
+        levelReached: row[iLevel],
+        runTime: row[iRunTime],
+        specialsUsed: row[iSpecials],
+        heartsRemaining: row[iHearts]
       };
     });
   } else {
-    Logger.log('Using 12-column format');
-    // 12-column format: Timestamp | PlayerName | Email | CharacterId | CharacterName | CharacterImage | Side | Score | LevelReached | RunTime | SpecialsUsed | HeartsRemaining
-    // Check if column 2 is Email (has @ sign) or EmailHash (hex string)
+    // Legacy 12-column format: Timestamp | PlayerName | Email | CharacterId | ...
     const col2Sample = String(data[0] ? data[0][2] : '').trim();
     const col2IsEmail = col2Sample.includes('@');
 
     scores = data.map(row => {
       const emailOrHash = String(row[2] || '').trim();
-      // Determine if this entry has an email
       const hasEmailValue = col2IsEmail
         ? (emailOrHash.length > 0 && emailOrHash.includes('@'))
-        : (emailOrHash.length > 0); // For hash, assume any value means email was provided
+        : (emailOrHash.length > 0);
 
       return {
         timestamp: row[0],
         playerName: row[1],
-        // EmailHash (row[2]) is NEVER included in response
         hasEmail: hasEmailValue,
+        hasWallet: false,
         characterId: row[3],
         characterName: row[4],
         characterImage: row[5],
@@ -423,14 +465,14 @@ function getScores(side, limit, verified) {
     });
   }
 
-  // Filter by side if specified
+  // Filter by side
   if (side && side !== 'all') {
     scores = scores.filter(s => s.side === side);
   }
 
-  // Filter by verified (has email) if requested
+  // Filter by verified (has email OR wallet) for prize eligibility
   if (verified) {
-    scores = scores.filter(s => s.hasEmail);
+    scores = scores.filter(s => s.hasEmail || s.hasWallet);
   }
 
   scores.sort((a, b) => b.score - a.score);

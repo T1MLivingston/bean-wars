@@ -89,21 +89,47 @@ function main() {
   const lines = raw.trim().split('\n');
   const header = lines[0].split('\t');
 
+  // Build header index for flexible column detection
+  const headerIndex = {};
+  header.forEach((h, i) => {
+    headerIndex[h.trim().toLowerCase().replace(/[\s_]+/g, '')] = i;
+  });
+  function findCol(...names) {
+    for (const name of names) {
+      const key = name.toLowerCase().replace(/[\s_]+/g, '');
+      if (key in headerIndex) return headerIndex[key];
+    }
+    return -1;
+  }
+
+  const iTimestamp    = findCol('timestamp');
+  const iPlayerName   = findCol('playername', 'player name', 'name');
+  const iEmail        = findCol('email', 'emailhash', 'playeremail');
+  const iCharId       = findCol('characterid', 'charid');
+  const iCharName     = findCol('charactername', 'charname');
+  const iCharImg      = findCol('characterimage', 'charimage');
+  const iSide         = findCol('side');
+  const iScore        = findCol('score');
+  const iLevel        = findCol('levelreached', 'level');
+  const iRunTime      = findCol('runtime', 'time');
+  const iSpecials     = findCol('specialsused', 'specials');
+  const iHearts       = findCol('heartsremaining', 'hearts');
+
   const runs = lines.slice(1).map(line => {
     const cols = line.split('\t');
     return {
-      timestamp: cols[0],
-      playerName: cols[1],
-      emailHash: cols[2] || '',
-      characterId: cols[3],
-      characterName: cols[4],
-      characterImage: cols[5],
-      side: cols[6],
-      score: parseInt(cols[7], 10),
-      levelReached: parseInt(cols[8], 10),
-      runTime: parseInt(cols[9], 10),
-      specialsUsed: parseInt(cols[10], 10),
-      heartsRemaining: parseInt(cols[11], 10),
+      timestamp: cols[iTimestamp] || '',
+      playerName: cols[iPlayerName] || '',
+      emailHash: (iEmail >= 0 ? cols[iEmail] : '') || '',
+      characterId: cols[iCharId] || '',
+      characterName: cols[iCharName] || '',
+      characterImage: cols[iCharImg] || '',
+      side: cols[iSide] || '',
+      score: parseInt(cols[iScore], 10) || 0,
+      levelReached: parseInt(cols[iLevel], 10) || 0,
+      runTime: parseInt(cols[iRunTime], 10) || 0,
+      specialsUsed: parseInt(cols[iSpecials], 10) || 0,
+      heartsRemaining: parseInt(cols[iHearts], 10) || 0,
     };
   });
 

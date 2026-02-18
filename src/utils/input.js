@@ -95,7 +95,7 @@ export class InputManager {
     window.addEventListener('touchmove', handleMove, { passive: false });
 
     window.addEventListener('mouseup', handleEnd);
-    window.addEventListener('touchend', handleEnd);
+    window.addEventListener('touchend', handleEnd, { passive: false });
   }
 
   getInput() {

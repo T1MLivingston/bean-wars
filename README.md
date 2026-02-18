@@ -45,25 +45,35 @@ npm run preview
 ```
 bean-wars/
 ├── src/
-│   ├── game/               # Core game logic
-│   │   ├── GameEngine.js   # Main game loop
-│   │   ├── Player.js       # Player ship
-│   │   ├── Enemy.js        # Enemies & bosses
-│   │   ├── Bullet.js       # Projectiles
-│   │   ├── Powerup.js      # Collectibles
-│   │   └── Particle.js     # Visual effects
-│   ├── utils/              # Utility modules
-│   │   ├── audio.js        # Sound effects
-│   │   ├── input.js        # Keyboard & joystick
-│   │   └── leaderboard.js  # Score management
-│   ├── config/             # Configuration
-│   │   ├── constants.js    # Game constants
-│   │   └── googleSheets.js # Leaderboard config
-│   └── main.js             # App entry point
-├── index.html              # Main HTML file
-├── package.json            # Dependencies
-├── vite.config.js          # Build configuration
-└── vercel.json             # Deployment config
+│   ├── game/                  # Core game logic
+│   │   ├── GameEngine.js      # Main game loop & level progression
+│   │   ├── Player.js          # Player ship & movement
+│   │   ├── Enemy.js           # Enemies & bosses
+│   │   ├── Bullet.js          # Projectiles
+│   │   ├── Powerup.js         # Collectibles
+│   │   ├── Particle.js        # Visual effects
+│   │   └── SpecialAbilities.js # 12 character abilities
+│   ├── utils/                 # Utility modules
+│   │   ├── audio.js           # Music & sound effects
+│   │   ├── input.js           # Keyboard & joystick
+│   │   └── leaderboard.js     # Score management
+│   ├── config/                # Configuration
+│   │   ├── constants.js       # Game balance & character stats
+│   │   └── googleSheets.js    # Leaderboard API config
+│   └── main.js                # App entry point
+├── api/
+│   └── leaderboard.js         # Vercel serverless proxy
+├── google-apps-script/
+│   └── Code.gs                # Server-side leaderboard
+├── scripts/
+│   └── compute-winners.js     # Weekly winner computation
+├── data/
+│   └── runs.csv               # Game run audit data
+├── index.html                 # Main HTML file (all screens + CSS)
+├── package.json               # Dependencies (Vite only)
+├── vite.config.js             # Build configuration
+├── vercel.json                # Deployment config
+└── DEPLOY.md                  # Deployment guide
 ```
 
 ## 🎯 Gameplay
@@ -81,29 +91,43 @@ bean-wars/
 
 ### Objectives
 
-1. **Survive waves** of enemy ships
+1. **Survive waves** of breakfast-themed enemies
 2. **Collect power-ups:**
-   - 🫘 Beans = +20 points
+   - 🫘 Beans = +500 points
+   - 🫘 Gold Beans = instant special charge
    - ❤️ Hearts = +1 life
-   - ✨ Charge = instant special
 3. **Defeat bosses** at the end of each level
 4. **Complete all 5 levels** for victory!
+5. **Submit your score** with email or wallet for the weekly $25 prize!
 
 ### Special Abilities
 
-Each character has a unique special ability:
-- **Rapid Fire** - Triple shot burst
-- **Shield Boost** - Temporary invincibility
-- **Power Shot** - Heavy damage bullets
-- **Speed Burst** - Enhanced movement
-- **Spread Shot** - Wide attack pattern
-- **Laser Beam** - Continuous damage
-- **Homing Shots** - Bullets track enemies
-- **Bean Magnet** - Auto-collect powerups
-- **Double Damage** - 2x bullet power
-- **Rapid Charge** - Special fills faster
-- **Barrier** - Blocks enemy shots
-- **Multi-Strike** - Chain damage
+Charge your special by defeating 12 enemies, then activate with **E key**, **double-tap joystick**, or the **Special button**.
+
+**Cloaks:**
+- **Blood Fan Barrage** (Bat) — 5-way red laser spread for 5s
+- **One Slice** (Scythe) — Screen-wide flash that clears bullets and damages enemies
+- **Orbiting Shield** (Archer - Eyepatch) — 6 orbiting projectiles destroy bullets on contact for 10s
+- **Steam Overclock** (Cheetah) — Rapid fire stream with damaging steam trails for 5s
+- **Crema Beam** (Archer - Fire) — Continuous piercing fire beam for 5s
+- **Lupine Frenzy** (Forest Wolf) — +50% speed and +65% fire rate for 4s
+
+**Migos:**
+- **3D Glitch** (White Shag) — Spawn 2 hologram clones that fire in sync for 6s
+- **Raid Overdrive** (Pigtails) — 2x fire rate + invincible dash for 5s
+- **Chain Mines** (Ginger) — 2x stats + 1-hit shield for 5s
+- **Croc Shield** (Croc) — Invincible shield with contact damage for 5s
+- **Frost Flurry** (Snowman) — Triple-shot snowflake spread for 6s
+- **Chomp Dash** (Frog) — Speed dash with invincibility, heal 1 heart on kill
+
+## 🏆 Weekly Prizes
+
+The top scorer each week wins **$25** — either as **ETH to your wallet** or a **Blackbird gift card to your email**.
+
+- Weeks run Monday 00:00 UTC through Sunday 23:59 UTC
+- You must provide an email or Ethereum wallet when submitting your score to be eligible
+- If no eligible player has the top score, the prize rolls over to the next week
+- Past winners are displayed in the "Winners" tab on the leaderboard
 
 ## 🔧 Configuration
 

@@ -269,7 +269,7 @@ const CHARACTER_ID_IMAGE_MAP = {
 // Each Monday the "Prizes" tab resets to show only the new week's scores.
 // Past winners are recorded here for the "Winners" tab.
 //
-// AUDIT NOTES (updated 2026-02-25):
+// AUDIT NOTES (updated 2026-02-16):
 //   Week boundary:  Monday 00:00:00 UTC → Sunday 23:59:59 UTC
 //   Tie-break:      Highest score wins. If tied, earliest timestamp wins.
 //   Exclusions:     None — all submitted runs are eligible.
@@ -277,7 +277,6 @@ const CHARACTER_ID_IMAGE_MAP = {
 //                   data/runs.csv for offline winner computation).
 //   Computation:    scripts/compute-winners.js
 //   All weeks computed from full dataset (129 runs, Dec 26 2025 – Feb 16 2026).
-//   Current week (Feb 23 – Mar 1, 2026) is in progress.
 //
 // TO ADD A NEW WINNER: Add an entry to WEEKLY_WINNERS with:
 //   weekNumber, weekStart (Monday), weekEnd (Sunday), playerName, score,
@@ -328,17 +327,6 @@ const WEEKLY_WINNERS = [
     characterName: 'Migo #19130',
     characterId: 'N_19130',
     side: 'migo',
-  },
-  // Week 5 — Feb 16–22, 2026 — Winner: shark (8,640)
-  {
-    weekNumber: 5,
-    weekStart: '2026-02-16',
-    weekEnd: '2026-02-22',
-    playerName: 'shark',
-    score: 8640,
-    characterName: 'Cloak #151',
-    characterId: 'c_151',
-    side: 'cloak',
   },
 ];
 

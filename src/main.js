@@ -277,7 +277,7 @@ const CHARACTER_ID_IMAGE_MAP = {
 //                   data/runs.csv for offline winner computation).
 //   Computation:    scripts/compute-winners.js
 //   All weeks computed from full dataset (182 runs, Dec 26 2025 – Feb 24 2026).
-//   Current week (Feb 23 – Mar 1, 2026) is in progress.
+//   Current week (Mar 2 – Mar 8, 2026) is in progress.
 //
 // TO ADD A NEW WINNER: Add an entry to WEEKLY_WINNERS with:
 //   weekNumber, weekStart (Monday), weekEnd (Sunday), playerName, score,
@@ -336,6 +336,17 @@ const WEEKLY_WINNERS = [
     weekEnd: '2026-02-22',
     playerName: 'Shivansh',
     score: 47000,
+    characterName: 'Cloak #151',
+    characterId: 'c_151',
+    side: 'cloak',
+  },
+  // Week 6 — Feb 23 – Mar 1, 2026 — Winner: Shivansh (46,140)
+  {
+    weekNumber: 6,
+    weekStart: '2026-02-23',
+    weekEnd: '2026-03-01',
+    playerName: 'Shivansh',
+    score: 46140,
     characterName: 'Cloak #151',
     characterId: 'c_151',
     side: 'cloak',

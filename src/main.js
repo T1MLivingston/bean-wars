@@ -269,15 +269,15 @@ const CHARACTER_ID_IMAGE_MAP = {
 // Each Monday the "Prizes" tab resets to show only the new week's scores.
 // Past winners are recorded here for the "Winners" tab.
 //
-// AUDIT NOTES (updated 2026-02-25):
+// AUDIT NOTES (updated 2026-03-03):
 //   Week boundary:  Monday 00:00:00 UTC → Sunday 23:59:59 UTC
 //   Tie-break:      Highest score wins. If tied, earliest timestamp wins.
 //   Exclusions:     None — all submitted runs are eligible.
 //   Data source:    Google Sheets via Apps Script (run logs exported to
 //                   data/runs.csv for offline winner computation).
 //   Computation:    scripts/compute-winners.js
-//   All weeks computed from full dataset (182 runs, Dec 26 2025 – Feb 24 2026).
-//   Current week (Feb 23 – Mar 1, 2026) is in progress.
+//   All weeks computed from full dataset (Dec 26 2025 – Mar 3 2026).
+//   Current week (Mar 2 – Mar 8, 2026) is in progress.
 //
 // TO ADD A NEW WINNER: Add an entry to WEEKLY_WINNERS with:
 //   weekNumber, weekStart (Monday), weekEnd (Sunday), playerName, score,
@@ -336,6 +336,17 @@ const WEEKLY_WINNERS = [
     weekEnd: '2026-02-22',
     playerName: 'Shivansh',
     score: 47000,
+    characterName: 'Cloak #151',
+    characterId: 'c_151',
+    side: 'cloak',
+  },
+  // Week 6 — Feb 23 – Mar 1, 2026 — Winner: Shivansh (46,140)
+  {
+    weekNumber: 6,
+    weekStart: '2026-02-23',
+    weekEnd: '2026-03-01',
+    playerName: 'Shivansh',
+    score: 46140,
     characterName: 'Cloak #151',
     characterId: 'c_151',
     side: 'cloak',

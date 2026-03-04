@@ -276,7 +276,7 @@ const CHARACTER_ID_IMAGE_MAP = {
 //   Data source:    Google Sheets via Apps Script (run logs exported to
 //                   data/runs.csv for offline winner computation).
 //   Computation:    scripts/compute-winners.js
-//   All weeks computed from full dataset (Dec 26 2025 – Mar 3 2026).
+//   All weeks computed from full dataset (182 runs, Dec 26 2025 – Feb 24 2026).
 //   Current week (Mar 2 – Mar 8, 2026) is in progress.
 //
 // TO ADD A NEW WINNER: Add an entry to WEEKLY_WINNERS with:

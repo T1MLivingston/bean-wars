@@ -497,42 +497,6 @@ class BeanWarsApp {
       this.toggleMute('btn-mute-home');
     });
 
-    // Difficulty selector
-    const difficultySelector = document.getElementById('difficulty-selector');
-    if (difficultySelector) {
-      difficultySelector.addEventListener('change', (e) => {
-        const difficulty = e.target.value;
-
-        // Update visual theme
-        document.body.className = `difficulty-${difficulty}`;
-
-        // Store in localStorage for next game
-        try {
-          localStorage.setItem('beanwars_difficulty', difficulty);
-        } catch (err) {
-          console.warn('Could not save difficulty:', err);
-        }
-        // Update game engine if it exists
-        if (this.gameEngine) {
-          this.gameEngine.setDifficulty(difficulty);
-        }
-      });
-
-      // Load saved difficulty on startup
-      try {
-        const saved = localStorage.getItem('beanwars_difficulty');
-        if (saved && ['easy', 'medium', 'hard'].includes(saved)) {
-          difficultySelector.value = saved;
-          document.body.className = `difficulty-${saved}`;
-        } else {
-          document.body.className = 'difficulty-medium';
-        }
-      } catch (err) {
-        console.warn('Could not load difficulty:', err);
-        document.body.className = 'difficulty-medium';
-      }
-    }
-
     // Character screen
     addClickAndTouch('btn-characters-back-top', () => {
       this.showScreen('home');
@@ -1700,13 +1664,6 @@ class BeanWarsApp {
       }).join('');
       html += `</div>`;
     }
-
-    // Tip jar at the bottom, below the scrollable list
-    html += `
-      <div class="winner-tip-jar">
-        <span class="winner-tip-label">Tip jar · cloaksvmigos.eth</span>
-      </div>
-    `;
 
     listEl.innerHTML = html;
   }

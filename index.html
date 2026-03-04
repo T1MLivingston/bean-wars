@@ -2080,16 +2080,6 @@
       <p style="font-size:0.58rem;color:var(--muted);margin-top:4px;margin-bottom:1px;text-align:center;font-style:italic;">Unrestricted vertical movement</p>
       <button id="btn-home-migos" class="home-main-btn" type="button" disabled>Play as Migos</button>
 
-      <!-- Difficulty Selector (moved below side buttons) -->
-      <div style="margin-bottom:6px;margin-top:10px;">
-        <label for="difficulty-selector" style="font-size:0.6rem;color:var(--muted);font-weight:600;display:block;margin-bottom:2px;">Difficulty</label>
-        <select id="difficulty-selector" class="difficulty-select" style="width:100%;padding:5px 8px;font-size:0.7rem;cursor:pointer;background:rgba(127,208,255,0.1);border:1px solid rgba(127,208,255,0.3);color:#ffffff;border-radius:10px;font-weight:600;">
-          <option value="easy">Easy - More Hearts</option>
-          <option value="medium" selected>Medium - Balanced</option>
-          <option value="hard">Hard - Fewer Hearts</option>
-        </select>
-      </div>
-
       <button id="btn-view-leaderboard" class="home-leaderboard-btn" type="button" style="margin-top:6px;">View Leaderboard</button>
     </div>
   </section>
@@ -2296,9 +2286,6 @@
             <!-- Smaller toggle sound control -->
             <button id="btn-menu-mute" type="button" style="width:100%;padding:8px;font-size:0.72rem;border-radius:20px;background:rgba(127,208,255,0.1);border:1px solid rgba(127,208,255,0.3);color:#ffffff;">Toggle Sound</button>
 
-            <p class="pause-tipjar-note" style="margin-top:12px;">
-              Tip jar · cloaksvmigos.eth — Any tip is appreciated.
-            </p>
           </div>
         </div>
       </div>
@@ -2336,11 +2323,6 @@
       <div id="gameover-score-status" style="background:rgba(127,208,255,0.12);border:1px solid rgba(127,208,255,0.3);border-radius:10px;padding:10px;margin-top:8px;margin-bottom:12px;">
         <div style="font-size:0.72rem;color:var(--accent);font-weight:600;margin-bottom:2px;">Score recorded to leaderboard!</div>
         <div style="font-size:0.64rem;color:var(--muted);line-height:1.4;">Check the leaderboard to see your ranking.</div>
-      </div>
-
-      <!-- Tip jar -->
-      <div style="text-align:center;margin-bottom:10px;">
-        <div style="font-size:0.58rem;color:var(--gold);font-weight:600;">Tip jar · cloaksvmigos.eth</div>
       </div>
 
       <!-- Buttons -->
@@ -2384,11 +2366,6 @@
           <div style="font-size:0.64rem;color:var(--muted);line-height:1.4;">Check the leaderboard to see your ranking.</div>
         </div>
 
-        <!-- Tip jar -->
-        <div style="text-align:center;margin-bottom:10px;">
-          <div style="font-size:0.58rem;color:var(--gold);font-weight:600;">Tip jar · cloaksvmigos.eth</div>
-        </div>
-
         <!-- Buttons -->
         <button id="btn-victory-leaderboard" class="btn-primary btn-leaderboard-pulse" type="button" style="background:linear-gradient(90deg,#6b7584,#8a95a5);color:#ffffff;">View Leaderboard</button>
         <button id="btn-victory-skip" class="btn-primary btn-yellow" type="button">Play Again</button>
@@ -2409,11 +2386,12 @@
       <div style="background:rgba(255,227,143,0.08);border:1px solid rgba(255,227,143,0.2);border-radius:8px;padding:6px 8px;margin-bottom:8px;">
         <div style="font-size:0.62rem;color:var(--gold);font-weight:600;margin-bottom:2px;">Weekly Prize (1st Place) — Resets Every Monday</div>
         <div style="font-size:0.58rem;color:var(--ink);line-height:1.4;">
-          🏆 <strong>$25 in ETH</strong> to your wallet address<br/>
+          <strong>$25 in ETH</strong> to your wallet address<br/>
           <span style="color:var(--muted);font-size:0.54rem;">— OR —</span><br/>
-          🎁 <strong>$25 Blackbird gift card</strong> to your email<br/>
+          <strong>$25 Blackbird gift card</strong> to your email<br/>
           <span style="color:var(--muted);font-style:italic;">No email/wallet? Prize rolls over to next week!</span>
         </div>
+        <div style="font-size:0.54rem;color:var(--gold);margin-top:4px;">Tip jar · cloaksvmigos.eth</div>
       </div>
       <div class="leaderboard-tabs">
         <button type="button" class="lb-tab active" data-filter="verified">This Week</button>
@@ -2442,11 +2420,6 @@
       <div id="leaderboard-winners-section" style="display:none;">
         <div id="leaderboard-winners-list"></div>
         <div id="leaderboard-winners-empty" class="leaderboard-empty" style="display:none;">No winners recorded yet.</div>
-      </div>
-      <!-- Tip jar section -->
-      <div style="background:rgba(255,227,143,0.08);border:1px solid rgba(255,227,143,0.2);border-radius:8px;padding:8px;text-align:center;margin-top:10px;">
-        <div style="font-size:0.64rem;color:var(--gold);font-weight:600;">Tip jar · cloaksvmigos.eth</div>
-        <div style="font-size:0.58rem;color:var(--muted);">Any tip is appreciated!</div>
       </div>
       <!-- Bottom section pushed to bottom of card -->
       <div class="card-bottom-section">

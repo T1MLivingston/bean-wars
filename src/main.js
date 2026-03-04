@@ -269,7 +269,7 @@ const CHARACTER_ID_IMAGE_MAP = {
 // Each Monday the "Prizes" tab resets to show only the new week's scores.
 // Past winners are recorded here for the "Winners" tab.
 //
-// AUDIT NOTES (updated 2026-02-25):
+// AUDIT NOTES (updated 2026-03-03):
 //   Week boundary:  Monday 00:00:00 UTC → Sunday 23:59:59 UTC
 //   Tie-break:      Highest score wins. If tied, earliest timestamp wins.
 //   Exclusions:     None — all submitted runs are eligible.

@@ -112,9 +112,8 @@ export class GameEngine {
     this.bossIsDying = false; // Guard flag to prevent level completion checks during boss death
     this.bossDeathTimer = 0; // Timer for boss death animation
 
-    // Difficulty tracking (Easy/Medium/Hard)
-    this.difficulty = 'medium'; // Default to medium
-    this.loadDifficulty(); // Load from localStorage if available
+    // Difficulty is fixed at medium
+    this.difficulty = 'medium';
 
     // Beeple final boss tracking
     this.beepleSpawned = false;
@@ -591,40 +590,8 @@ export class GameEngine {
     }, 2000); // 3 x 600ms + 200ms buffer
   }
 
-  // Difficulty management
-  loadDifficulty() {
-    try {
-      const saved = localStorage.getItem('beanwars_difficulty');
-      if (saved && ['easy', 'medium', 'hard'].includes(saved)) {
-        this.difficulty = saved;
-      }
-    } catch (e) {
-      console.warn('Could not load difficulty:', e);
-      this.difficulty = 'medium';
-    }
-  }
-
-  setDifficulty(difficulty) {
-    if (!['easy', 'medium', 'hard'].includes(difficulty)) {
-      console.warn('Invalid difficulty:', difficulty);
-      return;
-    }
-    this.difficulty = difficulty;
-    try {
-      localStorage.setItem('beanwars_difficulty', difficulty);
-    } catch (e) {
-      console.warn('Could not save difficulty:', e);
-    }
-  }
-
   getDifficultyMultiplier() {
-    // Heart spawn rate multipliers
-    switch (this.difficulty) {
-      case 'easy': return 1.25; // +25% hearts
-      case 'medium': return 1.0; // baseline
-      case 'hard': return 0.75; // -25% hearts
-      default: return 1.0;
-    }
+    return 1.0; // Medium baseline
   }
 
   // Level teardown - clear all state before loading new level

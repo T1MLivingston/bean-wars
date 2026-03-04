@@ -1677,9 +1677,6 @@ class BeanWarsApp {
           <div class="winner-featured-details">${latest.characterName ? latest.characterName + ' · ' : ''}${latestSide}</div>
         </div>
       </div>
-      <div class="winner-tip-jar">
-        <span class="winner-tip-label">Tip jar · cloaksvmigos.eth</span>
-      </div>
     `;
 
     // Scrollable compact cards for previous winners
@@ -1703,6 +1700,13 @@ class BeanWarsApp {
       }).join('');
       html += `</div>`;
     }
+
+    // Tip jar at the bottom, below the scrollable list
+    html += `
+      <div class="winner-tip-jar">
+        <span class="winner-tip-label">Tip jar · cloaksvmigos.eth</span>
+      </div>
+    `;
 
     listEl.innerHTML = html;
   }

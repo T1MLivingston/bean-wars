@@ -1800,7 +1800,7 @@
       font-size:0.5rem;color:var(--muted);line-height:1.3;
     }
     .winner-tip-jar{
-      text-align:center;padding:3px 0 6px;flex-shrink:0;
+      text-align:center;padding:4px 0 2px;flex-shrink:0;
     }
     .winner-tip-label{
       font-size:0.54rem;color:var(--gold);font-weight:600;
@@ -1810,9 +1810,9 @@
       font-size:0.54rem;text-transform:uppercase;letter-spacing:0.06em;
       color:var(--muted);margin-bottom:4px;padding-left:2px;flex-shrink:0;
     }
-    /* Scrollable previous winners container */
+    /* Scrollable previous winners container — min-height fits ~3 rows */
     .winner-previous-scroll{
-      flex:1;min-height:0;overflow-y:auto;
+      flex:1;min-height:105px;overflow-y:auto;
       -webkit-overflow-scrolling:touch;
     }
     /* Compact previous winner rows */

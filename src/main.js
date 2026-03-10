@@ -269,15 +269,15 @@ const CHARACTER_ID_IMAGE_MAP = {
 // Each Monday the "Prizes" tab resets to show only the new week's scores.
 // Past winners are recorded here for the "Winners" tab.
 //
-// AUDIT NOTES (updated 2026-03-03):
+// AUDIT NOTES (updated 2026-03-10):
 //   Week boundary:  Monday 00:00:00 UTC → Sunday 23:59:59 UTC
 //   Tie-break:      Highest score wins. If tied, earliest timestamp wins.
 //   Exclusions:     None — all submitted runs are eligible.
 //   Data source:    Google Sheets via Apps Script (run logs exported to
 //                   data/runs.csv for offline winner computation).
 //   Computation:    scripts/compute-winners.js
-//   All weeks computed from full dataset (182 runs, Dec 26 2025 – Feb 24 2026).
-//   Current week (Mar 2 – Mar 8, 2026) is in progress.
+//   All weeks computed from full dataset (199 runs, Dec 26 2025 – Mar 9 2026).
+//   Current week (Mar 9 – Mar 15, 2026) is in progress.
 //
 // TO ADD A NEW WINNER: Add an entry to WEEKLY_WINNERS with:
 //   weekNumber, weekStart (Monday), weekEnd (Sunday), playerName, score,
@@ -347,6 +347,17 @@ const WEEKLY_WINNERS = [
     weekEnd: '2026-03-01',
     playerName: 'Shivansh',
     score: 46140,
+    characterName: 'Cloak #151',
+    characterId: 'c_151',
+    side: 'cloak',
+  },
+  // Week 7 — Mar 2–8, 2026 — Winner: Shivansh (46,640) — THREE-PEAT 👑👑👑
+  {
+    weekNumber: 7,
+    weekStart: '2026-03-02',
+    weekEnd: '2026-03-08',
+    playerName: 'Shivansh 👑👑👑',
+    score: 46640,
     characterName: 'Cloak #151',
     characterId: 'c_151',
     side: 'cloak',

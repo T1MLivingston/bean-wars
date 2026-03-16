@@ -276,8 +276,8 @@ const CHARACTER_ID_IMAGE_MAP = {
 //   Data source:    Google Sheets via Apps Script (run logs exported to
 //                   data/runs.csv for offline winner computation).
 //   Computation:    scripts/compute-winners.js
-//   All weeks computed from full dataset (199 runs, Dec 26 2025 – Mar 9 2026).
-//   Current week (Mar 9 – Mar 15, 2026) is in progress.
+//   All weeks computed from full dataset (205 runs, Dec 26 2025 – Mar 16 2026).
+//   Current week (Mar 16 – Mar 22, 2026) is in progress.
 //
 // TO ADD A NEW WINNER: Add an entry to WEEKLY_WINNERS with:
 //   weekNumber, weekStart (Monday), weekEnd (Sunday), playerName, score,
@@ -351,16 +351,38 @@ const WEEKLY_WINNERS = [
     characterId: 'c_151',
     side: 'cloak',
   },
-  // Week 7 — Mar 2–8, 2026 — Winner: Shivansh (46,640) — THREE-PEAT 👑👑👑
+  // Week 7 — Mar 2–8, 2026 — Winner: Shivansh (46,640)
   {
     weekNumber: 7,
     weekStart: '2026-03-02',
     weekEnd: '2026-03-08',
-    playerName: 'Shivansh 👑👑👑',
+    playerName: 'Shivansh',
     score: 46640,
     characterName: 'Cloak #151',
     characterId: 'c_151',
     side: 'cloak',
+  },
+  // Week 8 — Mar 9–15, 2026 — Winner: Shivansh (45,580) — THREE-PEAT 👑👑👑
+  {
+    weekNumber: 8,
+    weekStart: '2026-03-09',
+    weekEnd: '2026-03-15',
+    playerName: 'Shivansh 👑👑👑',
+    score: 45580,
+    characterName: 'Cloak #151',
+    characterId: 'c_151',
+    side: 'cloak',
+  },
+  // Week 9 — Mar 16–22, 2026 — Winner: Benny Pichardo (5,410)
+  {
+    weekNumber: 9,
+    weekStart: '2026-03-16',
+    weekEnd: '2026-03-22',
+    playerName: 'Benny Pichardo',
+    score: 5410,
+    characterName: 'Migo #6672',
+    characterId: 'n_6672',
+    side: 'migo',
   },
 ];
 

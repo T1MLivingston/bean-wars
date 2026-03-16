@@ -373,6 +373,17 @@ const WEEKLY_WINNERS = [
     characterId: 'c_151',
     side: 'cloak',
   },
+  // Week 9 — Mar 16–22, 2026 — Winner: Benny Pichardo (5,410)
+  {
+    weekNumber: 9,
+    weekStart: '2026-03-16',
+    weekEnd: '2026-03-22',
+    playerName: 'Benny Pichardo',
+    score: 5410,
+    characterName: 'Migo #6672',
+    characterId: 'n_6672',
+    side: 'migo',
+  },
 ];
 
 /**

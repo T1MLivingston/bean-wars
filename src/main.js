@@ -1661,8 +1661,8 @@ class BeanWarsApp {
 
     if (emptyEl) emptyEl.style.display = 'none';
 
-    // Show last 5 winners, most recent first
-    const recent = [...WEEKLY_WINNERS].reverse().slice(0, 5);
+    // Show last 3 winners, most recent first
+    const recent = [...WEEKLY_WINNERS].reverse().slice(0, 3);
     const [latest, ...previous] = recent;
 
     // Featured card for last week's winner (big)
@@ -1682,6 +1682,27 @@ class BeanWarsApp {
         </div>
       </div>
     `;
+
+    // Previous winners (compact: week, name, score)
+    if (previous.length > 0) {
+      html += `<div class="winner-previous-label">Previous Winners</div>`;
+      html += `<div class="winner-previous-scroll">`;
+      html += previous.map(winner => {
+        const img = winner.characterId ? getLeaderboardImage('', winner.characterId) : '';
+        const dateRange = `${formatShortDate(winner.weekStart)} – ${formatShortDate(winner.weekEnd)}`;
+        return `
+          <div class="winner-compact">
+            ${img ? `<img src="${img}" alt="" class="winner-compact-avatar" onerror="this.style.display='none'">` : ''}
+            <div class="winner-compact-info">
+              <div class="winner-compact-name">${winner.playerName}</div>
+              <div class="winner-compact-meta">Wk ${winner.weekNumber} · ${dateRange}</div>
+            </div>
+            <div class="winner-compact-score">${winner.score.toLocaleString()}</div>
+          </div>
+        `;
+      }).join('');
+      html += `</div>`;
+    }
 
     listEl.innerHTML = html;
   }

@@ -104,12 +104,18 @@ export async function getLeaderboard(side = 'all', limit = 100, verified = false
       url += '&verified=true';
     }
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
+
     const response = await fetch(url, {
       method: 'GET',
       headers: {
         'Accept': 'application/json',
-      }
+      },
+      signal: controller.signal,
     });
+
+    clearTimeout(timeoutId);
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);

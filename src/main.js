@@ -351,34 +351,34 @@ const WEEKLY_WINNERS = [
     characterId: 'c_151',
     side: 'cloak',
   },
-  // Week 7 — Mar 2–8, 2026 — Winner: Shivansh (46,640)
+  // Week 7 — Mar 2–8, 2026 — Winner: Re (39,130)
   {
     weekNumber: 7,
     weekStart: '2026-03-02',
     weekEnd: '2026-03-08',
-    playerName: 'Shivansh',
-    score: 46640,
-    characterName: 'Cloak #151',
-    characterId: 'c_151',
+    playerName: 'Re',
+    score: 39130,
+    characterName: 'Cloak #19431',
+    characterId: 'c_19431',
     side: 'cloak',
   },
-  // Week 8 — Mar 9–15, 2026 — Winner: Shivansh (45,580) — THREE-PEAT 👑👑👑
+  // Week 8 — Mar 9–15, 2026 — Winner: Shivansh (45,580)
   {
     weekNumber: 8,
     weekStart: '2026-03-09',
     weekEnd: '2026-03-15',
-    playerName: 'Shivansh 👑👑👑',
+    playerName: 'Shivansh',
     score: 45580,
     characterName: 'Cloak #151',
     characterId: 'c_151',
     side: 'cloak',
   },
-  // Week 9 — Mar 16–22, 2026 — Winner: Benny Pichardo (5,410)
+  // Week 9 — Mar 16–22, 2026 — Winner: Benny (5,410)
   {
     weekNumber: 9,
     weekStart: '2026-03-16',
     weekEnd: '2026-03-22',
-    playerName: 'Benny Pichardo',
+    playerName: 'Benny',
     score: 5410,
     characterName: 'Migo #6672',
     characterId: 'n_6672',
@@ -1551,10 +1551,17 @@ class BeanWarsApp {
       if (weekRangeEl) weekRangeEl.style.display = 'none';
     }
 
-    // Always fetch ALL scores — "This Week" filters by date client-side,
-    // not by verified status, so all players are shown regardless of email/wallet.
-    const scores = await leaderboardManager.getScores('all', false);
-    this.cachedLeaderboard = scores;
+    // Use cached scores if fetched within the last 30 seconds to avoid slow reloads
+    const now = Date.now();
+    const cacheAge = now - (this._leaderboardCacheTime || 0);
+    let scores;
+    if (this.cachedLeaderboard && cacheAge < 30000) {
+      scores = this.cachedLeaderboard;
+    } else {
+      scores = await leaderboardManager.getScores('all', false);
+      this.cachedLeaderboard = scores;
+      this._leaderboardCacheTime = now;
+    }
 
     let filteredScores = scores || [];
 
@@ -1675,28 +1682,6 @@ class BeanWarsApp {
         </div>
       </div>
     `;
-
-    // Scrollable compact cards for previous winners
-    if (previous.length > 0) {
-      html += `<div class="winner-previous-label">Previous Winners</div>`;
-      html += `<div class="winner-previous-scroll">`;
-      html += previous.map(winner => {
-        const img = winner.characterId ? getLeaderboardImage('', winner.characterId) : '';
-        const sideLabel = winner.side === 'cloak' ? 'Cloaks' : 'Migos';
-        const dateRange = `${formatShortDate(winner.weekStart)} – ${formatShortDate(winner.weekEnd)}`;
-        return `
-          <div class="winner-compact">
-            ${img ? `<img src="${img}" alt="" class="winner-compact-avatar" onerror="this.style.display='none'">` : ''}
-            <div class="winner-compact-info">
-              <div class="winner-compact-name">${winner.playerName}</div>
-              <div class="winner-compact-meta">Wk ${winner.weekNumber} · ${dateRange} · ${sideLabel}</div>
-            </div>
-            <div class="winner-compact-score">${winner.score.toLocaleString()}</div>
-          </div>
-        `;
-      }).join('');
-      html += `</div>`;
-    }
 
     listEl.innerHTML = html;
   }

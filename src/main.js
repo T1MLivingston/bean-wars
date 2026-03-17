@@ -1661,8 +1661,8 @@ class BeanWarsApp {
 
     if (emptyEl) emptyEl.style.display = 'none';
 
-    // Show last 3 winners, most recent first
-    const recent = [...WEEKLY_WINNERS].reverse().slice(0, 3);
+    // Show last 5 winners, most recent first
+    const recent = [...WEEKLY_WINNERS].reverse().slice(0, 5);
     const [latest, ...previous] = recent;
 
     // Featured card for last week's winner (big)

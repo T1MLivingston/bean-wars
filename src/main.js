@@ -468,22 +468,12 @@ class BeanWarsApp {
 
   // Preload leaderboard data in background for faster display
   async preloadLeaderboard() {
-    const weekStart = getWeekStartMonday();
-    // Fetch all-time and this-week in parallel
-    const [allScores, weekScores] = await Promise.allSettled([
-      leaderboardManager.getScores('all'),
-      leaderboardManager.getScores('all', false, weekStart.toISOString()),
-    ]);
-    const now = Date.now();
-    if (allScores.status === 'fulfilled') {
-      this.cachedLeaderboard = allScores.value;
-      this._leaderboardCacheTime = now;
-      console.log('[Leaderboard] Preloaded', allScores.value?.length || 0, 'all-time scores');
-    }
-    if (weekScores.status === 'fulfilled') {
-      this._weekLeaderboard = weekScores.value;
-      this._weekCacheTime = now;
-      console.log('[Leaderboard] Preloaded', weekScores.value?.length || 0, 'weekly scores');
+    try {
+      this.cachedLeaderboard = await leaderboardManager.getScores('all');
+      this._leaderboardCacheTime = Date.now();
+      console.log('[Leaderboard] Preloaded', this.cachedLeaderboard?.length || 0, 'scores');
+    } catch (error) {
+      console.error('[Leaderboard] Preload failed:', error);
     }
   }
 
@@ -1561,38 +1551,26 @@ class BeanWarsApp {
       if (weekRangeEl) weekRangeEl.style.display = 'none';
     }
 
-    // Use cached scores if fetched within the last 30 seconds to avoid slow reloads
+    // Fetch scores (use cache if fresh, otherwise re-fetch)
     const now = Date.now();
-    const isThisWeek = filter === 'verified';
-    const cacheKey = isThisWeek ? '_weekCacheTime' : '_leaderboardCacheTime';
-    const cacheData = isThisWeek ? this._weekLeaderboard : this.cachedLeaderboard;
-    const cacheAge = now - (this[cacheKey] || 0);
-    let scores;
-    if (cacheData && cacheAge < 60000) {
-      scores = cacheData;
-    } else if (isThisWeek) {
-      // For "This Week": fetch only scores since Monday via server-side filter
-      const weekStart = getWeekStartMonday();
-      scores = await leaderboardManager.getScores('all', false, weekStart.toISOString());
-      this._weekLeaderboard = scores;
-      this._weekCacheTime = now;
-    } else {
-      scores = await leaderboardManager.getScores('all', false);
-      this.cachedLeaderboard = scores;
+    const cacheAge = now - (this._leaderboardCacheTime || 0);
+    if (!this.cachedLeaderboard || cacheAge >= 60000) {
+      this.cachedLeaderboard = await leaderboardManager.getScores('all', false);
       this._leaderboardCacheTime = now;
     }
 
-    let filteredScores = scores || [];
+    let filteredScores = (this.cachedLeaderboard || []).slice();
 
-    // Client-side date filter for "This Week" — ensures only current week
-    // scores are shown even if the server-side `since` param isn't deployed yet
-    if (isThisWeek && filteredScores.length > 0) {
+    // "This Week" tab: keep ONLY scores from the current Monday–Sunday UTC week
+    if (filter === 'verified') {
       const weekStart = getWeekStartMonday();
       const weekEnd = getWeekEndSunday();
       filteredScores = filteredScores.filter(score => {
-        if (!score.created_at) return false;
-        const scoreDate = new Date(score.created_at);
-        return scoreDate >= weekStart && scoreDate <= weekEnd;
+        const ts = score.created_at || score.timestamp;
+        if (!ts) return false;
+        const d = new Date(ts);
+        if (isNaN(d.getTime())) return false;
+        return d >= weekStart && d <= weekEnd;
       });
     }
 

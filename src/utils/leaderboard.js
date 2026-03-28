@@ -74,11 +74,11 @@ export class LeaderboardManager {
     }
   }
 
-  async getScores(side = 'all', verified = false, since = '') {
+  async getScores(side = 'all', verified = false) {
     // Always try to fetch from Google Apps Script first for global leaderboard
     try {
-      console.log('[Leaderboard] Fetching scores from cloud...', verified ? '(verified only)' : '', since ? `(since ${since})` : '');
-      const result = await getLeaderboard(side, 100, verified, since);
+      console.log('[Leaderboard] Fetching scores from cloud...', verified ? '(verified only)' : '');
+      const result = await getLeaderboard(side, 100, verified);
 
       if (result.success && result.data && result.data.length > 0) {
         console.log('[Leaderboard] Loaded global leaderboard:', result.data.length, 'scores');

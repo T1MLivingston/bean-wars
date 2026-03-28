@@ -1584,6 +1584,18 @@ class BeanWarsApp {
 
     let filteredScores = scores || [];
 
+    // Client-side date filter for "This Week" — ensures only current week
+    // scores are shown even if the server-side `since` param isn't deployed yet
+    if (isThisWeek && filteredScores.length > 0) {
+      const weekStart = getWeekStartMonday();
+      const weekEnd = getWeekEndSunday();
+      filteredScores = filteredScores.filter(score => {
+        if (!score.created_at) return false;
+        const scoreDate = new Date(score.created_at);
+        return scoreDate >= weekStart && scoreDate <= weekEnd;
+      });
+    }
+
     const tbody = document.getElementById('leaderboard-table-body');
 
     if (!filteredScores || filteredScores.length === 0) {

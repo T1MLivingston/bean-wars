@@ -92,19 +92,16 @@ export async function saveScore(scoreData) {
  * @param {boolean} verified - If true, only return scores with email (eligible for prizes)
  * @returns {Promise<{success: boolean, data: Array, error?: Error}>}
  */
-export async function getLeaderboard(side = 'all', limit = 100, verified = false, since = '') {
+export async function getLeaderboard(side = 'all', limit = 100, verified = false) {
   if (!GOOGLE_SCRIPT_READ_URL) {
     console.error('GOOGLE_SCRIPT_READ_URL not configured');
     return { success: false, error: new Error('Leaderboard not configured'), data: [] };
   }
 
   try {
-    let url = `${GOOGLE_SCRIPT_READ_URL}?action=getScores&side=${encodeURIComponent(side)}&limit=${Math.min(limit, 500)}`;
+    let url = `${GOOGLE_SCRIPT_READ_URL}?action=getScores&side=${encodeURIComponent(side)}&limit=${Math.min(limit, 100)}`;
     if (verified) {
       url += '&verified=true';
-    }
-    if (since) {
-      url += `&since=${encodeURIComponent(since)}`;
     }
 
     const controller = new AbortController();

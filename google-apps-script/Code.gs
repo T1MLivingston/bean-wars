@@ -467,8 +467,22 @@ function readAllScoresFromSheet() {
     var email  = iEmail >= 0 ? String(row[iEmail] || '').trim() : '';
     var wallet = iWallet >= 0 ? String(row[iWallet] || '').trim() : '';
 
+    // Force timestamp to ISO string — Google Sheets returns Date objects
+    // from getValues() which may not serialize cleanly via JSON.stringify
+    var rawTs = iTimestamp >= 0 ? row[iTimestamp] : row[0];
+    var timestamp;
+    if (rawTs instanceof Date) {
+      timestamp = rawTs.toISOString();
+    } else if (rawTs) {
+      // Might be a string already — try parsing to validate, keep original if valid
+      var parsed = new Date(rawTs);
+      timestamp = isNaN(parsed.getTime()) ? String(rawTs) : parsed.toISOString();
+    } else {
+      timestamp = '';
+    }
+
     return {
-      timestamp:       iTimestamp >= 0 ? row[iTimestamp] : row[0],
+      timestamp:       timestamp,
       playerName:      iPlayerName >= 0 ? row[iPlayerName] : row[1],
       hasEmail:        email.length > 0 && email.includes('@'),
       hasWallet:       wallet.length > 0 && (wallet.startsWith('0x') || wallet.endsWith('.eth')),

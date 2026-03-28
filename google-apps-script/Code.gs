@@ -513,15 +513,6 @@ function getScores(side, limit, verified, since) {
     });
   }
 
-  // Filter by date (only scores after the given ISO date string)
-  if (since) {
-    var sinceDate = new Date(since);
-    scores = scores.filter(function(s) {
-      var ts = new Date(s.timestamp);
-      return ts >= sinceDate;
-    });
-  }
-
   // Filter by side
   if (side && side !== 'all') {
     scores = scores.filter(function(s) { return s.side === side; });

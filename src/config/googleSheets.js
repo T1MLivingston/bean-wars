@@ -108,7 +108,7 @@ export async function getLeaderboard(side = 'all', limit = 100, verified = false
     }
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 5000);
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
 
     const response = await fetch(url, {
       method: 'GET',

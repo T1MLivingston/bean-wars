@@ -276,8 +276,8 @@ const CHARACTER_ID_IMAGE_MAP = {
 //   Data source:    Google Sheets via Apps Script (run logs exported to
 //                   data/runs.csv for offline winner computation).
 //   Computation:    scripts/compute-winners.js
-//   All weeks computed from full dataset (205 runs, Dec 26 2025 – Mar 16 2026).
-//   Current week (Mar 16 – Mar 22, 2026) is in progress.
+//   All weeks computed from full dataset (213 runs, Dec 26 2025 – Mar 25 2026).
+//   Current week (Mar 24 – Mar 30, 2026) is in progress.
 //
 // TO ADD A NEW WINNER: Add an entry to WEEKLY_WINNERS with:
 //   weekNumber, weekStart (Monday), weekEnd (Sunday), playerName, score,
@@ -362,27 +362,27 @@ const WEEKLY_WINNERS = [
     characterId: 'c_19431',
     side: 'cloak',
   },
-  // Week 8 — Mar 9–15, 2026 — Winner: Shivansh (45,580)
+  // Week 8 — Mar 9–15, 2026 — Winner: Bobby (45,580)
   {
     weekNumber: 8,
     weekStart: '2026-03-09',
     weekEnd: '2026-03-15',
-    playerName: 'Shivansh',
+    playerName: 'Bobby',
     score: 45580,
     characterName: 'Cloak #151',
     characterId: 'c_151',
     side: 'cloak',
   },
-  // Week 9 — Mar 16–22, 2026 — Winner: Benny (5,410)
+  // Week 9 — Mar 16–22, 2026 — Winner: walmy (46,560)
   {
     weekNumber: 9,
     weekStart: '2026-03-16',
     weekEnd: '2026-03-22',
-    playerName: 'Benny',
-    score: 5410,
-    characterName: 'Migo #6672',
-    characterId: 'n_6672',
-    side: 'migo',
+    playerName: 'walmy',
+    score: 46560,
+    characterName: 'Cloak #151',
+    characterId: 'c_151',
+    side: 'cloak',
   },
 ];
 
@@ -1553,10 +1553,19 @@ class BeanWarsApp {
 
     // Use cached scores if fetched within the last 30 seconds to avoid slow reloads
     const now = Date.now();
-    const cacheAge = now - (this._leaderboardCacheTime || 0);
+    const isThisWeek = filter === 'verified';
+    const cacheKey = isThisWeek ? '_weekCacheTime' : '_leaderboardCacheTime';
+    const cacheData = isThisWeek ? this._weekLeaderboard : this.cachedLeaderboard;
+    const cacheAge = now - (this[cacheKey] || 0);
     let scores;
-    if (this.cachedLeaderboard && cacheAge < 30000) {
-      scores = this.cachedLeaderboard;
+    if (cacheData && cacheAge < 30000) {
+      scores = cacheData;
+    } else if (isThisWeek) {
+      // For "This Week": fetch only scores since Monday via server-side filter
+      const weekStart = getWeekStartMonday();
+      scores = await leaderboardManager.getScores('all', false, weekStart.toISOString());
+      this._weekLeaderboard = scores;
+      this._weekCacheTime = now;
     } else {
       scores = await leaderboardManager.getScores('all', false);
       this.cachedLeaderboard = scores;
@@ -1564,16 +1573,6 @@ class BeanWarsApp {
     }
 
     let filteredScores = scores || [];
-
-    // For "This Week" tab: filter by current week (Monday–Sunday UTC)
-    if (filter === 'verified' && filteredScores.length > 0) {
-      const weekStart = getWeekStartMonday();
-      filteredScores = filteredScores.filter(score => {
-        if (!score.created_at) return false;
-        const scoreDate = new Date(score.created_at);
-        return scoreDate >= weekStart;
-      });
-    }
 
     const tbody = document.getElementById('leaderboard-table-body');
 

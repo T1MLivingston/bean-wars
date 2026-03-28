@@ -194,11 +194,12 @@ function doGet(e) {
   try {
     const action = e.parameter.action || 'getScores';
     const side = e.parameter.side || 'all';
-    const limit = Math.min(parseInt(e.parameter.limit) || 100, 100);
+    const limit = Math.min(parseInt(e.parameter.limit) || 100, 500);
     const verified = e.parameter.verified === 'true'; // Filter for entries with email
+    const since = e.parameter.since || ''; // ISO date string to filter scores after
 
     if (action === 'getScores') {
-      const scores = getScores(side, limit, verified);
+      const scores = getScores(side, limit, verified, since);
       return ContentService
         .createTextOutput(JSON.stringify({ success: true, scores: scores }))
         .setMimeType(ContentService.MimeType.JSON);
@@ -380,7 +381,7 @@ function addScore(data) {
  * @param {number} limit - Max scores to return
  * @param {boolean} verified - If true, only return scores with email or wallet (for prizes)
  */
-function getScores(side, limit, verified) {
+function getScores(side, limit, verified, since) {
   const sheet = getOrCreateSheet();
   const lastRow = sheet.getLastRow();
 
@@ -452,6 +453,15 @@ function getScores(side, limit, verified) {
       heartsRemaining: iHearts >= 0 ? row[iHearts] : 0
     };
   });
+
+  // Filter by date (only scores after the given ISO date string)
+  if (since) {
+    var sinceDate = new Date(since);
+    scores = scores.filter(function(s) {
+      var ts = new Date(s.timestamp);
+      return ts >= sinceDate;
+    });
+  }
 
   // Filter by side
   if (side && side !== 'all') {

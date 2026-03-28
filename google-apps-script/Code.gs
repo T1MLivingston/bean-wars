@@ -34,6 +34,7 @@ const MAX_SCORE = 999999;
 const VALID_SIDES = ['cloak', 'migo'];
 const TIMESTAMP_MAX_AGE_SECONDS = 300; // 5 minutes
 const NONCE_CACHE_TTL_SECONDS = 600; // 10 minutes (longer than timestamp window)
+const SCORES_CACHE_TTL_SECONDS = 30; // Cache getScores results for 30 seconds
 
 /**
  * Get Script Property with validation
@@ -370,6 +371,9 @@ function addScore(data) {
   }
 
   sheet.appendRow(row);
+
+  // Invalidate cached scores so the next read picks up the new entry
+  CacheService.getScriptCache().remove('allScores');
 }
 
 /**
@@ -381,7 +385,43 @@ function addScore(data) {
  * @param {number} limit - Max scores to return
  * @param {boolean} verified - If true, only return scores with email or wallet (for prizes)
  */
-function getScores(side, limit, verified, since) {
+
+/**
+ * Read and parse all scores from the sheet, with CacheService caching.
+ * The parsed scores are cached for SCORES_CACHE_TTL_SECONDS to avoid
+ * re-reading the entire sheet on every request.
+ */
+function getCachedAllScores() {
+  var cache = CacheService.getScriptCache();
+  var cached = cache.get('allScores');
+  if (cached) {
+    try {
+      return JSON.parse(cached);
+    } catch (e) {
+      // Cache corrupted, fall through to re-read
+    }
+  }
+
+  var scores = readAllScoresFromSheet();
+
+  // CacheService has a 100KB value limit. If the JSON exceeds that,
+  // skip caching (the sheet read still succeeds, just uncached).
+  try {
+    var json = JSON.stringify(scores);
+    if (json.length < 90000) {
+      cache.put('allScores', json, SCORES_CACHE_TTL_SECONDS);
+    }
+  } catch (e) {
+    Logger.log('Cache put failed (likely too large): ' + e);
+  }
+
+  return scores;
+}
+
+/**
+ * Read all scores from the Google Sheet (no caching).
+ */
+function readAllScoresFromSheet() {
   const sheet = getOrCreateSheet();
   const lastRow = sheet.getLastRow();
 
@@ -401,12 +441,6 @@ function getScores(side, limit, verified, since) {
     headerIndex[key] = i;
   }
 
-  Logger.log('getScores - numCols: ' + numCols + ', verified: ' + verified);
-  Logger.log('Headers: ' + JSON.stringify(headerRow));
-  Logger.log('Normalized header keys: ' + JSON.stringify(Object.keys(headerIndex)));
-
-  // Find column indices by flexible header name matching
-  // Each column is searched with multiple possible header name variants
   function findCol() {
     for (var a = 0; a < arguments.length; a++) {
       var name = arguments[a].toLowerCase().replace(/[\s_]+/g, '');
@@ -429,11 +463,7 @@ function getScores(side, limit, verified, since) {
   var iSpecials     = findCol('specialsused', 'specials');
   var iHearts       = findCol('heartsremaining', 'hearts');
 
-  Logger.log('Column indices - email:' + iEmail + ' wallet:' + iWallet + ' charId:' + iCharId +
-    ' charImg:' + iCharImg + ' side:' + iSide + ' score:' + iScore +
-    ' specials:' + iSpecials + ' runtime:' + iRunTime);
-
-  var scores = data.map(function(row) {
+  return data.map(function(row) {
     var email  = iEmail >= 0 ? String(row[iEmail] || '').trim() : '';
     var wallet = iWallet >= 0 ? String(row[iWallet] || '').trim() : '';
 
@@ -453,6 +483,21 @@ function getScores(side, limit, verified, since) {
       heartsRemaining: iHearts >= 0 ? row[iHearts] : 0
     };
   });
+}
+
+function getScores(side, limit, verified, since) {
+  // Try to serve from cache first (avoids reading entire sheet on every request)
+  var allScores = getCachedAllScores();
+
+  // Filter by date (only scores after the given ISO date string)
+  var scores = allScores;
+  if (since) {
+    var sinceDate = new Date(since);
+    scores = scores.filter(function(s) {
+      var ts = new Date(s.timestamp);
+      return ts >= sinceDate;
+    });
+  }
 
   // Filter by date (only scores after the given ISO date string)
   if (since) {

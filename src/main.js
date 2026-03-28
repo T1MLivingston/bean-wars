@@ -468,12 +468,22 @@ class BeanWarsApp {
 
   // Preload leaderboard data in background for faster display
   async preloadLeaderboard() {
-    try {
-      console.log('[Leaderboard] Preloading leaderboard data...');
-      this.cachedLeaderboard = await leaderboardManager.getScores('all');
-      console.log('[Leaderboard] Preloaded', this.cachedLeaderboard?.length || 0, 'scores');
-    } catch (error) {
-      console.error('[Leaderboard] Preload failed:', error);
+    const weekStart = getWeekStartMonday();
+    // Fetch all-time and this-week in parallel
+    const [allScores, weekScores] = await Promise.allSettled([
+      leaderboardManager.getScores('all'),
+      leaderboardManager.getScores('all', false, weekStart.toISOString()),
+    ]);
+    const now = Date.now();
+    if (allScores.status === 'fulfilled') {
+      this.cachedLeaderboard = allScores.value;
+      this._leaderboardCacheTime = now;
+      console.log('[Leaderboard] Preloaded', allScores.value?.length || 0, 'all-time scores');
+    }
+    if (weekScores.status === 'fulfilled') {
+      this._weekLeaderboard = weekScores.value;
+      this._weekCacheTime = now;
+      console.log('[Leaderboard] Preloaded', weekScores.value?.length || 0, 'weekly scores');
     }
   }
 
@@ -1558,7 +1568,7 @@ class BeanWarsApp {
     const cacheData = isThisWeek ? this._weekLeaderboard : this.cachedLeaderboard;
     const cacheAge = now - (this[cacheKey] || 0);
     let scores;
-    if (cacheData && cacheAge < 30000) {
+    if (cacheData && cacheAge < 60000) {
       scores = cacheData;
     } else if (isThisWeek) {
       // For "This Week": fetch only scores since Monday via server-side filter

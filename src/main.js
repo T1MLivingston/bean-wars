@@ -384,6 +384,17 @@ const WEEKLY_WINNERS = [
     characterId: 'c_151',
     side: 'cloak',
   },
+  // Week 10 — Mar 23–29, 2026 — Winner: Ben (43,400)
+  {
+    weekNumber: 10,
+    weekStart: '2026-03-23',
+    weekEnd: '2026-03-29',
+    playerName: 'Ben',
+    score: 43400,
+    characterName: 'Cloak #151',
+    characterId: 'c_151',
+    side: 'cloak',
+  },
 ];
 
 /**

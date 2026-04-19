@@ -23,8 +23,9 @@ const SHEET_NAME = 'Leaderboard';
 const MAX_NAME_LENGTH = 50;
 const MAX_SCORE = 999999;
 const VALID_SIDES = ['cloak', 'migo'];
-const RATE_LIMIT_WINDOW_SECONDS = 60;
-const RATE_LIMIT_MAX_WRITES = 10;
+const TIMESTAMP_MAX_AGE_SECONDS = 300; // 5 minutes
+const NONCE_CACHE_TTL_SECONDS = 600; // 10 minutes (longer than timestamp window)
+const SCORES_CACHE_TTL_SECONDS = 30; // Cache getScores results for 30 seconds
 
 function getScriptProperty(name) {
   return PropertiesService.getScriptProperties().getProperty(name) || '';
@@ -88,13 +89,14 @@ function sanitize(str, maxLength) {
  */
 function doGet(e) {
   try {
-    var action = e.parameter.action || 'getScores';
-    var side = e.parameter.side || 'all';
-    var limit = Math.min(parseInt(e.parameter.limit) || 100, 100);
-    var verified = e.parameter.verified === 'true';
+    const action = e.parameter.action || 'getScores';
+    const side = e.parameter.side || 'all';
+    const limit = Math.min(parseInt(e.parameter.limit) || 100, 500);
+    const verified = e.parameter.verified === 'true'; // Filter for entries with email
+    const since = e.parameter.since || ''; // ISO date string to filter scores after
 
     if (action === 'getScores') {
-      var scores = getScores(side, limit, verified);
+      const scores = getScores(side, limit, verified, since);
       return ContentService
         .createTextOutput(JSON.stringify({ success: true, scores: scores }))
         .setMimeType(ContentService.MimeType.JSON);
@@ -207,11 +209,59 @@ function addScore(data) {
   ];
 
   sheet.appendRow(row);
+
+  // Invalidate cached scores so the next read picks up the new entry
+  CacheService.getScriptCache().remove('allScores');
 }
 
-function getScores(side, limit, verified) {
-  var sheet = getOrCreateSheet();
-  var lastRow = sheet.getLastRow();
+/**
+ * Get scores from the leaderboard
+ * IMPORTANT: This NEVER returns emails or wallets in API responses (for privacy)
+ * Uses header-based column detection — works regardless of column order or
+ * whether the WalletAddress column exists. Handles any sheet layout.
+ * @param {string} side - 'cloak', 'migo', or 'all'
+ * @param {number} limit - Max scores to return
+ * @param {boolean} verified - If true, only return scores with email or wallet (for prizes)
+ */
+
+/**
+ * Read and parse all scores from the sheet, with CacheService caching.
+ * The parsed scores are cached for SCORES_CACHE_TTL_SECONDS to avoid
+ * re-reading the entire sheet on every request.
+ */
+function getCachedAllScores() {
+  var cache = CacheService.getScriptCache();
+  var cached = cache.get('allScores');
+  if (cached) {
+    try {
+      return JSON.parse(cached);
+    } catch (e) {
+      // Cache corrupted, fall through to re-read
+    }
+  }
+
+  var scores = readAllScoresFromSheet();
+
+  // CacheService has a 100KB value limit. If the JSON exceeds that,
+  // skip caching (the sheet read still succeeds, just uncached).
+  try {
+    var json = JSON.stringify(scores);
+    if (json.length < 90000) {
+      cache.put('allScores', json, SCORES_CACHE_TTL_SECONDS);
+    }
+  } catch (e) {
+    Logger.log('Cache put failed (likely too large): ' + e);
+  }
+
+  return scores;
+}
+
+/**
+ * Read all scores from the Google Sheet (no caching).
+ */
+function readAllScoresFromSheet() {
+  const sheet = getOrCreateSheet();
+  const lastRow = sheet.getLastRow();
 
   if (lastRow <= 1) return [];
 
@@ -234,26 +284,40 @@ function getScores(side, limit, verified) {
     return -1;
   }
 
-  var iTimestamp  = findCol('timestamp');
-  var iPlayerName = findCol('playername', 'player name', 'name');
-  var iEmail      = findCol('email', 'playeremail', 'emailhash');
-  var iWallet     = findCol('walletaddress', 'wallet address', 'wallet');
-  var iCharId     = findCol('characterid', 'charid');
-  var iCharName   = findCol('charactername', 'charname');
-  var iCharImg    = findCol('characterimage', 'charimage');
-  var iSide       = findCol('side');
-  var iScore      = findCol('score');
-  var iLevel      = findCol('levelreached', 'level');
-  var iRunTime    = findCol('runtime', 'time');
-  var iSpecials   = findCol('specialsused', 'specials');
-  var iHearts     = findCol('heartsremaining', 'hearts');
+  var iTimestamp    = findCol('timestamp');
+  var iPlayerName   = findCol('playername', 'player name', 'name');
+  var iEmail        = findCol('email', 'playeremail', 'emailhash');
+  var iWallet       = findCol('walletaddress', 'wallet address', 'wallet', 'playerwalletaddress');
+  var iCharId       = findCol('characterid', 'charid');
+  var iCharName     = findCol('charactername', 'charname');
+  var iCharImg      = findCol('characterimage', 'charimage');
+  var iSide         = findCol('side');
+  var iScore        = findCol('score');
+  var iLevel        = findCol('levelreached', 'level');
+  var iRunTime      = findCol('runtime', 'time');
+  var iSpecials     = findCol('specialsused', 'specials');
+  var iHearts       = findCol('heartsremaining', 'hearts');
 
-  var scores = data.map(function(row) {
+  return data.map(function(row) {
     var email  = iEmail >= 0 ? String(row[iEmail] || '').trim() : '';
     var wallet = iWallet >= 0 ? String(row[iWallet] || '').trim() : '';
 
+    // Force timestamp to ISO string — Google Sheets returns Date objects
+    // from getValues() which may not serialize cleanly via JSON.stringify
+    var rawTs = iTimestamp >= 0 ? row[iTimestamp] : row[0];
+    var timestamp;
+    if (rawTs instanceof Date) {
+      timestamp = rawTs.toISOString();
+    } else if (rawTs) {
+      // Might be a string already — try parsing to validate, keep original if valid
+      var parsed = new Date(rawTs);
+      timestamp = isNaN(parsed.getTime()) ? String(rawTs) : parsed.toISOString();
+    } else {
+      timestamp = '';
+    }
+
     return {
-      timestamp:       iTimestamp >= 0 ? row[iTimestamp] : row[0],
+      timestamp:       timestamp,
       playerName:      iPlayerName >= 0 ? row[iPlayerName] : row[1],
       hasEmail:        email.length > 0 && email.includes('@'),
       hasWallet:       wallet.length > 0 && (wallet.startsWith('0x') || wallet.endsWith('.eth')),
@@ -268,6 +332,21 @@ function getScores(side, limit, verified) {
       heartsRemaining: iHearts >= 0 ? row[iHearts] : 0
     };
   });
+}
+
+function getScores(side, limit, verified, since) {
+  // Try to serve from cache first (avoids reading entire sheet on every request)
+  var allScores = getCachedAllScores();
+
+  // Filter by date (only scores after the given ISO date string)
+  var scores = allScores;
+  if (since) {
+    var sinceDate = new Date(since);
+    scores = scores.filter(function(s) {
+      var ts = new Date(s.timestamp);
+      return ts >= sinceDate;
+    });
+  }
 
   if (side && side !== 'all') {
     scores = scores.filter(function(s) { return s.side === side; });

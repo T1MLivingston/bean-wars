@@ -276,8 +276,8 @@ const CHARACTER_ID_IMAGE_MAP = {
 //   Data source:    Google Sheets via Apps Script (run logs exported to
 //                   data/runs.csv for offline winner computation).
 //   Computation:    scripts/compute-winners.js
-//   All weeks computed from full dataset (205 runs, Dec 26 2025 – Mar 16 2026).
-//   Current week (Mar 16 – Mar 22, 2026) is in progress.
+//   All weeks computed from full dataset (213 runs, Dec 26 2025 – Mar 25 2026).
+//   Current week (Mar 24 – Mar 30, 2026) is in progress.
 //
 // TO ADD A NEW WINNER: Add an entry to WEEKLY_WINNERS with:
 //   weekNumber, weekStart (Monday), weekEnd (Sunday), playerName, score,
@@ -362,27 +362,38 @@ const WEEKLY_WINNERS = [
     characterId: 'c_19431',
     side: 'cloak',
   },
-  // Week 8 — Mar 9–15, 2026 — Winner: Shivansh (45,580)
+  // Week 8 — Mar 9–15, 2026 — Winner: Bobby (45,580)
   {
     weekNumber: 8,
     weekStart: '2026-03-09',
     weekEnd: '2026-03-15',
-    playerName: 'Shivansh',
+    playerName: 'Bobby',
     score: 45580,
     characterName: 'Cloak #151',
     characterId: 'c_151',
     side: 'cloak',
   },
-  // Week 9 — Mar 16–22, 2026 — Winner: Benny (5,410)
+  // Week 9 — Mar 16–22, 2026 — Winner: walmy (46,560)
   {
     weekNumber: 9,
     weekStart: '2026-03-16',
     weekEnd: '2026-03-22',
-    playerName: 'Benny',
-    score: 5410,
-    characterName: 'Migo #6672',
-    characterId: 'n_6672',
-    side: 'migo',
+    playerName: 'walmy',
+    score: 46560,
+    characterName: 'Cloak #151',
+    characterId: 'c_151',
+    side: 'cloak',
+  },
+  // Week 10 — Mar 23–29, 2026 — Winner: Ben (43,400)
+  {
+    weekNumber: 10,
+    weekStart: '2026-03-23',
+    weekEnd: '2026-03-29',
+    playerName: 'Ben',
+    score: 43400,
+    characterName: 'Cloak #151',
+    characterId: 'c_151',
+    side: 'cloak',
   },
 ];
 
@@ -466,12 +477,20 @@ class BeanWarsApp {
     this.showScreen('home');
   }
 
-  // Preload leaderboard data in background for faster display
+  // Preload all leaderboard data in background for faster display
   async preloadLeaderboard() {
     try {
-      console.log('[Leaderboard] Preloading leaderboard data...');
-      this.cachedLeaderboard = await leaderboardManager.getScores('all');
-      console.log('[Leaderboard] Preloaded', this.cachedLeaderboard?.length || 0, 'scores');
+      const scores = await leaderboardManager.getScores('all');
+      this.cachedLeaderboard = scores;
+      this._leaderboardCacheTime = Date.now();
+      console.log('[Leaderboard] Preloaded', scores?.length || 0, 'scores');
+      // Log first score's timestamp format for debugging
+      if (scores?.length > 0) {
+        const s = scores[0];
+        console.log('[Leaderboard] Sample timestamp fields:', {
+          created_at: s.created_at, timestamp: s.timestamp, Timestamp: s.Timestamp
+        });
+      }
     } catch (error) {
       console.error('[Leaderboard] Preload failed:', error);
     }
@@ -1551,27 +1570,27 @@ class BeanWarsApp {
       if (weekRangeEl) weekRangeEl.style.display = 'none';
     }
 
-    // Use cached scores if fetched within the last 30 seconds to avoid slow reloads
+    // Fetch ALL scores (limit=500 covers full dataset), cache for 60s
     const now = Date.now();
     const cacheAge = now - (this._leaderboardCacheTime || 0);
-    let scores;
-    if (this.cachedLeaderboard && cacheAge < 30000) {
-      scores = this.cachedLeaderboard;
-    } else {
-      scores = await leaderboardManager.getScores('all', false);
-      this.cachedLeaderboard = scores;
+    if (!this.cachedLeaderboard || cacheAge >= 60000) {
+      this.cachedLeaderboard = await leaderboardManager.getScores('all', false);
       this._leaderboardCacheTime = now;
     }
 
-    let filteredScores = scores || [];
+    let filteredScores = (this.cachedLeaderboard || []).slice();
 
-    // For "This Week" tab: filter by current week (Monday–Sunday UTC)
-    if (filter === 'verified' && filteredScores.length > 0) {
+    // "This Week" tab: keep ONLY scores from the current Monday–Sunday UTC week
+    if (filter === 'verified') {
       const weekStart = getWeekStartMonday();
+      const weekEnd = getWeekEndSunday();
       filteredScores = filteredScores.filter(score => {
-        if (!score.created_at) return false;
-        const scoreDate = new Date(score.created_at);
-        return scoreDate >= weekStart;
+        // Try every possible timestamp field
+        const ts = score.created_at || score.timestamp || score.Timestamp || '';
+        if (!ts) return false;
+        const d = new Date(ts);
+        if (isNaN(d.getTime())) return false;
+        return d >= weekStart && d <= weekEnd;
       });
     }
 

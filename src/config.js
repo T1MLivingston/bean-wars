@@ -3,49 +3,38 @@
  *
  * Environment variables are loaded from Vite (VITE_ prefix for client-side).
  * Defaults are provided so the app works even without env vars.
- *
- * SECURITY NOTE:
- * - Writes go through /api/leaderboard (Vercel proxy with HMAC signing)
- * - Reads can go directly to Apps Script (public, no secrets needed)
- * - No secrets (signing keys, etc.) are ever exposed to the browser
  */
 
-// Default Apps Script URL (public endpoint for reads)
-const DEFAULT_GOOGLE_SCRIPT_READ_URL = 'https://script.google.com/macros/s/AKfycbzNKHWWTSStyNdB3kRf5z9I-GFR5ITbHdt63lEBvzsGTYzngACg_tQ9YdZmYVexRgtq/exec';
+const DEFAULT_GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzNKHWWTSStyNdB3kRf5z9I-GFR5ITbHdt63lEBvzsGTYzngACg_tQ9YdZmYVexRgtq/exec';
 
-// Default Blackbird Cafe URL
 const DEFAULT_BLACKBIRD_CAFE_URL = 'https://myblackbirdcafe.com/';
 
 /**
- * Google Apps Script URL for leaderboard READS (public, no auth needed)
- * Writes go through /api/leaderboard instead (with HMAC signing)
+ * Google Apps Script URL for both reads and writes
  */
-export const GOOGLE_SCRIPT_READ_URL = import.meta.env.VITE_GOOGLE_SCRIPT_READ_URL || DEFAULT_GOOGLE_SCRIPT_READ_URL;
+export const GOOGLE_SCRIPT_URL = import.meta.env.VITE_GOOGLE_SCRIPT_URL || DEFAULT_GOOGLE_SCRIPT_URL;
+
+export const GOOGLE_SCRIPT_READ_URL = GOOGLE_SCRIPT_URL;
 
 /**
- * Blackbird Cafe website URL (for "Visit Cafe" buttons)
+ * API key for score writes (sent with POST requests to Apps Script)
+ */
+export const BEANWARS_API_KEY = import.meta.env.VITE_BEANWARS_API_KEY || '';
+
+/**
+ * Blackbird Cafe website URL
  */
 export const BLACKBIRD_CAFE_URL = import.meta.env.VITE_BLACKBIRD_CAFE_URL || DEFAULT_BLACKBIRD_CAFE_URL;
 
-/**
- * API Base URL for leaderboard write requests
- * Empty string means use relative paths (works in production)
- */
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
-
-/**
- * Validate that required config is present
- * Logs warnings if config appears invalid
- */
 export function validateConfig() {
   const warnings = [];
 
-  if (!GOOGLE_SCRIPT_READ_URL) {
-    warnings.push('GOOGLE_SCRIPT_READ_URL is not configured');
+  if (!GOOGLE_SCRIPT_URL) {
+    warnings.push('GOOGLE_SCRIPT_URL is not configured');
   }
 
-  if (!BLACKBIRD_CAFE_URL) {
-    warnings.push('BLACKBIRD_CAFE_URL is not configured');
+  if (!BEANWARS_API_KEY) {
+    warnings.push('BEANWARS_API_KEY is not configured — score submissions will fail');
   }
 
   if (warnings.length > 0) {

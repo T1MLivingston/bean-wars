@@ -431,14 +431,17 @@ function readAllScoresRaw() {
 /** Monday 00:00:00 UTC of the PREVIOUS week (or current week if runningOnMonday). */
 function getPrevWeekMonday() {
   var now = new Date();
-  // The trigger fires just after midnight Monday UTC — "previous week" is the 7 days just ended
-  var today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  var dow = today.getUTCDay(); // 0=Sun, 1=Mon…
+  var ref = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  // When the trigger fires on Monday just after midnight, "yesterday" was Sunday —
+  // step back one day so we land in the week that just ended.
+  // Any other day (including Sunday when testing manually), ref is already in that week.
+  if (ref.getUTCDay() === 1) {
+    ref.setUTCDate(ref.getUTCDate() - 1);
+  }
+  var dow = ref.getUTCDay();
   var daysSinceMon = dow === 0 ? 6 : dow - 1;
-  // Go back to this Monday, then back 7 more days to get the previous Monday
-  var monday = new Date(today);
-  monday.setUTCDate(today.getUTCDate() - daysSinceMon - 7);
-  return monday;
+  ref.setUTCDate(ref.getUTCDate() - daysSinceMon);
+  return ref;
 }
 
 function fmtDate(d) {

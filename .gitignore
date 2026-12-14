@@ -128,3 +128,7 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 *.tar.gz
+
+# Player data exports (contain emails) - keep local only
+data/runs.csv
+data/*.csv

@@ -2,10 +2,30 @@
  * Google Sheets Leaderboard API
  *
  * Both reads and writes go directly to Google Apps Script.
- * Writes include an API key for authentication.
+ * Each run gets a server-issued ticket (startRun) when it begins; the server
+ * only accepts one score per ticket and checks the score is possible in the
+ * time since the ticket was issued.
  */
 
-import { GOOGLE_SCRIPT_URL, GOOGLE_SCRIPT_READ_URL, BEANWARS_API_KEY, BLACKBIRD_CAFE_URL as CAFE_URL } from '../config.js';
+import { GOOGLE_SCRIPT_URL, GOOGLE_SCRIPT_READ_URL, BLACKBIRD_CAFE_URL as CAFE_URL } from '../config.js';
+
+let runTicket = null;
+
+/**
+ * Ask the server for a run ticket. Call when a run starts.
+ */
+export function startRun() {
+  runTicket = null;
+  if (!GOOGLE_SCRIPT_URL) return;
+  runTicket = fetch(GOOGLE_SCRIPT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({ action: 'startRun' }),
+  })
+    .then(r => r.json())
+    .then(d => (d && d.success ? d.token : null))
+    .catch(() => null);
+}
 
 export const BLACKBIRD_CAFE_URL = CAFE_URL;
 
@@ -32,8 +52,16 @@ export async function saveScore(scoreData) {
       return { success: false, error: new Error('Leaderboard not configured') };
     }
 
+    const ticketPromise = runTicket;
+    runTicket = null;
+    const token = ticketPromise ? await ticketPromise : null;
+    if (!token) {
+      return { success: false, error: new Error('No run ticket (start a new run to submit)') };
+    }
+
     const payload = {
       action: 'addScore',
+      token,
       playerName: scoreData.playerName,
       playerEmail: scoreData.playerEmail || '',
       playerWallet: scoreData.playerWallet || '',
@@ -48,7 +76,7 @@ export async function saveScore(scoreData) {
       heartsRemaining: scoreData.heartsRemaining
     };
 
-    const url = `${GOOGLE_SCRIPT_URL}?key=${encodeURIComponent(BEANWARS_API_KEY)}`;
+    const url = GOOGLE_SCRIPT_URL;
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10000);

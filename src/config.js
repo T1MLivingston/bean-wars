@@ -17,11 +17,6 @@ export const GOOGLE_SCRIPT_URL = import.meta.env.VITE_GOOGLE_SCRIPT_URL || DEFAU
 export const GOOGLE_SCRIPT_READ_URL = GOOGLE_SCRIPT_URL;
 
 /**
- * API key for score writes (sent with POST requests to Apps Script)
- */
-export const BEANWARS_API_KEY = import.meta.env.VITE_BEANWARS_API_KEY || '';
-
-/**
  * Blackbird Cafe website URL
  */
 export const BLACKBIRD_CAFE_URL = import.meta.env.VITE_BLACKBIRD_CAFE_URL || DEFAULT_BLACKBIRD_CAFE_URL;
@@ -31,10 +26,6 @@ export function validateConfig() {
 
   if (!GOOGLE_SCRIPT_URL) {
     warnings.push('GOOGLE_SCRIPT_URL is not configured');
-  }
-
-  if (!BEANWARS_API_KEY) {
-    warnings.push('BEANWARS_API_KEY is not configured — score submissions will fail');
   }
 
   if (warnings.length > 0) {

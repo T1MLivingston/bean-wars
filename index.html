@@ -1992,6 +1992,20 @@
       z-index:1;
     }
 
+    /* DESKTOP: the game is a portrait 2:3 playfield, so instead of a tiny
+       phone-width column we scale the whole app up to fill the window height.
+       --desktop-zoom is set by the small script at the end of <body>. */
+    @media (min-width:900px) and (min-height:600px) and (pointer:fine){
+      #app{ zoom:var(--desktop-zoom,1); }
+      #screen-home .card,
+      #screen-characters .card,
+      #screen-leaderboard .card,
+      #screen-gameover .card,
+      #screen-victory .card{
+        height:640px;
+      }
+    }
+
     @media (min-width:720px){
       .controls-row{
         max-width:320px;
@@ -2457,6 +2471,18 @@
 
 </div>
 
+<script>
+  // Scale the portrait game to fill the window height on desktop.
+  (function(){
+    var BASE_H = 745, BASE_W = 380; // unscaled height of the gameplay screen (tallest)
+    function fit(){
+      var z = Math.min((window.innerHeight - 20) / BASE_H, (window.innerWidth - 40) / BASE_W, 2);
+      document.documentElement.style.setProperty('--desktop-zoom', Math.max(1, z).toFixed(3));
+    }
+    fit();
+    window.addEventListener('resize', fit);
+  })();
+</script>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

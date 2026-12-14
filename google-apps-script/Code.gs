@@ -26,6 +26,8 @@ const VALID_SIDES = ['cloak', 'migo'];
 const TIMESTAMP_MAX_AGE_SECONDS = 300; // 5 minutes
 const NONCE_CACHE_TTL_SECONDS = 600; // 10 minutes (longer than timestamp window)
 const SCORES_CACHE_TTL_SECONDS = 30; // Cache getScores results for 30 seconds
+const RATE_LIMIT_MAX_WRITES = 10; // Max score submissions per player name...
+const RATE_LIMIT_WINDOW_SECONDS = 60; // ...per this many seconds
 
 function getScriptProperty(name) {
   return PropertiesService.getScriptProperties().getProperty(name) || '';

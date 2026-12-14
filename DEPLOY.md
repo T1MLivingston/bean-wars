@@ -44,7 +44,7 @@ This setup protects user emails with multiple layers:
 2. Scroll down to **Script Properties**
 3. Click **Add script property**
 4. Set:
-   - **Property:** `API_SECRET_KEY`
+   - **Property:** `API_KEY`
    - **Value:** Generate a random string (use https://randomkeygen.com/ - pick a 256-bit key)
 5. Click **Save**
 
@@ -115,7 +115,7 @@ vercel --prod
    | Name | Value | Note |
    |------|-------|------|
    | `GOOGLE_SCRIPT_URL` | `https://script.google.com/...` | Your Apps Script URL |
-   | `API_SECRET_KEY` | `your-secret-key` | **Same key as in Apps Script!** |
+   | `API_KEY` | `your-secret-key` | **Same key as in Apps Script!** |
    | `VITE_BLACKBIRD_CAFE_URL` | `https://myblackbirdcafe.com/` | Optional |
 
 5. Click **Deploy**
@@ -151,8 +151,8 @@ Set up `game.myblackbirdcafe.com`:
 
 Before going live, verify:
 
-- [ ] Apps Script has `API_SECRET_KEY` in Script Properties
-- [ ] Vercel has `API_SECRET_KEY` environment variable (matches Apps Script)
+- [ ] Apps Script has `API_KEY` in Script Properties
+- [ ] Vercel has `API_KEY` environment variable (matches Apps Script)
 - [ ] Vercel has `GOOGLE_SCRIPT_URL` environment variable
 - [ ] GET `/api/leaderboard` returns scores WITHOUT any email data
 - [ ] Google Sheet shows `EmailHash` column (not plain emails)
@@ -202,7 +202,7 @@ If running a prize drawing, you'll need to contact winners through the game or c
 ## Troubleshooting
 
 ### "Unauthorized" error on score submit
-- Verify `API_SECRET_KEY` matches in both Apps Script AND Vercel
+- Verify `API_KEY` matches in both Apps Script AND Vercel
 - Redeploy Vercel after adding env vars
 
 ### Leaderboard empty

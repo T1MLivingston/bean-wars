@@ -225,7 +225,7 @@ import { InputManager } from './utils/input.js';
 import { audioManager } from './utils/audio.js';
 import { leaderboardManager } from './utils/leaderboard.js';
 import { CHARACTERS, GAME_STATES, BEAN_POINTS } from './config/constants.js';
-import { BLACKBIRD_CAFE_URL } from './config/googleSheets.js';
+import { BLACKBIRD_CAFE_URL, startRun } from './config/googleSheets.js';
 
 /// Leaderboard image mapping: original character images → leaderboard-specific images with backgrounds
 const LEADERBOARD_IMAGE_MAP = {
@@ -958,6 +958,7 @@ class BeanWarsApp {
     // Reset beans collected and score submission flag
     this.beansCollected = 0;
     this.scoreSubmitted = false;
+    startRun(); // server-issued ticket for this run's score
 
     this.showScreen('game');
     this.initializeGame();

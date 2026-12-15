@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc */
 /**
  * Bean Wars Leaderboard - Google Apps Script (v5 — run tickets, no API key)
  *

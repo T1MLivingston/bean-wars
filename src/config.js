@@ -5,7 +5,7 @@
  * Defaults are provided so the app works even without env vars.
  */
 
-const DEFAULT_GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzNKHWWTSStyNdB3kRf5z9I-GFR5ITbHdt63lEBvzsGTYzngACg_tQ9YdZmYVexRgtq/exec';
+const DEFAULT_GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx0Sy7E4A-zx9wriOnskYv9pIE4OfRS8u5oxroN8KrY7jOlbnghfw1jZF5TiVOuvlCL/exec';
 
 const DEFAULT_BLACKBIRD_CAFE_URL = 'https://myblackbirdcafe.com/';
 
